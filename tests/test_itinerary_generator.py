@@ -100,6 +100,54 @@ def test_same_input_gives_same_output(places):
     req = TripRequest(city="Rome", days=2, interests=["history"])
     assert generate_itinerary(req, places) == generate_itinerary(req, places)
 
+def test_long_place_is_skipped_and_shorter_one_still_fits():
+    places = [
+        make_place("A1", "A Long Museum", "museums", ["art"], 400),
+        make_place("A2", "B Long Gallery", "museums", ["art"], 300),
+        make_place("A3", "C Short Fountain", "monuments", ["art"], 30),
+    ]
+    trip = generate_itinerary(TripRequest(city="Rome", days=1, interests=["art"]), places)
+    names = [a.name for a in trip.days[0].activities]
+    assert names == ["A Long Museum", "C Short Fountain"]
+
+
+def test_place_that_does_not_fit_moves_to_next_day():
+    places = [
+        make_place("A1", "A Long Museum", "museums", ["art"], 400),
+        make_place("A2", "B Long Gallery", "museums", ["art"], 300),
+        make_place("A3", "C Short Fountain", "monuments", ["art"], 30),
+    ]
+    trip = generate_itinerary(TripRequest(city="Rome", days=2, interests=["art"]), places)
+    assert [a.name for a in trip.days[1].activities] == ["B Long Gallery"]
+
+def test_few_places_are_spread_evenly(places):
+    trip = generate_itinerary(TripRequest(city="Rome", days=3, pace="intensive"), places)
+    assert [len(day.activities) for day in trip.days] == [2, 2, 2]
+
+
+def test_not_enough_places_adds_warning(places):
+    trip = generate_itinerary(TripRequest(city="Rome", days=2), places)
+    for day in trip.days:
+        assert [issue.code for issue in day.issues] == ["NOT_ENOUGH_PLACES"]
+        assert day.issues[0].severity == "warning"
+
+
+def test_enough_places_adds_no_warning(places):
+    trip = generate_itinerary(TripRequest(city="Rome", days=1), places)
+    assert len(trip.days[0].activities) == 4
+    assert trip.days[0].issues == []
+
+def _minutes(hhmm):
+    hours, mins = hhmm.split(":")
+    return int(hours) * 60 + int(mins)
+
+
+@pytest.mark.parametrize(("pace", "gap"), [("relaxed", 45), ("balanced", 30), ("intensive", 15)])
+def test_break_length_depends_on_pace(places, pace, gap):
+    trip = generate_itinerary(TripRequest(city="Rome", days=1, pace=pace), places)
+    first, second = trip.days[0].activities[:2]
+    assert _minutes(second.start) - _minutes(first.end) == gap
+
 
 @pytest.mark.parametrize("req", [
     TripRequest(days=2),

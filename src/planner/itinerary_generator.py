@@ -1,5 +1,6 @@
+import math
 from datetime import timedelta
-from src.schemas import Activity, Day, Pace, Place, Trip, TripRequest
+from src.schemas import Activity, Day, Pace, Place, Trip, TripRequest, ValidationIssue
 
 STOPS_PER_DAY = {
     Pace.RELAXED: 3,
@@ -9,9 +10,13 @@ STOPS_PER_DAY = {
 
 DAY_START = 9 * 60      
 DAY_END = 19 * 60       
-BREAK_MINUTES = 30
+BREAK_MINUTES = {
+    Pace.RELAXED: 45,
+    Pace.BALANCED: 30,
+    Pace.INTENSIVE: 15,
+}
 
-# Convert minutes from midnight to HH:MM (for example 570->09:30)
+
 def _to_hhmm(minutes: int) -> str:
     hours = minutes // 60
     mins = minutes % 60
@@ -44,13 +49,17 @@ def _rank_places(places: list[Place], request: TripRequest) -> list[Place]:
     return ranked
 
 
-def _build_day(day_number: int, places: list[Place], request: TripRequest) -> Day:
+def _build_day(day_number: int, remaining: list[Place], request: TripRequest, max_stops: int):
     activities = []
+    used = []
     current = DAY_START
-    for place in places:
+    break_minutes = BREAK_MINUTES[request.pace]
+    for place in remaining:
+        if len(activities) == max_stops:
+            break
         end = current + place.est_visit_minutes
         if end > DAY_END:
-            break
+            continue
         note = None
         if place.hours_status.value == "unknown":
             note = "hours not verified"
@@ -64,13 +73,14 @@ def _build_day(day_number: int, places: list[Place], request: TripRequest) -> Da
                 note=note,
             )
         )
-        current = end + BREAK_MINUTES
+        used.append(place)
+        current = end + break_minutes
 
     date = None
     if request.start_date:
         date = request.start_date + timedelta(days=day_number - 1)
-    return Day(day_number=day_number, date=date, activities=activities)
-
+    day = Day(day_number=day_number, date=date, activities=activities)
+    return day, used
 
 def generate_itinerary(request: TripRequest, places:list[Place])->Trip:
     if not request.city:
@@ -86,11 +96,26 @@ def generate_itinerary(request: TripRequest, places:list[Place])->Trip:
     if not ranked:
         raise ValueError(f"No places available for {request.city}.")
 
-    per_day = STOPS_PER_DAY[request.pace]
+   
+    target = STOPS_PER_DAY[request.pace]
+    not_enough = len(ranked) < target * request.days
+    per_day = min(target, math.ceil(len(ranked) / request.days))
+
+    remaining = list(ranked)
     days = []
     for i in range(request.days):
-        chunk = ranked[i * per_day:(i + 1) * per_day]
-        days.append(_build_day(i + 1, chunk, request))
+        day, used = _build_day(i + 1, remaining, request, per_day)
+        for place in used:
+            remaining.remove(place)
+        if not_enough and len(day.activities) < target:
+            day.issues.append(
+                ValidationIssue(
+                    code="NOT_ENOUGH_PLACES",
+                    severity="warning",
+                    message=f"Only {len(day.activities)} of {target} stops could be planned from the available places.",
+                )
+            )
+        days.append(day)
 
     return Trip(
         city=request.city,
