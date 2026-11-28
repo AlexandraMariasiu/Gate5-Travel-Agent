@@ -160,14 +160,14 @@ def test_stops_follow_nearest_neighbor_order():
 
 
 def test_gap_uses_walking_time_when_longer_than_break():
-    # 0.03 degrees of latitude is about 3.34 km -> 44.5 min walk, rounded up to 45
+    # 0.03 degrees of latitude is about 3.34 km; x1.3 at 4 km/h -> 65.05 min, rounded up to 66, + 5 buffer
     places = [
         make_place("W1", "A Here", "historic", ["history"], lat=41.90, lon=12.5),
         make_place("W2", "B There", "historic", ["history"], lat=41.93, lon=12.5),
     ]
     trip = generate_itinerary(TripRequest(city="Rome", days=1, pace="balanced"), places)
     first, second = trip.days[0].activities
-    assert _minutes(second.start) - _minutes(first.end) == 45
+    assert _minutes(second.start) - _minutes(first.end) == 71
 
 
 def test_walking_gap_never_shorter_than_pace_break():

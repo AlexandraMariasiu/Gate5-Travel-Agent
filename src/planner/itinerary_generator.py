@@ -16,8 +16,11 @@ BREAK_MINUTES = {
     Pace.INTENSIVE: 15,
 }
 
+# Conservative walking estimate; keep in sync with the walking check in validate_day
 EARTH_RADIUS_KM = 6371.0
-WALKING_SPEED_KMH = 4.5
+WALKING_SPEED_KMH = 4.0
+STREET_FACTOR = 1.3          # streets are longer than the straight Haversine line
+WALK_BUFFER_MINUTES = 5      # time to find the entrance, cross roads, etc.
 
 
 # Convert minutes from midnight to HH:MM (for example 570 -> 09:30)
@@ -63,9 +66,10 @@ def _distance_km(a: Place, b: Place) -> float:
     return 2 * EARTH_RADIUS_KM * math.asin(math.sqrt(h))
 
 
-# Walking time in whole minutes between two places at 4.5 km/h (rounded up)
+# Conservative walking time in whole minutes: Haversine x street factor at 4 km/h, plus a buffer
 def _walking_minutes(a: Place, b: Place) -> int:
-    return math.ceil(_distance_km(a, b) / WALKING_SPEED_KMH * 60)
+    street_km = _distance_km(a, b) * STREET_FACTOR
+    return math.ceil(street_km / WALKING_SPEED_KMH * 60) + WALK_BUFFER_MINUTES
 
 
 # Gap between two stops: the pace break, or the walk if it takes longer
