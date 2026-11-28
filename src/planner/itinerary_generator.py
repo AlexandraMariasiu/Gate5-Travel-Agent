@@ -16,7 +16,11 @@ BREAK_MINUTES = {
     Pace.INTENSIVE: 15,
 }
 
+EARTH_RADIUS_KM = 6371.0
+WALKING_SPEED_KMH = 4.5
 
+
+# Convert minutes from midnight to HH:MM (for example 570 -> 09:30)
 def _to_hhmm(minutes: int) -> str:
     hours = minutes // 60
     mins = minutes % 60
@@ -49,38 +53,81 @@ def _rank_places(places: list[Place], request: TripRequest) -> list[Place]:
     return ranked
 
 
+# Great-circle distance in km between two places (Haversine formula)
+def _distance_km(a: Place, b: Place) -> float:
+    lat1 = math.radians(a.lat)
+    lat2 = math.radians(b.lat)
+    d_lat = lat2 - lat1
+    d_lon = math.radians(b.lon - a.lon)
+    h = math.sin(d_lat / 2) ** 2 + math.cos(lat1) * math.cos(lat2) * math.sin(d_lon / 2) ** 2
+    return 2 * EARTH_RADIUS_KM * math.asin(math.sqrt(h))
+
+
+# Walking time in whole minutes between two places at 4.5 km/h (rounded up)
+def _walking_minutes(a: Place, b: Place) -> int:
+    return math.ceil(_distance_km(a, b) / WALKING_SPEED_KMH * 60)
+
+
+# Gap between two stops: the pace break, or the walk if it takes longer
+def _gap_minutes(previous: Place, place: Place, pace: Pace) -> int:
+    return max(BREAK_MINUTES[pace], _walking_minutes(previous, place))
+
+
+# Build one day with nearest-neighbor ordering: after the first stop, the next stop is the
+# closest place (among equally interesting ones) that still fits before DAY_END
 def _build_day(day_number: int, remaining: list[Place], request: TripRequest, max_stops: int):
     activities = []
     used = []
-    current = DAY_START
-    break_minutes = BREAK_MINUTES[request.pace]
-    for place in remaining:
-        if len(activities) == max_stops:
+    previous = None
+    previous_end = DAY_START
+    while len(activities) < max_stops:
+        best = None
+        best_key = None
+        best_start = 0
+        for index, place in enumerate(remaining):
+            if place in used:
+                continue
+            if previous is None:
+                start = DAY_START
+                distance = 0.0
+            else:
+                start = previous_end + _gap_minutes(previous, place, request.pace)
+                distance = _distance_km(previous, place)
+            if start + place.est_visit_minutes > DAY_END:
+                continue
+            # Interest match first, then proximity, then original rank (deterministic)
+            key = (-_score(place, request.interests), distance, index)
+            if best_key is None or key < best_key:
+                best = place
+                best_key = key
+                best_start = start
+        if best is None:
             break
-        end = current + place.est_visit_minutes
-        if end > DAY_END:
-            continue
+
+        end = best_start + best.est_visit_minutes
         note = None
-        if place.hours_status.value == "unknown":
+        if best.hours_status.value == "unknown":
             note = "hours not verified"
         activities.append(
             Activity(
-                provider=place.provider,
-                provider_id=place.provider_id,
-                name=place.name,
-                start=_to_hhmm(current),
+                provider=best.provider,
+                provider_id=best.provider_id,
+                name=best.name,
+                start=_to_hhmm(best_start),
                 end=_to_hhmm(end),
                 note=note,
             )
         )
-        used.append(place)
-        current = end + break_minutes
+        used.append(best)
+        previous = best
+        previous_end = end
 
     date = None
     if request.start_date:
         date = request.start_date + timedelta(days=day_number - 1)
     day = Day(day_number=day_number, date=date, activities=activities)
     return day, used
+
 
 def generate_itinerary(request: TripRequest, places:list[Place])->Trip:
     if not request.city:
@@ -96,7 +143,6 @@ def generate_itinerary(request: TripRequest, places:list[Place])->Trip:
     if not ranked:
         raise ValueError(f"No places available for {request.city}.")
 
-   
     target = STOPS_PER_DAY[request.pace]
     not_enough = len(ranked) < target * request.days
     per_day = min(target, math.ceil(len(ranked) / request.days))

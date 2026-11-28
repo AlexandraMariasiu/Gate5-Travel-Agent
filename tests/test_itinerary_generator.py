@@ -5,7 +5,7 @@ import pytest
 from src.planner.itinerary_generator import generate_itinerary
 from src.schemas import Place, TripRequest
 
-def make_place(pid, name, category, tags, minutes=60, city="Rome", hours="unknown"):
+def make_place(pid, name, category, tags, minutes=60, city="Rome", hours="unknown", lat=41.9, lon=12.5):
     return Place(
         provider="opentripmap",
         provider_id=pid,
@@ -13,8 +13,8 @@ def make_place(pid, name, category, tags, minutes=60, city="Rome", hours="unknow
         city=city,
         category=category,
         interest_tags=tags,
-        lat=41.9,
-        lon=12.5,
+        lat=lat,
+        lon=lon,
         source_url=f"https://opentripmap.com/en/card/{pid}",
         opening_hours="Tu-Su 09:00-19:00" if hours == "known" else None,
         hours_status=hours,
@@ -147,6 +147,64 @@ def test_break_length_depends_on_pace(places, pace, gap):
     trip = generate_itinerary(TripRequest(city="Rome", days=1, pace=pace), places)
     first, second = trip.days[0].activities[:2]
     assert _minutes(second.start) - _minutes(first.end) == gap
+
+
+def test_stops_follow_nearest_neighbor_order():
+    places = [
+        make_place("G1", "A Start", "historic", ["history"], lat=41.900, lon=12.500),
+        make_place("G2", "M Far", "historic", ["history"], lat=41.950, lon=12.550),
+        make_place("G3", "Z Near", "historic", ["history"], lat=41.901, lon=12.501),
+    ]
+    trip = generate_itinerary(TripRequest(city="Rome", days=1, pace="relaxed"), places)
+    assert [a.name for a in trip.days[0].activities] == ["A Start", "Z Near", "M Far"]
+
+
+def test_gap_uses_walking_time_when_longer_than_break():
+    # 0.03 degrees of latitude is about 3.34 km -> 44.5 min walk, rounded up to 45
+    places = [
+        make_place("W1", "A Here", "historic", ["history"], lat=41.90, lon=12.5),
+        make_place("W2", "B There", "historic", ["history"], lat=41.93, lon=12.5),
+    ]
+    trip = generate_itinerary(TripRequest(city="Rome", days=1, pace="balanced"), places)
+    first, second = trip.days[0].activities
+    assert _minutes(second.start) - _minutes(first.end) == 45
+
+
+def test_walking_gap_never_shorter_than_pace_break():
+    places = [
+        make_place("W1", "A Here", "historic", ["history"], lat=41.900, lon=12.5),
+        make_place("W2", "B Next Door", "historic", ["history"], lat=41.901, lon=12.5),
+    ]
+    trip = generate_itinerary(TripRequest(city="Rome", days=1, pace="relaxed"), places)
+    first, second = trip.days[0].activities
+    assert _minutes(second.start) - _minutes(first.end) == 45
+
+
+def test_days_are_geographically_grouped():
+    north = (41.930, 12.480)
+    south = (41.870, 12.520)
+    places = [
+        make_place("N1", "A North", "historic", [], lat=north[0], lon=north[1]),
+        make_place("S1", "B South", "historic", [], lat=south[0], lon=south[1]),
+        make_place("N2", "C North", "historic", [], lat=north[0] + 0.001, lon=north[1]),
+        make_place("S2", "D South", "historic", [], lat=south[0] + 0.001, lon=south[1]),
+        make_place("N3", "E North", "historic", [], lat=north[0], lon=north[1] + 0.001),
+        make_place("S3", "F South", "historic", [], lat=south[0], lon=south[1] + 0.001),
+    ]
+    trip = generate_itinerary(TripRequest(city="Rome", days=2, pace="relaxed"), places)
+    assert {a.provider_id for a in trip.days[0].activities} == {"N1", "N2", "N3"}
+    assert {a.provider_id for a in trip.days[1].activities} == {"S1", "S2", "S3"}
+
+
+def test_far_stop_that_would_end_after_day_end_is_skipped():
+    # 0.5 degrees of latitude is about 55 km -> more than 12 hours of walking
+    places = [
+        make_place("F1", "A Here", "historic", ["history"], lat=41.9, lon=12.5),
+        make_place("F2", "B Too Far", "historic", ["history"], lat=42.4, lon=12.5),
+    ]
+    trip = generate_itinerary(TripRequest(city="Rome", days=1), places)
+    assert [a.provider_id for a in trip.days[0].activities] == ["F1"]
+    assert trip.days[0].issues[0].code == "NOT_ENOUGH_PLACES"
 
 
 @pytest.mark.parametrize("req", [
