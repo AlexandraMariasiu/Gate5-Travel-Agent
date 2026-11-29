@@ -8,6 +8,7 @@
 
 ```
 src/
+  evaluation/   extraction evaluation: results format and metrics
   models/       local SLM client and request extractor (Task 4)
   planner/      basic itinerary generator (Task 5)
   rag/          RAG ingestion and ChromaDB retrieval (Task 2)
@@ -66,6 +67,16 @@ from src.rag.retrieval import search_travel_notes
 
 results = search_travel_notes("What should I know about getting around Rome?")
 ```
+
+## Extraction evaluation
+
+Score saved model runs on `tests/extraction_eval_cases.json` (JSON validity, per-field accuracy, missing/hallucinated fields, latency):
+
+```bash
+python -m src.evaluation.extraction_metrics results/extraction/qwen2.5-3b-instruct.json results/extraction/llama-3.2-3b-instruct.json
+```
+
+The results file format and metric definitions are in [`docs/extraction_evaluation.md`](docs/extraction_evaluation.md).
 
 ## Running tests
 

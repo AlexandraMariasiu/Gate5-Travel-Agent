@@ -14,9 +14,9 @@
 
 | Task | Assigned to | Description | Status | PR |
 |---|---|---|---|---|
-| 1 | Amalia | Implement functions for searching, filtering and retrieving places from the existing dataset. | Pending | |
-| 2 | Nati | Build the basic RAG pipeline by chunking documents, generating embeddings and implementing semantic search. | Pending | |
-| 3 | Alexia | Implement automated tests to check the validity of the datasets and shared data models. | Pending | |
+| 1 | Amalia | Implement functions for searching, filtering and retrieving places from the existing dataset. | Completed | [#13](https://github.com/AlexandraMariasiu/Gate5-Travel-Agent/pull/13) |
+| 2 | Nati | Build the basic RAG pipeline by chunking documents, generating embeddings and implementing semantic search. | Completed | [#12](https://github.com/AlexandraMariasiu/Gate5-Travel-Agent/pull/12) |
+| 3 | Alexia | Implement automated tests to check the validity of the datasets and shared data models. | Completed | [#14](https://github.com/AlexandraMariasiu/Gate5-Travel-Agent/pull/14) |
 | 4 | Alexandra | Implement a reusable SLM client and extract structured trip preferences from user messages, with validation and automated tests. | Completed | [#10](https://github.com/AlexandraMariasiu/Gate5-Travel-Agent/pull/10) |
 | 5 | Denisa | Implement a basic itinerary generator that selects relevant places and distributes them across the requested days. | Completed | [#11](https://github.com/AlexandraMariasiu/Gate5-Travel-Agent/pull/11) |
 
