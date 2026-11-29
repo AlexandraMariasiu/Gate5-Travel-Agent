@@ -1,7 +1,9 @@
 import json
+import math
 from pathlib import Path
 from typing import Iterable
 
+from src.places.geo import distance_from_place_km
 from src.schemas import Place, PlaceDataset, Provider
 
 
@@ -14,7 +16,20 @@ def load_place_dataset(path: Path = DATASET_PATH) -> PlaceDataset:
         return PlaceDataset.model_validate(json.load(file))
 
 
-def search_places(city: str, interests: Iterable[str] | None = None) -> list[Place]:
+def search_places(
+    city: str,
+    interests: Iterable[str] | None = None,
+    *,
+    category: str | Iterable[str] | None = None,
+    indoor: bool | None = None,
+    near: Place | tuple[float, float] | None = None,
+    max_distance_km: float | None = None,
+) -> list[Place]:
+    """Find city places matching optional interest, category, and location filters.
+
+    ``near`` accepts a Place or a (latitude, longitude) pair. Distance filtering
+    requires both ``near`` and ``max_distance_km``; omitting either disables it.
+    """
     dataset = load_place_dataset()
     requested_interests = {
         interest.strip().casefold()
@@ -22,19 +37,52 @@ def search_places(city: str, interests: Iterable[str] | None = None) -> list[Pla
         if interest and interest.strip()
     }
     requested_city = city.strip().casefold()
+    category_values = [category] if isinstance(category, str) else (category or [])
+    requested_categories = {
+        value.strip().casefold()
+        for value in category_values
+        if value and value.strip()
+    }
+
+    if max_distance_km is not None and (
+        not math.isfinite(max_distance_km) or max_distance_km < 0
+    ):
+        raise ValueError("max_distance_km must be a finite, non-negative number")
+    if (near is None) != (max_distance_km is None):
+        raise ValueError("near and max_distance_km must be provided together")
+
+    if isinstance(near, Place):
+        coordinates = (near.lat, near.lon)
+    else:
+        coordinates = near
+    if coordinates is not None:
+        if (
+            len(coordinates) != 2
+            or not -90 <= coordinates[0] <= 90
+            or not -180 <= coordinates[1] <= 180
+        ):
+            raise ValueError("near must contain a valid (latitude, longitude) pair")
 
     if requested_city != dataset.city.casefold():
         return []
-
-    if not requested_interests:
-        return list(dataset.places)
 
     return [
         place
         for place in dataset.places
         if (
-            place.category.casefold() in requested_interests
-            or any(tag.casefold() in requested_interests for tag in place.interest_tags)
+            (not requested_interests or (
+                place.category.casefold() in requested_interests
+                or any(tag.casefold() in requested_interests for tag in place.interest_tags)
+            ))
+            and (
+                not requested_categories
+                or place.category.casefold() in requested_categories
+            )
+            and (indoor is None or place.indoor is indoor)
+            and (
+                coordinates is None
+                or distance_from_place_km(place, coordinates) <= max_distance_km
+            )
         )
     ]
 
