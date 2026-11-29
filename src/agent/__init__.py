@@ -1,3 +1,4 @@
+from .controller import TravelAgentController, handle_request
 from .edge_cases import (
     check_missing_info,
     check_unrealistic_request,
@@ -11,10 +12,12 @@ __all__ = [
     "AgentResponse",
     "Intent",
     "ResponseStatus",
+    "TravelAgentController",
     "check_missing_info",
     "check_unrealistic_request",
     "classify_intent",
     "enforce_allow_list",
+    "handle_request",
     "repair_day",
     "search_places_with_fallback",
 ]
