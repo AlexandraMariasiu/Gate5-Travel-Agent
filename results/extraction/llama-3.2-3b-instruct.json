@@ -1,0 +1,232 @@
+{
+  "format_version": "1.0",
+  "model": "llama-3.2-3b-instruct",
+  "run_at": "2026-11-29T14:03:41.294344Z",
+  "cases_file": "tests/extraction_eval_cases.json",
+  "prompt_version": "week8-v1",
+  "settings": {
+    "temperature": 0,
+    "timeout_seconds": 60,
+    "backend": "LM Studio",
+    "quantization": "Q4_K_M",
+    "context_length": 8192,
+    "gpu_offload": "full",
+    "cpu_threads": 9,
+    "evaluation_batch_size": 2048,
+    "physical_batch_size": 512,
+    "flash_attention": true,
+    "warmup_requests": 1,
+    "hardware": "Apple M3 Pro"
+  },
+  "notes": null,
+  "results": [
+    {
+      "case_id": "EX01",
+      "user_message": "Plan a 2-day trip to Rome starting on 2026-12-10. I love history and museums, I prefer a relaxed pace and my budget is around 300 EUR.",
+      "raw_output": "{\n    \"city\": \"Rome\",\n    \"days\": 2,\n    \"start_date\": \"2026-12-10\",\n    \"interests\": [\n        \"history\",\n        \"museums\"\n    ],\n    \"pace\": \"relaxed\",\n    \"budget\": \"300 EUR\"",
+      "parsed": null,
+      "json_valid": false,
+      "error": "<root>: Invalid JSON: EOF while parsing an object at line 10 column 23",
+      "latency_seconds": 1.2590655000003608
+    },
+    {
+      "case_id": "EX02",
+      "user_message": "Plan a two-day trip to Rome. I like history and local food, and I prefer a balanced pace.",
+      "raw_output": "{\n    \"city\": \"Rome\",\n    \"days\": 2,\n    \"start_date\": \"null\",\n    \"interests\": [\n        \"history\",\n        \"local food\"\n    ],\n    \"pace\": \"balanced\",\n    \"budget\": null\n}",
+      "parsed": null,
+      "json_valid": false,
+      "error": "start_date: Input should be a valid date or datetime, input is too short",
+      "latency_seconds": 1.086086250000335
+    },
+    {
+      "case_id": "EX03",
+      "user_message": "Can you plan a trip for me?",
+      "raw_output": "{\n    \"city\": null,\n    \"days\": null,\n    \"start_date\": null,\n    \"interests\": [],\n    \"pace\": \"balanced\",\n    \"budget\": null\n}",
+      "parsed": {
+        "city": null,
+        "days": null,
+        "start_date": null,
+        "interests": [],
+        "pace": "balanced",
+        "budget": null
+      },
+      "json_valid": true,
+      "error": null,
+      "latency_seconds": 0.7933817499997531
+    },
+    {
+      "case_id": "EX04",
+      "user_message": "I want to visit Rome.",
+      "raw_output": "{\n    \"city\": \"Rome\",\n    \"days\": null,\n    \"start_date\": null,\n    \"interests\": [],\n    \"pace\": \"balanced\",\n    \"budget\": null\n}",
+      "parsed": {
+        "city": "Rome",
+        "days": null,
+        "start_date": null,
+        "interests": [],
+        "pace": "balanced",
+        "budget": null
+      },
+      "json_valid": true,
+      "error": null,
+      "latency_seconds": 0.8264593330004573
+    },
+    {
+      "case_id": "EX05",
+      "user_message": "I have 3 days and I love museums. Please keep the pace slow.",
+      "raw_output": "{\n    \"city\": null,\n    \"days\": 3,\n    \"start_date\": null,\n    \"interests\": [\n        \"museums\"\n    ],\n    \"pace\": \"balanced\",\n    \"budget\": null\n}",
+      "parsed": {
+        "city": null,
+        "days": 3,
+        "start_date": null,
+        "interests": [
+          "museums"
+        ],
+        "pace": "balanced",
+        "budget": null
+      },
+      "json_valid": true,
+      "error": null,
+      "latency_seconds": 0.9674876660001246
+    },
+    {
+      "case_id": "EX06",
+      "user_message": "We arrive in Rome on December 12, 2026 and stay for 2 days. We are interested in art.",
+      "raw_output": "{\n    \"city\": \"Rome\",\n    \"days\": 2,\n    \"start_date\": \"2026-12-12\",\n    \"interests\": [ \"art\" ],\n    \"pace\": \"balanced\",\n    \"budget\": null\n}",
+      "parsed": {
+        "city": "Rome",
+        "days": 2,
+        "start_date": "2026-12-12",
+        "interests": [
+          "art"
+        ],
+        "pace": "balanced",
+        "budget": null
+      },
+      "json_valid": true,
+      "error": null,
+      "latency_seconds": 1.0467884580002647
+    },
+    {
+      "case_id": "EX07",
+      "user_message": "Three days in Rome with a packed, intensive schedule. I want to see churches and ancient ruins.",
+      "raw_output": "{\n    \"city\": \"Rome\",\n    \"days\": 3,\n    \"start_date\": \"null\",\n    \"interests\": [\n        \"churches\",\n        \"ancient ruins\"\n    ],\n    \"pace\": \"intensive\",\n    \"budget\": null\n}",
+      "parsed": null,
+      "json_valid": false,
+      "error": "start_date: Input should be a valid date or datetime, input is too short",
+      "latency_seconds": 1.1524510830004147
+    },
+    {
+      "case_id": "EX08",
+      "user_message": "Cheap one-day itinerary for Rome please, I'm a student on a tight budget.",
+      "raw_output": "{\n    \"city\": \"Rome\",\n    \"days\": 1,\n    \"start_date\": null,\n    \"interests\": [],\n    \"pace\": \"balanced\",\n    \"budget\": \"cheap\"\n}",
+      "parsed": {
+        "city": "Rome",
+        "days": 1,
+        "start_date": null,
+        "interests": [],
+        "pace": "balanced",
+        "budget": "cheap"
+      },
+      "json_valid": true,
+      "error": null,
+      "latency_seconds": 0.8745668749998003
+    },
+    {
+      "case_id": "EX09",
+      "user_message": "Plan 2 days in Paris for art lovers.",
+      "raw_output": "{\n    \"city\": \"Paris\",\n    \"days\": 2,\n    \"start_date\": null,\n    \"interests\": [\n        \"art\"\n    ],\n    \"pace\": \"balanced\",\n    \"budget\": null\n}",
+      "parsed": {
+        "city": "Paris",
+        "days": 2,
+        "start_date": null,
+        "interests": [
+          "art"
+        ],
+        "pace": "balanced",
+        "budget": null
+      },
+      "json_valid": true,
+      "error": null,
+      "latency_seconds": 0.9324663340003099
+    },
+    {
+      "case_id": "EX10",
+      "user_message": "I'd like a 5-day trip to Rome at a balanced pace, focused on history.",
+      "raw_output": "{\n    \"city\": \"Rome\",\n    \"days\": 5,\n    \"start_date\": \"null\",\n    \"interests\": [\n        \"history\"\n    ],\n    \"pace\": \"balanced\",\n    \"budget\": null\n}",
+      "parsed": null,
+      "json_valid": false,
+      "error": "start_date: Input should be a valid date or datetime, input is too short",
+      "latency_seconds": 0.9942580420001832
+    },
+    {
+      "case_id": "EX11",
+      "user_message": "Weekend in Rome starting 2026-12-19, 2 days, budget €150 per person. Interested in food and history.",
+      "raw_output": "{\n    \"city\": \"Rome\",\n    \"days\": 2,\n    \"start_date\": \"2026-12-19\",\n    \"interests\": [\n        \"food\",\n        \"history\"\n    ],\n    \"pace\": \"balanced\",\n    \"budget\": \"€150 per person\"",
+      "parsed": null,
+      "json_valid": false,
+      "error": "<root>: Invalid JSON: EOF while parsing an object at line 10 column 33",
+      "latency_seconds": 1.247895041999982
+    },
+    {
+      "case_id": "EX12",
+      "user_message": "rome 1 day, chill vibes, pizza and gelato",
+      "raw_output": "{\n    \"city\": \"Rome\",\n    \"days\": 1,\n    \"start_date\": null,\n    \"interests\": [\n        \"pizza\",\n        \"gelato\"\n    ],\n    \"pace\": \"chill\",\n    \"budget\": null\n}",
+      "parsed": null,
+      "json_valid": false,
+      "error": "pace: Input should be 'relaxed', 'balanced' or 'intensive'",
+      "latency_seconds": 1.0864544999994905
+    },
+    {
+      "case_id": "EX13",
+      "user_message": "Planning three days in Rome from 5 January 2027, interested in architecture. Budget 500 euros total, fast pace.",
+      "raw_output": "{\n    \"city\": \"Rome\",\n    \"days\": 3,\n    \"start_date\": \"2027-01-05\",\n    \"interests\": [ \"architecture\" ],\n    \"pace\": \"intensive\",\n    \"budget\": \"500\"\n}",
+      "parsed": {
+        "city": "Rome",
+        "days": 3,
+        "start_date": "2027-01-05",
+        "interests": [
+          "architecture"
+        ],
+        "pace": "intensive",
+        "budget": "500"
+      },
+      "json_valid": true,
+      "error": null,
+      "latency_seconds": 1.084974332999991
+    },
+    {
+      "case_id": "EX14",
+      "user_message": "What should I know about getting around Rome?",
+      "raw_output": "{\n    \"city\": \"Rome\",\n    \"days\": null,\n    \"start_date\": null,\n    \"interests\": [],\n    \"pace\": \"balanced\",\n    \"budget\": null\n}",
+      "parsed": {
+        "city": "Rome",
+        "days": null,
+        "start_date": null,
+        "interests": [],
+        "pace": "balanced",
+        "budget": null
+      },
+      "json_valid": true,
+      "error": null,
+      "latency_seconds": 0.8248622920000344
+    },
+    {
+      "case_id": "EX15",
+      "user_message": "Rome for 2 days next month, I want to see museums.",
+      "raw_output": "{\n    \"city\": \"Rome\",\n    \"days\": 2,\n    \"start_date\": \"2024-01-01\",\n    \"interests\": [ \"museums\" ],\n    \"pace\": \"balanced\",\n    \"budget\": null\n}",
+      "parsed": {
+        "city": "Rome",
+        "days": 2,
+        "start_date": "2024-01-01",
+        "interests": [
+          "museums"
+        ],
+        "pace": "balanced",
+        "budget": null
+      },
+      "json_valid": true,
+      "error": null,
+      "latency_seconds": 1.085890790999656
+    }
+  ]
+}
