@@ -2,8 +2,8 @@ from datetime import date
 
 import pytest
 
-from src.schemas import Activity, Day, Place
-from src.validation.day_validator import validate_day
+from src.schemas import Activity, Day, Place, Trip
+from src.validation.day_validator import validate_day, validate_trip
 
 
 def make_place(
@@ -229,3 +229,63 @@ def test_pace_limit_exceeded_is_an_error():
     issues = validate_day(make_day(*activities), places, "relaxed")
 
     assert "PACE_LIMIT_EXCEEDED" in issue_codes(issues)
+
+
+def test_validate_trip_checks_each_day():
+    place = make_place("A")
+    trip = Trip(
+        city="Rome",
+        days=[
+            make_day(make_activity("A")),
+            Day(
+                day_number=2,
+                date=date(2026, 11, 24),
+                activities=[make_activity("missing")],
+            ),
+        ],
+    )
+
+    issues = validate_trip(trip, [place])
+
+    assert "PLACE_NOT_FOUND" in issue_codes(issues)
+
+
+def test_validate_trip_detects_places_repeated_across_days():
+    place = make_place("A")
+    trip = Trip(
+        city="Rome",
+        days=[
+            make_day(make_activity("A")),
+            Day(
+                day_number=2,
+                date=date(2026, 11, 24),
+                activities=[make_activity("A")],
+            ),
+        ],
+    )
+
+    issues = validate_trip(trip, [place])
+    duplicate = next(
+        issue for issue in issues if issue.code == "DUPLICATE_PLACE_ACROSS_DAYS"
+    )
+
+    assert duplicate.severity == "error"
+    assert duplicate.activity_index == 0
+    assert "day 1 and day 2" in duplicate.message
+
+
+def test_validate_trip_allows_places_on_separate_nonduplicate_days():
+    places = [make_place("A"), make_place("B")]
+    trip = Trip(
+        city="Rome",
+        days=[
+            make_day(make_activity("A")),
+            Day(
+                day_number=2,
+                date=date(2026, 11, 24),
+                activities=[make_activity("B")],
+            ),
+        ],
+    )
+
+    assert validate_trip(trip, places) == []

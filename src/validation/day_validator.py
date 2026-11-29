@@ -3,7 +3,15 @@ from datetime import date
 from typing import Iterable
 
 from src.places.geo import walking_time_minutes
-from src.schemas import Activity, Day, HoursStatus, Pace, Place, ValidationIssue
+from src.schemas import (
+    Activity,
+    Day,
+    HoursStatus,
+    Pace,
+    Place,
+    Trip,
+    ValidationIssue,
+)
 
 
 STOPS_PER_DAY = {
@@ -269,5 +277,34 @@ def validate_day(
                     ),
                 )
             )
+
+    return issues
+
+
+def validate_trip(trip: Trip, places: Iterable[Place]) -> list[ValidationIssue]:
+    """Validate every day and report places repeated across different days."""
+    places = list(places)
+    issues: list[ValidationIssue] = []
+    seen_places: dict[tuple[str, str], int] = {}
+
+    for day in trip.days:
+        issues.extend(validate_day(day, places, trip.pace))
+        for index, activity in enumerate(day.activities):
+            key = _activity_place_key(activity)
+            previous_day = seen_places.get(key)
+            if previous_day is not None and previous_day != day.day_number:
+                issues.append(
+                    ValidationIssue(
+                        code="DUPLICATE_PLACE_ACROSS_DAYS",
+                        severity="error",
+                        activity_index=index,
+                        message=(
+                            f"Place {key[0]}:{key[1]} appears on day "
+                            f"{previous_day} and day {day.day_number}."
+                        ),
+                    )
+                )
+            else:
+                seen_places[key] = day.day_number
 
     return issues
