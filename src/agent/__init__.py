@@ -1,3 +1,8 @@
+from .edge_cases import (
+    check_missing_info,
+    check_unrealistic_request,
+    search_places_with_fallback,
+)
 from .guardrails import enforce_allow_list, repair_day
 from .intents import classify_intent
 from .models import AgentResponse, Intent, ResponseStatus
@@ -6,7 +11,10 @@ __all__ = [
     "AgentResponse",
     "Intent",
     "ResponseStatus",
+    "check_missing_info",
+    "check_unrealistic_request",
     "classify_intent",
     "enforce_allow_list",
     "repair_day",
+    "search_places_with_fallback",
 ]
