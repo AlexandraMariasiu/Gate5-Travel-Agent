@@ -1,5 +1,7 @@
 import math
 from datetime import timedelta
+
+from src.places.geo import haversine_distance_km, walking_time_minutes
 from src.schemas import Activity, Day, Pace, Place, Trip, TripRequest, ValidationIssue
 
 STOPS_PER_DAY = {
@@ -15,13 +17,6 @@ BREAK_MINUTES = {
     Pace.BALANCED: 30,
     Pace.INTENSIVE: 15,
 }
-
-# Conservative walking estimate; keep in sync with the walking check in validate_day
-EARTH_RADIUS_KM = 6371.0
-WALKING_SPEED_KMH = 4.0
-STREET_FACTOR = 1.3          # streets are longer than the straight Haversine line
-WALK_BUFFER_MINUTES = 5      # time to find the entrance, cross roads, etc.
-
 
 # Convert minutes from midnight to HH:MM (for example 570 -> 09:30)
 def _to_hhmm(minutes: int) -> str:
@@ -56,25 +51,9 @@ def _rank_places(places: list[Place], request: TripRequest) -> list[Place]:
     return ranked
 
 
-# Great-circle distance in km between two places (Haversine formula)
-def _distance_km(a: Place, b: Place) -> float:
-    lat1 = math.radians(a.lat)
-    lat2 = math.radians(b.lat)
-    d_lat = lat2 - lat1
-    d_lon = math.radians(b.lon - a.lon)
-    h = math.sin(d_lat / 2) ** 2 + math.cos(lat1) * math.cos(lat2) * math.sin(d_lon / 2) ** 2
-    return 2 * EARTH_RADIUS_KM * math.asin(math.sqrt(h))
-
-
-# Conservative walking time in whole minutes: Haversine x street factor at 4 km/h, plus a buffer
-def _walking_minutes(a: Place, b: Place) -> int:
-    street_km = _distance_km(a, b) * STREET_FACTOR
-    return math.ceil(street_km / WALKING_SPEED_KMH * 60) + WALK_BUFFER_MINUTES
-
-
 # Gap between two stops: the pace break, or the walk if it takes longer
 def _gap_minutes(previous: Place, place: Place, pace: Pace) -> int:
-    return max(BREAK_MINUTES[pace], _walking_minutes(previous, place))
+    return max(BREAK_MINUTES[pace], walking_time_minutes(previous, place))
 
 
 # Build one day with nearest-neighbor ordering: after the first stop, the next stop is the
@@ -96,7 +75,9 @@ def _build_day(day_number: int, remaining: list[Place], request: TripRequest, ma
                 distance = 0.0
             else:
                 start = previous_end + _gap_minutes(previous, place, request.pace)
-                distance = _distance_km(previous, place)
+                distance = haversine_distance_km(
+                    previous.lat, previous.lon, place.lat, place.lon
+                )
             if start + place.est_visit_minutes > DAY_END:
                 continue
             # Interest match first, then proximity, then original rank (deterministic)

@@ -10,9 +10,11 @@
 src/
   evaluation/   extraction evaluation: results format and metrics
   models/       local SLM client and request extractor (Task 4)
+  places/       validated place search and geographic helpers
   planner/      basic itinerary generator (Task 5)
   rag/          RAG ingestion and ChromaDB retrieval (Task 2)
   schemas/      shared data structures (Place, Trip, Day, Activity, golden test case)
+  validation/   itinerary schedule and place validation
   config.py     project settings (prototype city and RAG defaults)
 data/           place data (Task 1) and RAG sources (Task 2)
 scripts/        data collection scripts
