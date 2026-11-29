@@ -1,0 +1,218 @@
+{
+  "version": "2026-11-28",
+  "cases": [
+    {
+      "case_id": "EX01",
+      "description": "Complete request with every field stated explicitly.",
+      "tags": ["complete", "iso_date", "numeric_budget", "relaxed"],
+      "user_message": "Plan a 2-day trip to Rome starting on 2026-12-10. I love history and museums, I prefer a relaxed pace and my budget is around 300 EUR.",
+      "expected": {
+        "city": "Rome",
+        "days": 2,
+        "start_date": "2026-12-10",
+        "interests": ["history", "museums"],
+        "pace": "relaxed",
+        "budget": "300 EUR"
+      }
+    },
+    {
+      "case_id": "EX02",
+      "description": "Golden GD01: days written as a word, explicit balanced pace, no date or budget.",
+      "tags": ["number_word", "balanced", "missing_date", "missing_budget"],
+      "source": "golden:GD01",
+      "user_message": "Plan a two-day trip to Rome. I like history and local food, and I prefer a balanced pace.",
+      "expected": {
+        "city": "Rome",
+        "days": 2,
+        "start_date": null,
+        "interests": ["history", "local food"],
+        "pace": "balanced",
+        "budget": null
+      }
+    },
+    {
+      "case_id": "EX03",
+      "description": "Golden GD08: no information at all; nothing may be invented.",
+      "tags": ["missing_city", "missing_days", "no_details"],
+      "source": "golden:GD08",
+      "user_message": "Can you plan a trip for me?",
+      "expected": {
+        "city": null,
+        "days": null,
+        "start_date": null,
+        "interests": [],
+        "pace": "balanced",
+        "budget": null
+      }
+    },
+    {
+      "case_id": "EX04",
+      "description": "Only the city is given.",
+      "tags": ["missing_days", "no_details"],
+      "user_message": "I want to visit Rome.",
+      "expected": {
+        "city": "Rome",
+        "days": null,
+        "start_date": null,
+        "interests": [],
+        "pace": "balanced",
+        "budget": null
+      }
+    },
+    {
+      "case_id": "EX05",
+      "description": "City missing; 'slow' must be mapped to the relaxed pace.",
+      "tags": ["missing_city", "pace_synonym", "relaxed"],
+      "user_message": "I have 3 days and I love museums. Please keep the pace slow.",
+      "expected": {
+        "city": null,
+        "days": 3,
+        "start_date": null,
+        "interests": ["museums"],
+        "pace": "relaxed",
+        "budget": null
+      }
+    },
+    {
+      "case_id": "EX06",
+      "description": "Start date written in natural language.",
+      "tags": ["natural_date"],
+      "user_message": "We arrive in Rome on December 12, 2026 and stay for 2 days. We are interested in art.",
+      "expected": {
+        "city": "Rome",
+        "days": 2,
+        "start_date": "2026-12-12",
+        "interests": ["art"],
+        "pace": "balanced",
+        "budget": null
+      }
+    },
+    {
+      "case_id": "EX07",
+      "description": "Intensive pace with two interests.",
+      "tags": ["number_word", "intensive"],
+      "user_message": "Three days in Rome with a packed, intensive schedule. I want to see churches and ancient ruins.",
+      "expected": {
+        "city": "Rome",
+        "days": 3,
+        "start_date": null,
+        "interests": ["churches", "ancient ruins"],
+        "pace": "intensive",
+        "budget": null
+      }
+    },
+    {
+      "case_id": "EX08",
+      "description": "Qualitative low budget and no interests; budget words must not become interests.",
+      "tags": ["number_word", "qualitative_budget", "no_interests"],
+      "user_message": "Cheap one-day itinerary for Rome please, I'm a student on a tight budget.",
+      "expected": {
+        "city": "Rome",
+        "days": 1,
+        "start_date": null,
+        "interests": [],
+        "pace": "balanced",
+        "budget": "low"
+      }
+    },
+    {
+      "case_id": "EX09",
+      "description": "City other than the prototype city; the extractor must not replace it with Rome.",
+      "tags": ["unsupported_city"],
+      "user_message": "Plan 2 days in Paris for art lovers.",
+      "expected": {
+        "city": "Paris",
+        "days": 2,
+        "start_date": null,
+        "interests": ["art"],
+        "pace": "balanced",
+        "budget": null
+      }
+    },
+    {
+      "case_id": "EX10",
+      "description": "More days than a Trip supports (1-3); the extractor must report 5, not clamp it.",
+      "tags": ["over_limit_days", "balanced"],
+      "user_message": "I'd like a 5-day trip to Rome at a balanced pace, focused on history.",
+      "expected": {
+        "city": "Rome",
+        "days": 5,
+        "start_date": null,
+        "interests": ["history"],
+        "pace": "balanced",
+        "budget": null
+      }
+    },
+    {
+      "case_id": "EX11",
+      "description": "ISO start date and a budget with a currency symbol.",
+      "tags": ["iso_date", "numeric_budget", "currency_symbol"],
+      "user_message": "Weekend in Rome starting 2026-12-19, 2 days, budget €150 per person. Interested in food and history.",
+      "expected": {
+        "city": "Rome",
+        "days": 2,
+        "start_date": "2026-12-19",
+        "interests": ["food", "history"],
+        "pace": "balanced",
+        "budget": "€150 per person"
+      }
+    },
+    {
+      "case_id": "EX12",
+      "description": "Informal lowercase message; 'chill' must be mapped to the relaxed pace.",
+      "tags": ["informal", "pace_synonym", "relaxed"],
+      "user_message": "rome 1 day, chill vibes, pizza and gelato",
+      "expected": {
+        "city": "Rome",
+        "days": 1,
+        "start_date": null,
+        "interests": ["pizza", "gelato"],
+        "pace": "relaxed",
+        "budget": null
+      }
+    },
+    {
+      "case_id": "EX13",
+      "description": "Day-month-year date, budget in words and 'fast' mapped to intensive (not the invalid value 'fast').",
+      "tags": ["number_word", "natural_date", "numeric_budget", "pace_synonym", "intensive"],
+      "user_message": "Planning three days in Rome from 5 January 2027, interested in architecture. Budget 500 euros total, fast pace.",
+      "expected": {
+        "city": "Rome",
+        "days": 3,
+        "start_date": "2027-01-05",
+        "interests": ["architecture"],
+        "pace": "intensive",
+        "budget": "500 euros total"
+      }
+    },
+    {
+      "case_id": "EX14",
+      "description": "Golden GD10: a guide question, not a trip request; only the city should be extracted.",
+      "tags": ["guide_question", "missing_days", "no_details"],
+      "source": "golden:GD10",
+      "user_message": "What should I know about getting around Rome?",
+      "expected": {
+        "city": "Rome",
+        "days": null,
+        "start_date": null,
+        "interests": [],
+        "pace": "balanced",
+        "budget": null
+      }
+    },
+    {
+      "case_id": "EX15",
+      "description": "Relative date ('next month') with no reference date; start_date must stay null.",
+      "tags": ["relative_date", "missing_date"],
+      "user_message": "Rome for 2 days next month, I want to see museums.",
+      "expected": {
+        "city": "Rome",
+        "days": 2,
+        "start_date": null,
+        "interests": ["museums"],
+        "pace": "balanced",
+        "budget": null
+      }
+    }
+  ]
+}
