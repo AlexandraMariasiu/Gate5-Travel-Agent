@@ -8,6 +8,7 @@
 
 ```
 src/
+  agent/        agent orchestration, intent routing, and guardrails
   evaluation/   extraction evaluation: results format and metrics
   models/       local SLM client and request extractor (Task 4)
   places/       validated place search and geographic helpers
@@ -79,6 +80,24 @@ python -m src.evaluation.extraction_metrics results/extraction/qwen2.5-3b-instru
 ```
 
 The results file format and metric definitions are in [`docs/extraction_evaluation.md`](docs/extraction_evaluation.md).
+
+## Agent controller
+
+Run the end-to-end itinerary pipeline (intent routing, SLM extraction, verified place search, itinerary generation, allow-list check, and 1-shot validation repair) with LM Studio running `qwen2.5-3b-instruct`:
+
+```bash
+# Interactive chat loop
+python -m src.agent
+```
+
+Or from Python:
+
+```python
+from src.agent import handle_request
+
+response = handle_request("Plan a 2-day trip to Rome focused on history at a balanced pace.")
+print(response.status, response.message)
+```
 
 ## Running tests
 

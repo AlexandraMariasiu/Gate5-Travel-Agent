@@ -24,10 +24,10 @@
 
 | Task | Assigned to | Description | Status | PR |
 |---|---|---|---|---|
-| 1 | Amalia | Implement itinerary validation and extend place search filters. | In Progress | - |
-| 2 | Nati | Implement agent orchestration and core guardrails. | In Progress | - |
+| 1 | Amalia | Implement itinerary validation and extend place search filters. | Completed | [#18](https://github.com/AlexandraMariasiu/Gate5-Travel-Agent/pull/18) |
+| 2 | Nati | Implement agent orchestration and core guardrails. | Completed | - |
 | 3 | Alexia | Implement the extraction evaluation framework and define shared evaluation metrics and result formats. | Completed | [#15](https://github.com/AlexandraMariasiu/Gate5-Travel-Agent/pull/15) |
-| 4 | Alexandra | Compare candidate SLMs, analyze their performance, select a base model for fine-tuning and verify GPU availability. | Completed | - |
+| 4 | Alexandra | Compare candidate SLMs, analyze their performance, select a base model for fine-tuning and verify GPU availability. | Completed | [#17](https://github.com/AlexandraMariasiu/Gate5-Travel-Agent/pull/17) |
 | 5 | Denisa | Integrate the itinerary generator and improve spatial grouping, activity scheduling and pace handling. | Completed | [#16](https://github.com/AlexandraMariasiu/Gate5-Travel-Agent/pull/16) |
 
 ## Week 10 - Integrate RAG and MCP tools, implement itinerary state management, and add a simple chat interface. Start preparing training examples for fine-tuning.
