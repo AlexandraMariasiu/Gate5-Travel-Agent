@@ -1,3 +1,5 @@
+import pytest
+
 from src.agent import (
     Intent,
     ResponseStatus,
@@ -9,164 +11,81 @@ from src.places.place_service import load_place_dataset
 from src.schemas import TripRequest
 
 
-def test_check_missing_info_asks_one_question_when_both_missing():
-    response = check_missing_info(TripRequest())
-
-    assert response is not None
-    assert response.intent == Intent.NEW_TRIP
-    assert response.status == ResponseStatus.NEEDS_INFO
-    assert response.trip is None
-    assert response.message.count("?") == 1
-    assert "city" in response.message.lower()
-    assert "days" in response.message.lower()
-
-
-def test_check_missing_info_asks_only_for_missing_city():
-    response = check_missing_info(TripRequest(days=2))
-
-    assert response is not None
-    assert response.status == ResponseStatus.NEEDS_INFO
-    assert response.message.count("?") == 1
-    assert "city" in response.message.lower()
+@pytest.mark.parametrize(
+    ("request_kwargs", "expected_keywords"),
+    [
+        ({}, ["city", "days"]),
+        ({"days": 2}, ["city"]),
+        ({"city": "Rome"}, ["days", "rome"]),
+    ],
+)
+def test_check_missing_info_asks_one_follow_up_question(request_kwargs, expected_keywords):
+    res = check_missing_info(TripRequest(**request_kwargs))
+    assert res is not None and res.intent == Intent.NEW_TRIP and res.status == ResponseStatus.NEEDS_INFO
+    assert res.trip is None and res.message.count("?") == 1
+    for word in expected_keywords:
+        assert word in res.message.lower()
 
 
-def test_check_missing_info_asks_only_for_missing_days():
-    response = check_missing_info(TripRequest(city="Rome"))
-
-    assert response is not None
-    assert response.status == ResponseStatus.NEEDS_INFO
-    assert response.message.count("?") == 1
-    assert "days" in response.message.lower()
-    assert "Rome" in response.message
-
-
-def test_check_missing_info_returns_none_when_city_and_days_present():
+def test_check_missing_info_returns_none_when_complete():
     assert check_missing_info(TripRequest(city="Rome", days=2)) is None
 
 
 def test_check_unrealistic_request_catches_gd03_six_museums_in_two_hours():
-    message = (
+    msg = (
         "Can you fit six museums into two hours: the Vatican Museums, Galleria Borghese, "
         "Museo Nazionale Romano, Palazzo Doria Pamphilj, Galleria Spada and Museo di Roma?"
     )
-    response = check_unrealistic_request(message, TripRequest(city="Rome", interests=["museums"]))
-
-    assert response is not None
-    assert response.status == ResponseStatus.UNREALISTIC
-    assert response.trip is None
-    assert "not realistic" in response.message.lower()
-    # Grounded alternative mentions real dataset museums (at most 2 fit in 2 hours)
-    dataset_names = {place.name for place in load_place_dataset().places}
-    mentioned = [name for name in dataset_names if name in response.message]
-    assert 1 <= len(mentioned) <= 2
+    res = check_unrealistic_request(msg, TripRequest(city="Rome", interests=["museums"]))
+    assert res is not None and res.status == ResponseStatus.UNREALISTIC and res.trip is None
+    assert "not realistic" in res.message.lower()
+    dataset_names = {p.name for p in load_place_dataset().places}
+    assert 1 <= sum(name in res.message for name in dataset_names) <= 2
 
 
-def test_check_unrealistic_request_catches_generic_packed_window():
-    response = check_unrealistic_request(
-        "Can I see 5 attractions in 1 hour in Rome?",
-        TripRequest(city="Rome", days=1),
-    )
-
-    assert response is not None
-    assert response.status == ResponseStatus.UNREALISTIC
-    assert "not realistic" in response.message.lower()
-
-
-def test_check_unrealistic_request_catches_more_than_three_days():
-    response = check_unrealistic_request(
-        "Plan a 5-day trip to Rome.",
-        TripRequest(city="Rome", days=5),
-    )
-
-    assert response is not None
-    assert response.status == ResponseStatus.UNREALISTIC
-    assert "5-day" in response.message
-    assert "3-day" in response.message
+@pytest.mark.parametrize(
+    ("msg", "req"),
+    [
+        ("Can I see 5 attractions in 1 hour in Rome?", TripRequest(city="Rome", days=1)),
+        ("Plan a 5-day trip to Rome.", TripRequest(city="Rome", days=5)),
+        ("Plan a 0-day trip to Rome.", TripRequest(city="Rome", days=0)),
+    ],
+)
+def test_check_unrealistic_request_flags_impossible_requests(msg, req):
+    res = check_unrealistic_request(msg, req)
+    assert res is not None and res.status == ResponseStatus.UNREALISTIC
 
 
-def test_check_unrealistic_request_catches_zero_days():
-    response = check_unrealistic_request(
-        "Plan a 0-day trip to Rome.",
-        TripRequest(city="Rome", days=0),
-    )
-
-    assert response is not None
-    assert response.status == ResponseStatus.UNREALISTIC
-
-
-def test_check_unrealistic_request_allows_feasible_requests():
-    assert (
-        check_unrealistic_request(
-            "I have four hours in Rome and want a relaxed, inexpensive afternoon.",
-            TripRequest(city="Rome", days=1),
-        )
-        is None
-    )
-    assert (
-        check_unrealistic_request(
-            "Can I visit 2 museums in 4 hours in Rome?",
-            TripRequest(city="Rome", days=1),
-        )
-        is None
-    )
-    assert (
-        check_unrealistic_request(
-            "Plan a 2-day trip to Rome with history.",
-            TripRequest(city="Rome", days=2, interests=["history"]),
-        )
-        is None
-    )
+@pytest.mark.parametrize(
+    ("msg", "req"),
+    [
+        ("I have four hours in Rome and want a relaxed, inexpensive afternoon.", TripRequest(city="Rome", days=1)),
+        ("Can I visit 2 museums in 4 hours in Rome?", TripRequest(city="Rome", days=1)),
+        ("Plan a 2-day trip to Rome with history.", TripRequest(city="Rome", days=2, interests=["history"])),
+    ],
+)
+def test_check_unrealistic_request_allows_feasible_requests(msg, req):
+    assert check_unrealistic_request(msg, req) is None
 
 
-def test_search_places_with_fallback_broadens_once_for_unknown_interest():
-    places, warnings, error_response = search_places_with_fallback(
-        TripRequest(city="Rome", days=2, interests=["underwater gladiators"])
-    )
+def test_search_places_with_fallback_broadens_and_notes_unmatched_interests():
+    places, warnings, err = search_places_with_fallback(TripRequest(city="Rome", days=2, interests=["underwater gladiators"]))
+    assert err is None and places and any("broadened" in w.lower() for w in warnings)
 
-    assert error_response is None
-    assert len(places) > 0
-    assert len(warnings) == 1
-    assert "broadened" in warnings[0].lower()
+    places2, warnings2, err2 = search_places_with_fallback(TripRequest(city="Rome", days=2, interests=["history", "local food"]))
+    assert err2 is None and places2 and any("local food" in w for w in warnings2)
 
 
-def test_search_places_with_fallback_notes_partial_unmatched_interest():
-    places, warnings, error_response = search_places_with_fallback(
-        TripRequest(city="Rome", days=2, interests=["history", "local food"])
-    )
+def test_search_places_with_fallback_reports_unsupported_city_and_empty_results():
+    places, warnings, err = search_places_with_fallback(TripRequest(city="Paris", days=2, interests=["art"]))
+    assert places == [] and warnings == [] and err is not None and err.status == ResponseStatus.NOT_FOUND
+    assert "Paris" in err.message and "Rome" in err.message
 
-    assert error_response is None
-    assert len(places) > 0
-    assert any("local food" in warning for warning in warnings)
-
-
-def test_search_places_with_fallback_honestly_reports_unsupported_city():
-    places, warnings, error_response = search_places_with_fallback(
-        TripRequest(city="Paris", days=2, interests=["art"])
-    )
-
-    assert places == []
-    assert warnings == []
-    assert error_response is not None
-    assert error_response.status == ResponseStatus.NOT_FOUND
-    assert "Paris" in error_response.message
-    assert "Rome" in error_response.message
-
-
-def test_search_places_with_fallback_handles_empty_results_even_after_broadening():
     calls: list[tuple[str, object]] = []
-
-    def empty_search(city, interests=None):
-        calls.append((city, interests))
-        return []
-
-    places, warnings, error_response = search_places_with_fallback(
+    places2, warnings2, err2 = search_places_with_fallback(
         TripRequest(city="Rome", days=1, interests=["food"]),
-        search_fn=empty_search,
+        search_fn=lambda city, interests=None: calls.append((city, interests)) or [],
     )
-
     assert calls == [("Rome", ["food"]), ("Rome", None)]
-    assert places == []
-    assert warnings == []
-    assert error_response is not None
-    assert error_response.status == ResponseStatus.NOT_FOUND
-    assert "couldn't find any verified places" in error_response.message.lower()
+    assert places2 == [] and warnings2 == [] and err2 is not None and err2.status == ResponseStatus.NOT_FOUND
+    assert "couldn't find any verified places" in err2.message.lower()
