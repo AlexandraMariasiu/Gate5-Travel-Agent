@@ -85,6 +85,13 @@ The results file format and metric definitions are in [`docs/extraction_evaluati
 
 Run the end-to-end itinerary pipeline (intent routing, SLM extraction, verified place search, itinerary generation, allow-list check, and 1-shot validation repair) with LM Studio running `qwen2.5-3b-instruct`:
 
+```bash
+# Interactive chat loop
+python -m src.agent
+```
+
+Or from Python:
+
 ```python
 from src.agent import handle_request
 
