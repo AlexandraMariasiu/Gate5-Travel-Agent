@@ -156,7 +156,10 @@ def _build_repaired_day(
         later_keys.discard(key)
         orig_start, orig_end = _to_minutes(act.start), _to_minutes(act.end)
         duration = orig_end - orig_start if orig_end > orig_start else place.est_visit_minutes
-        earliest = DAY_START if prev_place is None else prev_end + _gap_minutes(prev_place, place, pace)
+        if prev_place is None:
+            earliest = DAY_START if (codes & {"OUTSIDE_OPENING_HOURS", "INVALID_TIME_WINDOW"}) else min(orig_start, DAY_START)
+        else:
+            earliest = prev_end + _gap_minutes(prev_place, place, pace)
 
         new_start: int | None = None
         if not (codes - _VALIDATOR_CODES):
@@ -164,9 +167,9 @@ def _build_repaired_day(
                 new_start = _find_valid_start(place, day.date, earliest, duration)
             else:
                 preferred = max(orig_start, earliest)
-                new_start = _find_valid_start(place, day.date, preferred, duration) or (
-                    _find_valid_start(place, day.date, earliest, duration) if preferred > earliest else None
-                )
+                new_start = _find_valid_start(place, day.date, preferred, duration)
+                if new_start is None and preferred > earliest:
+                    new_start = _find_valid_start(place, day.date, earliest, duration)
 
         if new_start is not None:
             new_end = new_start + duration
@@ -210,7 +213,8 @@ def repair_day(
     initial_errors = [i for i in initial_issues if i.severity == "error"]
 
     if not initial_errors:
-        return day.model_copy(update={"issues": _merge_issues(day.issues, initial_issues)}), initial_issues, []
+        merged = _merge_issues(day.issues, initial_issues)
+        return day.model_copy(update={"issues": merged}), merged, []
 
     repaired_day, notes = _build_repaired_day(day, initial_errors, allowed_list, pace_enum, set(excluded_keys or ()))
     revalidated = list(validate_day_fn(repaired_day, allowed_list, pace_enum))
@@ -218,4 +222,5 @@ def repair_day(
         if issue.severity == "error":
             notes.append(f"Day {day.day_number}: unresolved validation issue ({issue.code}): {issue.message}")
 
-    return repaired_day.model_copy(update={"issues": _merge_issues(day.issues, revalidated)}), revalidated, notes
+    merged = _merge_issues(day.issues, revalidated)
+    return repaired_day.model_copy(update={"issues": merged}), merged, notes

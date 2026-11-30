@@ -45,7 +45,7 @@ def _suggest_grounded_subset(candidates: Sequence[Place], window_minutes: int, l
             used += extra
             if len(chosen) >= limit:
                 break
-    return chosen or ordered[:1]
+    return chosen
 
 
 def check_unrealistic_request(
@@ -95,15 +95,18 @@ def check_unrealistic_request(
     window_label = f"{window_min // 60} hour{'s' if window_min != 60 else ''}" if window_min % 60 == 0 else f"{window_min} minutes"
     spread_days = min(MAX_TRIP_DAYS, max(2, math.ceil(count / 3)))
     suggested = _suggest_grounded_subset(pool, window_min)
-    alt = ", ".join(p.name for p in suggested) if suggested else "1–2 nearby stops"
+    if suggested:
+        alt = ", ".join(p.name for p in suggested)
+        alternative = f"you could visit {alt} in {window_label}, or spread them across {spread_days} days."
+    else:
+        alternative = f"allow more time or spread them across {spread_days} days."
     return AgentResponse(
         intent=Intent.NEW_TRIP,
         status=ResponseStatus.UNREALISTIC,
         request=request,
         message=(
             f"Fitting {count} {label} into {window_label} is not realistic once visit times "
-            f"and walking are included. As a practical alternative, you could visit {alt} in "
-            f"{window_label}, or spread them across {spread_days} days."
+            f"and walking are included. As a practical alternative, {alternative}"
         ),
     )
 

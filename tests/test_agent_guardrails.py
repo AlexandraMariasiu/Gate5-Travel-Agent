@@ -55,7 +55,7 @@ def test_repair_day_skips_repair_when_no_errors_and_preserves_warnings():
 
     repaired, issues, notes = repair_day(day, places, Pace.BALANCED, validate_day_fn=spy)
     assert calls == 1 and notes == [] and repaired.activities == day.activities
-    assert [i.code for i in issues] == ["HOURS_NOT_VERIFIED"]
+    assert [i.code for i in issues] == ["NOT_ENOUGH_PLACES", "HOURS_NOT_VERIFIED"]
     assert [i.code for i in repaired.issues] == ["NOT_ENOUGH_PLACES", "HOURS_NOT_VERIFIED"]
 
 
@@ -70,6 +70,24 @@ def test_repair_day_shifts_opening_hours_overlap_and_walking_gap():
     assert [i for i in issues if i.severity == "error"] == []
     assert [(a.provider_id, a.start, a.end) for a in repaired.activities] == [("A", "10:00", "11:00"), ("B", "12:11", "13:11")]
     assert any("shifted" in n for n in notes)
+
+
+def test_repair_day_preserves_valid_early_morning_stop():
+    places = [
+        make_place("EARLY", "Early Chapel", opening_hours="Mo-Su 08:00-09:30"),
+        make_place("LATE", "Late Museum", opening_hours="Mo-Su 10:00-18:00"),
+    ]
+    day = make_day(
+        make_activity("EARLY", "Early Chapel", "08:00", "09:00"),
+        make_activity("LATE", "Late Museum", "09:30", "10:30"),
+    )
+
+    repaired, issues, _ = repair_day(day, places, Pace.BALANCED)
+    assert [i for i in issues if i.severity == "error"] == []
+    assert [(a.provider_id, a.start, a.end) for a in repaired.activities] == [
+        ("EARLY", "08:00", "09:00"),
+        ("LATE", "10:00", "11:00"),
+    ]
 
 
 def test_repair_day_swaps_closed_place_respecting_excluded_keys():

@@ -68,6 +68,15 @@ def test_check_unrealistic_request_allows_feasible_requests(msg, req):
     assert check_unrealistic_request(msg, req) is None
 
 
+def test_check_unrealistic_request_does_not_suggest_stop_longer_than_window():
+    msg = "Can I visit Vatican Museums and Galleria Borghese in 1 hour?"
+    res = check_unrealistic_request(msg, TripRequest(city="Rome", days=1))
+    assert res is not None
+    assert res.status == ResponseStatus.UNREALISTIC
+    assert "visit galleria borghese in 1 hour" not in res.message.lower()
+    assert "visit vatican museums in 1 hour" not in res.message.lower()
+
+
 def test_search_places_with_fallback_broadens_and_notes_unmatched_interests():
     places, warnings, err = search_places_with_fallback(TripRequest(city="Rome", days=2, interests=["underwater gladiators"]))
     assert err is None and places and any("broadened" in w.lower() for w in warnings)

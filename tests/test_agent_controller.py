@@ -101,3 +101,53 @@ def test_controller_handles_extractor_errors_gracefully():
 
     res = TravelAgentController(extract_fn=broken).handle("Plan 2 days in Rome.")
     assert res.status == ResponseStatus.ERROR and res.trip is None and "LM Studio unavailable" in res.message
+
+
+def test_controller_supports_injectable_classify_fn_and_blank_short_circuit():
+    extracted = False
+
+    def spy(_msg: str) -> TripRequest:
+        nonlocal extracted
+        extracted = True
+        return TripRequest()
+
+    ctrl = TravelAgentController(classify_fn=lambda _m, _t=None: Intent.OUT_OF_SCOPE, extract_fn=spy)
+    refused = ctrl.handle("Plan 2 days in Rome.")
+    assert refused.intent == Intent.OUT_OF_SCOPE
+    assert refused.status == ResponseStatus.REFUSED
+    assert not extracted
+
+    blank = TravelAgentController(extract_fn=spy).handle("   ")
+    assert blank.status == ResponseStatus.NEEDS_INFO
+    assert not extracted
+
+
+def test_controller_normalizes_whitespace_city_and_surfaces_not_enough_places():
+    res = _ctrl(TripRequest(city=" Rome ", days=2)).handle("Plan 2 days in Rome.")
+    assert res.status == ResponseStatus.OK
+    assert res.trip is not None
+    assert len(res.trip.days) == 2
+
+    few = _ctrl(TripRequest(city="Rome", days=3, pace=Pace.INTENSIVE, interests=["religion"])).handle(
+        "Plan 3 intensive religion days in Rome."
+    )
+    assert few.status == ResponseStatus.OK
+    assert "NOT_ENOUGH_PLACES" in [i.code for i in few.issues]
+
+
+def test_controller_warns_on_cross_day_duplicates():
+    place = load_place_dataset().places[0]
+
+    def dup_gen(req, _places):
+        act = Activity(provider=place.provider, provider_id=place.provider_id, name=place.name, start="09:00", end="10:00")
+        return Trip(
+            city="Rome",
+            pace=req.pace,
+            request=req,
+            days=[Day(day_number=1, activities=[act]), Day(day_number=2, activities=[act])],
+        )
+
+    res = _ctrl(TripRequest(city="Rome", days=2), generate_fn=dup_gen).handle("Plan 2 days in Rome.")
+    assert any(i.code == "DUPLICATE_PLACE_ACROSS_DAYS" for i in res.issues)
+    assert any(i.code == "DUPLICATE_PLACE_ACROSS_DAYS" for i in res.trip.days[1].issues)
+    assert any("DUPLICATE_PLACE_ACROSS_DAYS" in w for w in res.warnings)

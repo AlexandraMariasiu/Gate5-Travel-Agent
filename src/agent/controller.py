@@ -1,4 +1,4 @@
-from collections.abc import Callable, Iterable
+from collections.abc import Callable
 
 from src.models.request_extractor import extract_trip_request
 from src.places.place_service import search_places
@@ -11,6 +11,7 @@ from .guardrails import ValidateDayFn, enforce_allow_list, repair_day
 from .intents import classify_intent
 from .models import AgentResponse, Intent, ResponseStatus
 
+ClassifyFn = Callable[[str, Trip | None], Intent]
 ExtractFn = Callable[[str], TripRequest]
 GenerateFn = Callable[[TripRequest, list[Place]], Trip]
 GuideFn = Callable[[str], AgentResponse]
@@ -22,21 +23,28 @@ OUT_OF_SCOPE_MESSAGE = (
 )
 
 
-def _cross_day_duplicates(days: Iterable[Day]) -> list[ValidationIssue]:
+def _cross_day_duplicates(days: list[Day]) -> tuple[list[Day], list[ValidationIssue], list[str]]:
     seen: dict[tuple[str, str], int] = {}
+    updated_days: list[Day] = []
     issues: list[ValidationIssue] = []
+    warnings: list[str] = []
     for day in days:
+        day_dups: list[ValidationIssue] = []
         for idx, act in enumerate(day.activities):
             key = (act.provider.value, act.provider_id)
             prev_day = seen.get(key)
             if prev_day is not None and prev_day != day.day_number:
-                issues.append(ValidationIssue(
+                issue = ValidationIssue(
                     code="DUPLICATE_PLACE_ACROSS_DAYS", severity="error", activity_index=idx,
                     message=f"Place {key[0]}:{key[1]} appears on day {prev_day} and day {day.day_number}.",
-                ))
+                )
+                day_dups.append(issue)
+                issues.append(issue)
+                warnings.append(f"Day {day.day_number}: unresolved validation issue ({issue.code}): {issue.message}")
             else:
                 seen[key] = day.day_number
-    return issues
+        updated_days.append(day.model_copy(update={"issues": [*day.issues, *day_dups]}) if day_dups else day)
+    return updated_days, issues, warnings
 
 
 class TravelAgentController:
@@ -45,6 +53,7 @@ class TravelAgentController:
     def __init__(
         self,
         *,
+        classify_fn: ClassifyFn = classify_intent,
         extract_fn: ExtractFn = extract_trip_request,
         search_fn: SearchPlacesFn = search_places,
         generate_fn: GenerateFn = generate_itinerary,
@@ -52,6 +61,7 @@ class TravelAgentController:
         guide_fn: GuideFn | None = None,
         edit_fn: EditFn | None = None,
     ) -> None:
+        self.classify_fn = classify_fn
         self.extract_fn = extract_fn
         self.search_fn = search_fn
         self.generate_fn = generate_fn
@@ -60,7 +70,9 @@ class TravelAgentController:
         self.edit_fn = edit_fn
 
     def handle(self, user_message: str, existing_trip: Trip | None = None) -> AgentResponse:
-        intent = classify_intent(user_message, existing_trip=existing_trip)
+        if not user_message.strip():
+            return check_missing_info(TripRequest())  # type: ignore[return-value]
+        intent = self.classify_fn(user_message, existing_trip)
         if intent == Intent.OUT_OF_SCOPE:
             return AgentResponse(intent=intent, status=ResponseStatus.REFUSED, message=OUT_OF_SCOPE_MESSAGE)
         if intent == Intent.GUIDE_QUESTION:
@@ -87,6 +99,8 @@ class TravelAgentController:
                 intent=Intent.NEW_TRIP, status=ResponseStatus.ERROR,
                 message=f"I couldn't understand your trip request ({exc}). Please share the city and number of days (1–3).",
             )
+        if request.city is not None:
+            request = request.model_copy(update={"city": request.city.strip() or None})
 
         early_reply = (
             check_unrealistic_request(user_message, request, search_fn=self.search_fn)
@@ -111,20 +125,24 @@ class TravelAgentController:
         all_issues: list[ValidationIssue] = []
         used_keys: set[tuple[str, str]] = set()
         future_keys = [{(a.provider.value, a.provider_id) for a in d.activities} for d in trip.days]
+        repaired_any = False
 
         for idx, day in enumerate(trip.days):
             excluded = set(used_keys).union(*future_keys[idx + 1 :])
             repaired_day, day_issues, notes = repair_day(
                 day, places, trip.pace, validate_day_fn=self.validate_day_fn, excluded_keys=excluded,
             )
+            if repaired_day.activities != day.activities:
+                repaired_any = True
             repaired_days.append(repaired_day)
             all_issues.extend(day_issues)
             warnings.extend(notes)
             used_keys.update((a.provider.value, a.provider_id) for a in repaired_day.activities)
 
-        all_issues.extend(_cross_day_duplicates(repaired_days))
+        repaired_days, dup_issues, dup_warnings = _cross_day_duplicates(repaired_days)
+        all_issues.extend(dup_issues)
+        warnings.extend(dup_warnings)
 
-        repaired_any = any(any(k in w for k in ("shifted", "swapped", "dropped")) for w in warnings)
         history = [*trip.history, "repaired"] if repaired_any else list(trip.history)
         final_trip = trip.model_copy(update={"days": repaired_days, "history": history})
 
