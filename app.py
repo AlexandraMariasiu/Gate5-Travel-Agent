@@ -1,6 +1,7 @@
 import streamlit as st
 
 from src.agent.controller import TravelAgentController
+from src.models import slm_client
 from src.places.place_service import get_place_details
 from src.schemas import Activity, Day, Place, TripState
 
@@ -27,6 +28,28 @@ def get_controller() -> TravelAgentController:
     return TravelAgentController()
 
 
+# Quick check that LM Studio's local server answers (re-checked at most every 10 seconds)
+@st.cache_data(ttl=10, show_spinner=False)
+def lm_studio_is_running() -> bool:
+    try:
+        slm_client.client.with_options(timeout=2.0, max_retries=0).models.list()
+        return True
+    except Exception:
+        return False
+
+
+# Banner at the top of the page when LM Studio cannot be reached
+def show_lm_studio_banner() -> None:
+    if lm_studio_is_running():
+        return
+    st.error(
+        f"**LM Studio isn't running.** Open LM Studio, load `{slm_client.DEFAULT_MODEL}` and start the "
+        f"local server ({slm_client.client.base_url}). Until then I can't read trip requests, "
+        "but you can still look at your current itinerary.",
+        icon=":material/cloud_off:",
+    )
+
+
 # The TripState of this browser session, created on the first run
 def get_state() -> TripState:
     if "trip_state" not in st.session_state:
@@ -42,7 +65,8 @@ def show_badge(message: dict) -> None:
     st.markdown(f":{color}[**{status}**] · intent: `{intent}`")
 
 
-# Warnings and validation issues are always shown (one box each for errors and warnings), never hidden
+# Warnings and validation issues are always shown, never hidden:
+# real errors in a red box, normal notes (hours not verified, shifted times) in a calm blue box
 def show_notes(message: dict) -> None:
     errors = []
     warnings = list(message.get("warnings", []))
@@ -54,9 +78,29 @@ def show_notes(message: dict) -> None:
             warnings.append(text)
 
     if errors:
-        st.error("\n".join(f"- {text}" for text in errors))
+        st.error("**Problems with this plan**\n" + "\n".join(f"- {text}" for text in errors), icon=":material/error:")
     if warnings:
-        st.warning("\n".join(f"- {text}" for text in warnings))
+        st.info("**Notes about this plan**\n" + "\n".join(f"- {text}" for text in warnings), icon=":material/info:")
+
+
+# Travel-guide sources (title, type, link) when the reply has any
+def show_sources(message: dict) -> None:
+    sources = message.get("sources", [])
+    if not sources:
+        return
+
+    lines = []
+    for source in sources:
+        if not isinstance(source, dict):
+            lines.append(f"- {source}")
+            continue
+        url = source.get("source_url")
+        title = source.get("title") or url or "Source"
+        text = f"[{title}]({url})" if url else title
+        if source.get("source_type"):
+            text += f" · {source['source_type']}"
+        lines.append(f"- {text}")
+    st.markdown("**Sources**\n" + "\n".join(lines))
 
 
 # Draw one chat message (user or assistant)
@@ -66,6 +110,7 @@ def show_message(message: dict) -> None:
         if message["role"] == "assistant":
             show_badge(message)
             show_notes(message)
+            show_sources(message)
 
 
 # Look up a verified place once and reuse it (places.json does not change while the app runs)
@@ -109,32 +154,51 @@ def show_stop(day: Day, activity_index: int, activity: Activity) -> None:
     )
 
 
-# The day-by-day itinerary in the sidebar
+# Called by the "New Trip / Reset" button: forget the trip, pins and chat
+def on_reset() -> None:
+    get_state().reset()
+
+
+# The days and stops. A fragment: ticking a pin reruns only this part, so the chat does not flash
+@st.fragment
+def show_itinerary_days(state: TripState) -> None:
+    if state.trip is None:
+        st.caption("No trip yet. Ask for one in the chat, e.g. “2 days in Rome, I love history”.")
+        return
+
+    st.caption(f"{state.trip.city} · {state.trip.pace.value} pace · {len(state.trip.days)} day(s)")
+    for day in state.trip.days:
+        title = f"Day {day.day_number}"
+        if day.date:
+            title += f" — {day.date.strftime('%a %d %b %Y')}"
+        st.subheader(title)
+        if not day.activities:
+            st.caption("No stops planned for this day.")
+        for activity_index, activity in enumerate(day.activities):
+            show_stop(day, activity_index, activity)
+
+
+# The itinerary sidebar. Reset stays outside the fragment because it must also clear the chat
 def show_itinerary(state: TripState) -> None:
     with st.sidebar:
+        st.button("New Trip / Reset", icon=":material/restart_alt:", on_click=on_reset)
         st.header("Your itinerary")
-        if state.trip is None:
-            st.caption("No trip yet. Ask for one in the chat, e.g. “2 days in Rome, I love history”.")
-            return
-
-        st.caption(f"{state.trip.city} · {state.trip.pace.value} pace · {len(state.trip.days)} day(s)")
-        for day in state.trip.days:
-            title = f"Day {day.day_number}"
-            if day.date:
-                title += f" — {day.date.strftime('%a %d %b %Y')}"
-            st.subheader(title)
-            if not day.activities:
-                st.caption("No stops planned for this day.")
-            for activity_index, activity in enumerate(day.activities):
-                show_stop(day, activity_index, activity)
+        show_itinerary_days(state)
 
 
 # Send the user's text to the agent and store the reply in the state
 def handle_user_text(state: TripState, user_text: str) -> None:
     state.add_user_message(user_text)
     show_message(state.messages[-1])
-    with st.spinner("Planning..."):
-        response = get_controller().handle(user_text, existing_trip=state.trip)
+    try:
+        with st.spinner("Planning..."):
+            response = get_controller().handle(user_text, existing_trip=state.trip)
+    except Exception as exc:
+        # Never crash the page: show the problem and keep the chat usable
+        lm_studio_is_running.clear()
+        st.error(f"Something went wrong while answering: {exc}", icon=":material/error:")
+        state.history.append("error")
+        return
     state.apply_response(response)
     show_message(state.messages[-1])
 
@@ -143,6 +207,7 @@ def main() -> None:
     st.set_page_config(page_title="Gate5 Travel Agent", page_icon=":material/location_on:")
     st.title("Gate5 Travel Agent")
     st.caption("Plan a 1–3 day trip to Rome. Every place comes from our verified dataset.")
+    show_lm_studio_banner()
 
     state = get_state()
     for message in state.messages:
