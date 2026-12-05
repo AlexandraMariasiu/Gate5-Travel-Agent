@@ -28,3 +28,37 @@ def test_connection_failure(mock_create):
 
     with pytest.raises(ConnectionError):
         ask_model("Hello")
+
+# Test that the configured default model is used
+@patch("src.models.slm_client.client.chat.completions.create")
+def test_default_model(mock_create):
+    from src.models.slm_client import DEFAULT_MODEL
+
+    mock_create.return_value.choices[0].message.content = "Rome"
+
+    ask_model("Hello")
+
+    assert mock_create.call_args.kwargs["model"] == DEFAULT_MODEL
+
+
+# Test explicit model selection
+@patch("src.models.slm_client.client.chat.completions.create")
+def test_explicit_model(mock_create):
+    mock_create.return_value.choices[0].message.content = "Rome"
+
+    ask_model("Hello", model="llama-3.2-3b-instruct")
+
+    assert mock_create.call_args.kwargs["model"] == "llama-3.2-3b-instruct"
+
+# Test fine-tuned model selection
+@patch("src.models.slm_client.client.chat.completions.create")
+def test_finetuned_model(mock_create):
+    mock_create.return_value.choices[0].message.content = "Rome"
+
+    result = ask_model(
+        "Hello",
+        model="gate5-qwen2.5-3b-smoke"
+    )
+
+    assert result == "Rome"
+    assert mock_create.call_args.kwargs["model"] == "gate5-qwen2.5-3b-smoke"
