@@ -164,54 +164,49 @@ async def _exercise_server_over_stdio():
             assert validation_issues[0]["code"] == "PLACE_NOT_FOUND"
             assert validation_issues[0]["severity"] == "error"
 
-            unsupported_city_notes = _read_json_result(
-                await session.call_tool(
-                    "search_travel_notes",
-                    {
-                        "query": "local transit tips",
-                        "city": "Atlantis",
-                        "topic": "getting_around",
-                        "top_k": 4,
-                    },
-                )
+            invalid_notes_request = await session.call_tool(
+                "search_travel_notes",
+                {
+                    "query": "local transit tips",
+                    "city": "Atlantis",
+                    "topic": "getting_around",
+                    "top_k": 0,
+                },
             )
-            assert unsupported_city_notes == {
-                "status": "insufficient_local_context",
-                "results": [],
-            }
+            assert invalid_notes_request.isError
 
 
 def test_mcp_server_exposes_and_runs_all_tools_over_stdio():
     asyncio.run(_exercise_server_over_stdio())
 
 
-def test_search_travel_notes_normalizes_results_and_filters_topic(monkeypatch):
+def test_search_travel_notes_forwards_filters_and_normalizes_results(monkeypatch):
+    received = {}
+
+    def retrieve(query, *, city, topic, top_k):
+        received.update(query=query, city=city, topic=topic, top_k=top_k)
+        return {
+            "status": "ok",
+            "results": [
+                {
+                    "chunk_id": "chunk-1",
+                    "text": "Validate bus tickets.",
+                    "score": 0.9,
+                    "title": "Rome Transit",
+                    "section": "Bus",
+                    "source_type": "official_guide",
+                    "topic": "getting_around",
+                    "source_url": "https://example.org/transit",
+                    "file_path": "ignored-by-contract.md",
+                    "city": "Rome",
+                }
+            ],
+        }
+
     monkeypatch.setattr(
         mcp_server,
         "retrieve_travel_notes",
-        lambda query, top_k: [
-            {
-                "chunk_id": "chunk-1",
-                "text": "Validate bus tickets.",
-                "score": 0.9,
-                "title": "Rome Transit",
-                "section": "Bus",
-                "source_type": "official_guide",
-                "topic": "getting_around",
-                "source_url": "https://example.org/transit",
-                "file_path": "ignored-by-contract.md",
-            },
-            {
-                "chunk_id": "chunk-2",
-                "text": "Beware of common scams.",
-                "score": 0.8,
-                "title": "Rome Safety",
-                "section": "Safety",
-                "source_type": "travel_blog",
-                "topic": "safety",
-                "source_url": "https://example.org/safety",
-            },
-        ],
+        retrieve,
     )
 
     result = mcp_server.search_travel_notes(
@@ -236,12 +231,33 @@ def test_search_travel_notes_normalizes_results_and_filters_topic(monkeypatch):
             }
         ],
     }
+    assert received == {
+        "query": "bus tickets",
+        "city": "Rome",
+        "topic": "GETTING_AROUND",
+        "top_k": 4,
+    }
 
 
 def test_search_travel_notes_returns_insufficient_status_when_empty(monkeypatch):
-    monkeypatch.setattr(mcp_server, "retrieve_travel_notes", lambda query, top_k: [])
+    received = {}
 
-    assert mcp_server.search_travel_notes("query", city="Rome") == {
+    def retrieve(query, *, city, topic, top_k):
+        received.update(query=query, city=city, topic=topic, top_k=top_k)
+        return {"status": "insufficient_local_context", "results": []}
+
+    monkeypatch.setattr(mcp_server, "retrieve_travel_notes", retrieve)
+
+    result = mcp_server.search_travel_notes(
+        "query", city="Unknown City", topic="safety"
+    )
+    assert result == {
         "status": "insufficient_local_context",
         "results": [],
+    }
+    assert received == {
+        "query": "query",
+        "city": "Unknown City",
+        "topic": "safety",
+        "top_k": 4,
     }
