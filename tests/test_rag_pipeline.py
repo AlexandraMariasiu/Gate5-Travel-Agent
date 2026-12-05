@@ -231,3 +231,156 @@ def test_format_results_includes_title_and_source():
     assert "Rome Test Guide | Section: Metro" in formatted
     assert "https://example.org/rome" in formatted
     assert "Validate your ticket." in formatted
+
+
+def _seed_real_chroma(tmp_path: Path):
+    """Populate a small real ChromaDB collection with known 3D unit vectors."""
+    collection = ingestion.get_chroma_collection(
+        persist_dir=tmp_path / "chroma",
+        collection_name="test_notes",
+        reset=True,
+    )
+    collection.upsert(
+        ids=["rome_transport::0", "rome_safety::0", "paris_transport::0"],
+        documents=[
+            "Validate your ATAC bus and metro ticket in Rome.",
+            "Watch out for pickpockets on Rome metro line A.",
+            "Buy a Navigo pass for the Paris metro.",
+        ],
+        metadatas=[
+            {
+                "document_id": "rome_transport",
+                "title": "Rome Transport",
+                "city": "Rome",
+                "topic": "getting_around",
+                "source_type": "official_guide",
+                "source_url": "https://example.org/rome-transport",
+                "file_path": "official_guide/rome_transport.md",
+                "section": "Metro",
+            },
+            {
+                "document_id": "rome_safety",
+                "title": "Rome Safety",
+                "city": "Rome",
+                "topic": "safety",
+                "source_type": "community_forum",
+                "source_url": "https://example.org/rome-safety",
+                "file_path": "community_forum/rome_safety.md",
+                "section": "Scams",
+            },
+            {
+                "document_id": "paris_transport",
+                "title": "Paris Transport",
+                "city": "Paris",
+                "topic": "getting_around",
+                "source_type": "official_guide",
+                "source_url": "https://example.org/paris-transport",
+                "file_path": "official_guide/paris_transport.md",
+                "section": "Metro",
+            },
+        ],
+        # Cosine similarity with query vector [1, 0, 0]: 1.0, 0.5, 0.9
+        embeddings=[
+            [1.0, 0.0, 0.0],
+            [0.5, 0.8660254, 0.0],
+            [0.9, 0.4358899, 0.0],
+        ],
+    )
+    return tmp_path / "chroma"
+
+
+def test_search_travel_notes_filters_by_city_topic_and_source_type(tmp_path: Path, monkeypatch):
+    persist_dir = _seed_real_chroma(tmp_path)
+    monkeypatch.setattr(retrieval, "embed_texts", lambda texts, model_name=None: [[1.0, 0.0, 0.0]])
+
+    # Single city filter (case/whitespace normalized) excludes Paris
+    rome_only = retrieval.search_travel_notes(
+        "metro tickets",
+        persist_dir=persist_dir,
+        collection_name="test_notes",
+        city="  rome ",
+    )
+    assert [r["chunk_id"] for r in rome_only] == ["rome_transport::0", "rome_safety::0"]
+    assert all(r["city"] == "Rome" for r in rome_only)
+
+    # Combined multi-field filter ($and) narrows to exact city + topic + source_type
+    safety_only = retrieval.search_travel_notes(
+        "metro tickets",
+        persist_dir=persist_dir,
+        collection_name="test_notes",
+        city="Rome",
+        topic=" SAFETY ",
+        source_type="Community_Forum",
+    )
+    assert [r["chunk_id"] for r in safety_only] == ["rome_safety::0"]
+
+    # Blank filter strings are ignored
+    unfiltered = retrieval.search_travel_notes(
+        "metro tickets",
+        persist_dir=persist_dir,
+        collection_name="test_notes",
+        city="   ",
+        topic="",
+    )
+    assert len(unfiltered) == 3
+
+
+def test_search_travel_notes_applies_min_score_and_validates_bounds(tmp_path: Path, monkeypatch):
+    persist_dir = _seed_real_chroma(tmp_path)
+    monkeypatch.setattr(retrieval, "embed_texts", lambda texts, model_name=None: [[1.0, 0.0, 0.0]])
+
+    filtered = retrieval.search_travel_notes(
+        "metro tickets",
+        persist_dir=persist_dir,
+        collection_name="test_notes",
+        city="Rome",
+        min_score=0.7,
+    )
+    assert [r["chunk_id"] for r in filtered] == ["rome_transport::0"]
+
+    with pytest.raises(ValueError):
+        retrieval.search_travel_notes("metro", min_score=-0.1)
+    with pytest.raises(ValueError):
+        retrieval.search_travel_notes("metro", min_score=1.1)
+
+
+def test_retrieve_travel_notes_returns_ok_when_relevant(tmp_path: Path, monkeypatch):
+    persist_dir = _seed_real_chroma(tmp_path)
+    monkeypatch.setattr(retrieval, "embed_texts", lambda texts, model_name=None: [[1.0, 0.0, 0.0]])
+
+    payload = retrieval.retrieve_travel_notes(
+        "metro tickets",
+        city="Rome",
+        min_score=0.6,
+        persist_dir=persist_dir,
+        collection_name="test_notes",
+    )
+
+    assert payload["status"] == "ok"
+    assert [r["chunk_id"] for r in payload["results"]] == ["rome_transport::0"]
+
+
+def test_retrieve_travel_notes_returns_insufficient_local_context(tmp_path: Path, monkeypatch):
+    persist_dir = _seed_real_chroma(tmp_path)
+    # Orthogonal vector -> cosine similarity 0.0 against all Rome chunks
+    monkeypatch.setattr(retrieval, "embed_texts", lambda texts, model_name=None: [[0.0, 0.0, 1.0]])
+
+    low_conf = retrieval.retrieve_travel_notes(
+        "how to bake cookies",
+        city="Rome",
+        min_score=0.4,
+        persist_dir=persist_dir,
+        collection_name="test_notes",
+    )
+    assert low_conf == {"status": "insufficient_local_context", "results": []}
+
+    # Unknown city with matching vector still returns insufficient_local_context
+    monkeypatch.setattr(retrieval, "embed_texts", lambda texts, model_name=None: [[1.0, 0.0, 0.0]])
+    missing_city = retrieval.retrieve_travel_notes(
+        "metro tickets",
+        city="Tokyo",
+        min_score=0.4,
+        persist_dir=persist_dir,
+        collection_name="test_notes",
+    )
+    assert missing_city == {"status": "insufficient_local_context", "results": []}
