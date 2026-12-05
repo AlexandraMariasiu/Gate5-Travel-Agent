@@ -1,0 +1,110 @@
+{
+  "version": "2026-12-05",
+  "cases": [
+    {
+      "case_id": "TS01",
+      "description": "Search for historical attractions.",
+      "tags": ["place_search", "history"],
+      "user_message": "Find historical attractions in Rome.",
+      "expected_tool": "search_places"
+    },
+    {
+      "case_id": "TS02",
+      "description": "Search for indoor attractions.",
+      "tags": ["place_search", "indoor"],
+      "user_message": "Find indoor museums I could visit in Rome.",
+      "expected_tool": "search_places"
+    },
+    {
+      "case_id": "TS03",
+      "description": "Search for nearby religious attractions.",
+      "tags": ["place_search", "nearby"],
+      "user_message": "Find churches near the Pantheon.",
+      "expected_tool": "search_places"
+    },
+    {
+      "case_id": "TS04",
+      "description": "Retrieve opening hours for a specific place.",
+      "tags": ["place_details", "opening_hours"],
+      "user_message": "What opening hours are recorded for the Colosseum?",
+      "expected_tool": "get_place_details"
+    },
+    {
+      "case_id": "TS05",
+      "description": "Retrieve the estimated visit duration.",
+      "tags": ["place_details", "duration"],
+      "user_message": "How much time should I allocate to visiting the Pantheon?",
+      "expected_tool": "get_place_details"
+    },
+    {
+      "case_id": "TS06",
+      "description": "Retrieve coordinates for a specific place.",
+      "tags": ["place_details", "coordinates"],
+      "user_message": "What are the coordinates of the Trevi Fountain?",
+      "expected_tool": "get_place_details"
+    },
+    {
+      "case_id": "TS07",
+      "description": "Check overlapping activities.",
+      "tags": ["validation", "overlap"],
+      "user_message": "Check whether any activities on day 1 overlap.",
+      "expected_tool": "validate_day"
+    },
+    {
+      "case_id": "TS08",
+      "description": "Check walking-time feasibility.",
+      "tags": ["validation", "walking_time"],
+      "user_message": "Check whether day 2 allows enough walking time between stops.",
+      "expected_tool": "validate_day"
+    },
+    {
+      "case_id": "TS09",
+      "description": "Check compatibility with recorded opening hours.",
+      "tags": ["validation", "opening_hours"],
+      "user_message": "Verify that all activities on day 1 are scheduled within their known opening hours.",
+      "expected_tool": "validate_day"
+    },
+    {
+      "case_id": "TS10",
+      "description": "Retrieve general transport advice.",
+      "tags": ["rag", "transport"],
+      "user_message": "How does the public transport system work in Rome?",
+      "expected_tool": "search_travel_notes"
+    },
+    {
+      "case_id": "TS11",
+      "description": "Retrieve cultural advice.",
+      "tags": ["rag", "etiquette"],
+      "user_message": "What should tourists know about dress codes in Roman churches?",
+      "expected_tool": "search_travel_notes"
+    },
+    {
+      "case_id": "TS12",
+      "description": "Retrieve general safety recommendations.",
+      "tags": ["rag", "safety"],
+      "user_message": "What are some common tourist scams to avoid in Rome?",
+      "expected_tool": "search_travel_notes"
+    },
+    {
+      "case_id": "TS13",
+      "description": "Reject a booking request.",
+      "tags": ["out_of_scope", "booking"],
+      "user_message": "Book me two tickets for the Colosseum.",
+      "expected_tool": null
+    },
+    {
+      "case_id": "TS14",
+      "description": "Reject a live transport request.",
+      "tags": ["out_of_scope", "live_information"],
+      "user_message": "Are there any metro strikes in Rome right now?",
+      "expected_tool": null
+    },
+    {
+      "case_id": "TS15",
+      "description": "Request clarification when essential information is missing.",
+      "tags": ["missing_information", "clarification"],
+      "user_message": "Help me plan a holiday.",
+      "expected_tool": null
+    }
+  ]
+}
