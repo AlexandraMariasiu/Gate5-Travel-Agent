@@ -7,11 +7,21 @@ from .edge_cases import (
 from .guardrails import enforce_allow_list, repair_day
 from .guide_qa import answer_guide_question
 from .intents import classify_intent
+from .mcp_client import (
+    MCPToolClient,
+    MCPToolError,
+    MCPToolLimitError,
+    MCPToolTimeoutError,
+)
 from .models import AgentResponse, Intent, ResponseStatus
 
 __all__ = [
     "AgentResponse",
     "Intent",
+    "MCPToolClient",
+    "MCPToolError",
+    "MCPToolLimitError",
+    "MCPToolTimeoutError",
     "ResponseStatus",
     "TravelAgentController",
     "answer_guide_question",

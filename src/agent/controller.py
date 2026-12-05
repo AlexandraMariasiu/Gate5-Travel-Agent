@@ -1,4 +1,5 @@
 from collections.abc import Callable
+from typing import Any
 
 from src.models.request_extractor import extract_trip_request
 from src.models.slm_client import ask_model
@@ -12,6 +13,7 @@ from .edge_cases import SearchPlacesFn, check_missing_info, check_unrealistic_re
 from .guardrails import ValidateDayFn, enforce_allow_list, repair_day
 from .guide_qa import AskModelFn, RetrieveNotesFn, answer_guide_question
 from .intents import classify_intent
+from .mcp_client import MCPToolClient, MCPToolError
 from .models import AgentResponse, Intent, ResponseStatus
 
 ClassifyFn = Callable[[str, Trip | None], Intent]
@@ -65,6 +67,7 @@ class TravelAgentController:
         ask_model_fn: AskModelFn = ask_model,
         guide_fn: GuideFn | None = None,
         edit_fn: EditFn | None = None,
+        mcp_client: MCPToolClient | None = None,
     ) -> None:
         self.classify_fn = classify_fn
         self.extract_fn = extract_fn
@@ -75,8 +78,22 @@ class TravelAgentController:
         self.ask_model_fn = ask_model_fn
         self.guide_fn = guide_fn
         self.edit_fn = edit_fn
+        self._mcp_client = mcp_client
+
+    @classmethod
+    def from_mcp_client(cls, mcp_client: MCPToolClient, **kwargs: Any) -> "TravelAgentController":
+        """Build a controller whose core tools run over MCP with per-turn limits."""
+        return cls(
+            search_fn=mcp_client.search_places,
+            validate_day_fn=mcp_client.validate_day,
+            retrieve_notes_fn=mcp_client.search_travel_notes,
+            mcp_client=mcp_client,
+            **kwargs,
+        )
 
     def handle(self, user_message: str, existing_trip: Trip | None = None) -> AgentResponse:
+        if self._mcp_client is not None:
+            self._mcp_client.reset_turn()
         if not user_message.strip():
             return check_missing_info(TripRequest())  # type: ignore[return-value]
         intent = self.classify_fn(user_message, existing_trip)
@@ -110,42 +127,42 @@ class TravelAgentController:
         if request.city is not None:
             request = request.model_copy(update={"city": request.city.strip() or None})
 
-        early_reply = (
-            check_unrealistic_request(user_message, request, search_fn=self.search_fn)
-            or check_missing_info(request)
-        )
-        if early_reply is not None:
-            return early_reply
-
-        places, warnings, not_found = search_places_with_fallback(request, search_fn=self.search_fn)
-        if not_found is not None:
-            return not_found
-
         try:
-            trip = self.generate_fn(request, places)
-        except ValueError as exc:
-            return AgentResponse(intent=Intent.NEW_TRIP, status=ResponseStatus.ERROR, request=request, message=str(exc))
-
-        trip, allow_warnings = enforce_allow_list(trip, places)
-        warnings.extend(allow_warnings)
-
-        repaired_days: list[Day] = []
-        all_issues: list[ValidationIssue] = []
-        used_keys: set[tuple[str, str]] = set()
-        future_keys = [{(a.provider.value, a.provider_id) for a in d.activities} for d in trip.days]
-        repaired_any = False
-
-        for idx, day in enumerate(trip.days):
-            excluded = set(used_keys).union(*future_keys[idx + 1 :])
-            repaired_day, day_issues, notes = repair_day(
-                day, places, trip.pace, validate_day_fn=self.validate_day_fn, excluded_keys=excluded,
+            early_reply = (
+                check_unrealistic_request(user_message, request, search_fn=self.search_fn)
+                or check_missing_info(request)
             )
-            if repaired_day.activities != day.activities:
-                repaired_any = True
-            repaired_days.append(repaired_day)
-            all_issues.extend(day_issues)
-            warnings.extend(notes)
-            used_keys.update((a.provider.value, a.provider_id) for a in repaired_day.activities)
+            if early_reply is not None:
+                return early_reply
+
+            places, warnings, not_found = search_places_with_fallback(request, search_fn=self.search_fn)
+            if not_found is not None:
+                return not_found
+
+            trip = self.generate_fn(request, places)
+
+            trip, allow_warnings = enforce_allow_list(trip, places)
+            warnings.extend(allow_warnings)
+
+            repaired_days: list[Day] = []
+            all_issues: list[ValidationIssue] = []
+            used_keys: set[tuple[str, str]] = set()
+            future_keys = [{(a.provider.value, a.provider_id) for a in d.activities} for d in trip.days]
+            repaired_any = False
+
+            for idx, day in enumerate(trip.days):
+                excluded = set(used_keys).union(*future_keys[idx + 1 :])
+                repaired_day, day_issues, notes = repair_day(
+                    day, places, trip.pace, validate_day_fn=self.validate_day_fn, excluded_keys=excluded,
+                )
+                if repaired_day.activities != day.activities:
+                    repaired_any = True
+                repaired_days.append(repaired_day)
+                all_issues.extend(day_issues)
+                warnings.extend(notes)
+                used_keys.update((a.provider.value, a.provider_id) for a in repaired_day.activities)
+        except (ValueError, MCPToolError) as exc:
+            return AgentResponse(intent=Intent.NEW_TRIP, status=ResponseStatus.ERROR, request=request, message=str(exc))
 
         repaired_days, dup_issues, dup_warnings = _cross_day_duplicates(repaired_days)
         all_issues.extend(dup_issues)

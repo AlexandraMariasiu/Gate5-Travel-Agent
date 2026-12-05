@@ -16,3 +16,7 @@ RAG_MIN_SCORE = 0.40
 
 # SLM configuration
 SLM_MODEL = os.getenv("GATE5_SLM_MODEL", "qwen2.5-3b-instruct")
+
+# MCP client limits (Milestone 2 guardrails)
+MCP_TOOL_TIMEOUT_SECONDS = 10.0
+MCP_MAX_TOOL_CALLS_PER_TURN = 8
