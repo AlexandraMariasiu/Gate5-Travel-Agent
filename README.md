@@ -11,6 +11,7 @@ src/
   agent/        agent orchestration, intent routing, and guardrails
   evaluation/   extraction evaluation: results format and metrics
   models/       local SLM client and request extractor (Task 4)
+  mcp_server.py FastMCP stdio server for the core travel tools
   places/       validated place search and geographic helpers
   planner/      basic itinerary generator (Task 5)
   rag/          RAG ingestion and ChromaDB retrieval (Task 2)
@@ -27,6 +28,21 @@ docs/           Milestone documents and data_structures.md
 
 ```bash
 pip install -r requirements.txt
+```
+
+## FastMCP tools
+
+The four core travel tools are exposed over stdio for an MCP-compatible client:
+
+```bash
+python -m src.mcp_server
+```
+
+The server is designed to be started by an MCP client, which communicates with it
+over standard input and output. Run its scripted client test with:
+
+```bash
+python -m pytest -v tests/test_mcp_server.py
 ```
 
 ## Collecting RAG sources
