@@ -7,7 +7,7 @@ import platform
 
 from openai import APIError
 
-from src.models.slm_client import ask_model, MODELS
+from src.models.slm_client import ask_model, BASE_MODELS
 from src.models.request_extractor import build_extraction_prompt
 
 from src.evaluation.results_format import (
@@ -95,7 +95,7 @@ def main():
 
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
-    for model in MODELS:
+    for model in BASE_MODELS:
         input(f"\nLoad only {model} in LM Studio, then press Enter...")
 
         # Warm up the model before measuring latency

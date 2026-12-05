@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 
 PROTOTYPE_CITY = "Rome"
@@ -10,3 +11,6 @@ EMBEDDING_MODEL_NAME = "all-MiniLM-L6-v2"
 RAG_CHUNK_SIZE = 800
 RAG_CHUNK_OVERLAP = 120
 RAG_TOP_K = 4
+
+# SLM configuration
+SLM_MODEL = os.getenv("GATE5_SLM_MODEL", "qwen2.5-3b-instruct")
