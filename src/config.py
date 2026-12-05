@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 
 PROTOTYPE_CITY = "Rome"
@@ -10,3 +11,12 @@ EMBEDDING_MODEL_NAME = "all-MiniLM-L6-v2"
 RAG_CHUNK_SIZE = 800
 RAG_CHUNK_OVERLAP = 120
 RAG_TOP_K = 4
+# Tuned against ChromaDB cosine scores: Rome queries >= 0.45, off-topic <= 0.31
+RAG_MIN_SCORE = 0.40
+
+# SLM configuration
+SLM_MODEL = os.getenv("GATE5_SLM_MODEL", "qwen2.5-3b-instruct")
+
+# MCP client limits (Milestone 2 guardrails)
+MCP_TOOL_TIMEOUT_SECONDS = 10.0
+MCP_MAX_TOOL_CALLS_PER_TURN = 8

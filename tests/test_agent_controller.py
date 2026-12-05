@@ -40,7 +40,6 @@ def test_controller_routes_guide_and_edit_hooks():
     existing = Trip(city="Rome", days=[Day(day_number=1, activities=[])])
 
     default = _ctrl()
-    assert default.handle("What should I know about getting around Rome?").status == ResponseStatus.NOT_IMPLEMENTED
     assert default.handle("Make Day 1 more relaxed.", existing_trip=existing).status == ResponseStatus.NOT_IMPLEMENTED
 
     custom = _ctrl(

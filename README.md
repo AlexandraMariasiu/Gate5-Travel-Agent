@@ -115,6 +115,28 @@ response = handle_request("Plan a 2-day trip to Rome focused on history at a bal
 print(response.status, response.message)
 ```
 
+## Chat UI (Streamlit)
+
+A small local chat prototype on top of the agent controller.
+
+1. Start LM Studio, load `qwen2.5-3b-instruct` and start the local server (`http://localhost:1234`).
+2. From the repository root run:
+
+```bash
+streamlit run app.py
+```
+
+3. Open http://localhost:8501 and ask for a trip, e.g. "2 relaxed days in Rome from 15 December, I love history".
+
+What you get:
+
+- **Chat**: your messages, the assistant's replies, an intent/status badge and every warning (e.g. `HOURS_NOT_VERIFIED`).
+- **Sidebar itinerary**: each stop's time, a link to its source, "estimated duration & walking time" / "hours not verified" labels and a pin checkbox (saved in `TripState` for later edits).
+- **Sources**: travel-guide links (title, type, URL) under replies that have them.
+- **New Trip / Reset** button, and a red banner if LM Studio is not running.
+
+The session is kept in `TripState` (`src/schemas/state.py`) inside `st.session_state`.
+
 ## Running tests
 
 ```bash
