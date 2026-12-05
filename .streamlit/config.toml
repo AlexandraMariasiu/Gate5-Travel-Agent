@@ -1,0 +1,9 @@
+# Streamlit settings for the Gate5 chat UI (app.py)
+
+# Calm blue accent (chat box border, checkboxes, buttons) instead of Streamlit's default red,
+# so nothing looks like an error. Set for both themes, so light/dark still follows the system.
+[theme.light]
+primaryColor = "#1c83e1"
+
+[theme.dark]
+primaryColor = "#1c83e1"
