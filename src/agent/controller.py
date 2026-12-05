@@ -1,13 +1,16 @@
 from collections.abc import Callable
 
 from src.models.request_extractor import extract_trip_request
+from src.models.slm_client import ask_model
 from src.places.place_service import search_places
 from src.planner.itinerary_generator import generate_itinerary
+from src.rag.retrieval import retrieve_travel_notes
 from src.schemas import Day, Place, Trip, TripRequest, ValidationIssue
 from src.validation.day_validator import validate_day
 
 from .edge_cases import SearchPlacesFn, check_missing_info, check_unrealistic_request, search_places_with_fallback
 from .guardrails import ValidateDayFn, enforce_allow_list, repair_day
+from .guide_qa import AskModelFn, RetrieveNotesFn, answer_guide_question
 from .intents import classify_intent
 from .models import AgentResponse, Intent, ResponseStatus
 
@@ -58,6 +61,8 @@ class TravelAgentController:
         search_fn: SearchPlacesFn = search_places,
         generate_fn: GenerateFn = generate_itinerary,
         validate_day_fn: ValidateDayFn = validate_day,
+        retrieve_notes_fn: RetrieveNotesFn = retrieve_travel_notes,
+        ask_model_fn: AskModelFn = ask_model,
         guide_fn: GuideFn | None = None,
         edit_fn: EditFn | None = None,
     ) -> None:
@@ -66,6 +71,8 @@ class TravelAgentController:
         self.search_fn = search_fn
         self.generate_fn = generate_fn
         self.validate_day_fn = validate_day_fn
+        self.retrieve_notes_fn = retrieve_notes_fn
+        self.ask_model_fn = ask_model_fn
         self.guide_fn = guide_fn
         self.edit_fn = edit_fn
 
@@ -78,9 +85,10 @@ class TravelAgentController:
         if intent == Intent.GUIDE_QUESTION:
             if self.guide_fn:
                 return self.guide_fn(user_message)
-            return AgentResponse(
-                intent=intent, status=ResponseStatus.NOT_IMPLEMENTED,
-                message="Travel-guide Q&A (RAG) will be connected in Week 10. For now, I can help plan a 1–3 day Rome itinerary.",
+            return answer_guide_question(
+                user_message,
+                retrieve_fn=self.retrieve_notes_fn,
+                ask_fn=self.ask_model_fn,
             )
         if intent == Intent.EDIT_TRIP:
             if self.edit_fn:

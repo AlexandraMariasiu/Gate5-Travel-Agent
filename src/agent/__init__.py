@@ -5,6 +5,7 @@ from .edge_cases import (
     search_places_with_fallback,
 )
 from .guardrails import enforce_allow_list, repair_day
+from .guide_qa import answer_guide_question
 from .intents import classify_intent
 from .models import AgentResponse, Intent, ResponseStatus
 
@@ -13,6 +14,7 @@ __all__ = [
     "Intent",
     "ResponseStatus",
     "TravelAgentController",
+    "answer_guide_question",
     "check_missing_info",
     "check_unrealistic_request",
     "classify_intent",

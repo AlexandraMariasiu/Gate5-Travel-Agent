@@ -1,5 +1,5 @@
 from enum import Enum
-from typing import Optional
+from typing import Any, Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -33,3 +33,4 @@ class AgentResponse(BaseModel):
     request: Optional[TripRequest] = None
     issues: list[ValidationIssue] = Field(default_factory=list)
     warnings: list[str] = Field(default_factory=list)
+    sources: list[dict[str, Any]] = Field(default_factory=list)
