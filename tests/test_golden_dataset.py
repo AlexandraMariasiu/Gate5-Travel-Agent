@@ -1,13 +1,19 @@
+import re
+from collections import Counter
 from pathlib import Path
 
 import pytest
 from pydantic import ValidationError
 
-from src.schemas import GoldenDataset, GoldenTestCase, PlaceDataset
+from src.schemas import GoldenCategory, GoldenDataset, GoldenTestCase, PlaceDataset, Split
 
 
 GOLDEN_PATH = Path(__file__).with_name("golden_dataset.json")
 PLACES_PATH = Path(__file__).resolve().parents[1] / "data" / "places.json"
+RAG_SOURCES_PATH = Path(__file__).resolve().parents[1] / "data" / "rag_sources"
+
+# Frozen in Week 10 before writing SFT data: do not change, used for the Base vs. Fine-Tuned comparison
+HELD_OUT_IDS = {"GD02", "GD05", "GD07", "GD09", "GD13", "GD18", "GD19"}
 
 
 @pytest.fixture(scope="module")
@@ -59,11 +65,41 @@ def test_golden_cases_reference_places_in_declared_dataset(golden_dataset):
                     )
 
 
+def test_golden_dataset_size_and_categories(golden_dataset):
+    counts = Counter(case.category for case in golden_dataset.cases)
+
+    assert 20 <= len(golden_dataset.cases) <= 30
+    assert set(counts) == set(GoldenCategory)
+    assert 8 <= counts[GoldenCategory.RAG_ADVICE] <= 10
+
+
+def test_golden_held_out_split_is_frozen(golden_dataset):
+    held_out = [case for case in golden_dataset.cases if case.split == Split.HELD_OUT]
+
+    assert {case.test_id for case in held_out} == HELD_OUT_IDS
+    assert 6 <= len(held_out) <= 8
+    assert {case.category for case in held_out} == set(GoldenCategory)
+
+
+def test_golden_rag_cases_reference_existing_sources(golden_dataset):
+    rag_cases = [case for case in golden_dataset.cases if case.category == GoldenCategory.RAG_ADVICE]
+
+    with_sources = 0
+    for case in rag_cases:
+        paths = re.findall(r"(?:official_guide|travel_blog|community_forum)/\w+\.md", case.context.notes or "")
+        for path in paths:
+            assert (RAG_SOURCES_PATH / path).is_file(), f"{case.test_id} references missing source {path}"
+        with_sources += bool(paths)
+
+    assert with_sources >= 8
+
+
 def test_golden_case_accepts_omitted_context(golden_record):
     case = GoldenTestCase.model_validate(golden_record)
 
     assert case.context.places == []
     assert case.context.existing_trip is None
+    assert case.split == Split.DEV
 
 
 @pytest.mark.parametrize(
@@ -87,6 +123,7 @@ def test_golden_case_requires_field(golden_record, field):
         ("test_id", "GD1", ("test_id",)),
         ("category", "unknown", ("category",)),
         ("checks", ["unknown"], ("checks", 0)),
+        ("split", "test", ("split",)),
         ("expected_behaviour", "Ask for the destination.", ("expected_behaviour",)),
     ],
 )

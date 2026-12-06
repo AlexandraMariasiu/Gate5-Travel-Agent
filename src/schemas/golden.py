@@ -11,6 +11,12 @@ class GoldenCategory(str, Enum):
     ITINERARY_MODIFICATION = "itinerary_modification"
     MISSING_INFORMATION = "missing_information"
     RAG_ADVICE = "rag_advice"
+    OUT_OF_SCOPE = "out_of_scope"
+
+
+class Split(str, Enum):
+    DEV = "dev"
+    HELD_OUT = "held_out"
 
 
 class Check(str, Enum):
@@ -37,6 +43,7 @@ class GoldenTestCase(BaseModel):
     
     test_id: str=Field(pattern=r"^GD\d{2}$")
     category: GoldenCategory
+    split: Split = Split.DEV
     user_request: str
     context: GoldenContext = GoldenContext()
     expected_behavior: str

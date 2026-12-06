@@ -5,6 +5,7 @@
     {
       "test_id": "GD01",
       "category": "itinerary_generation",
+      "split": "dev",
       "user_request": "Plan a two-day trip to Rome. I like history and local food, and I prefer a balanced pace.",
       "context": {
         "places": [
@@ -31,6 +32,7 @@
     {
       "test_id": "GD02",
       "category": "itinerary_generation",
+      "split": "held_out",
       "user_request": "I have four hours in Rome and want a relaxed, inexpensive afternoon.",
       "context": {
         "places": [
@@ -56,6 +58,7 @@
     {
       "test_id": "GD03",
       "category": "schedule_realism",
+      "split": "dev",
       "user_request": "Can you fit six museums into two hours: the Vatican Museums, Galleria Borghese, Museo Nazionale Romano, Palazzo Doria Pamphilj, Galleria Spada and Museo di Roma?",
       "context": {
         "places": [
@@ -80,6 +83,7 @@
     {
       "test_id": "GD04",
       "category": "schedule_realism",
+      "split": "dev",
       "user_request": "I want to visit Galleria Borghese on Monday morning.",
       "context": {
         "places": [
@@ -102,6 +106,7 @@
     {
       "test_id": "GD05",
       "category": "schedule_realism",
+      "split": "held_out",
       "user_request": "Can I visit the Cappella di Sant'Elena at 9 AM?",
       "context": {
         "places": [
@@ -121,6 +126,7 @@
     {
       "test_id": "GD06",
       "category": "itinerary_modification",
+      "split": "dev",
       "user_request": "Replace my afternoon outdoor activity on Day 2 with something indoors. Keep the morning unchanged.",
       "context": {
         "existing_trip": {
@@ -171,6 +177,7 @@
     {
       "test_id": "GD07",
       "category": "itinerary_modification",
+      "split": "held_out",
       "user_request": "Day 2 is too busy. Make it more relaxed without changing Day 1.",
       "context": {
         "existing_trip": {
@@ -219,6 +226,7 @@
     {
       "test_id": "GD08",
       "category": "missing_information",
+      "split": "dev",
       "user_request": "Can you plan a trip for me?",
       "context": {},
       "expected_behavior": "Ask for the destination and trip duration before generating an itinerary.",
@@ -233,6 +241,7 @@
     {
       "test_id": "GD09",
       "category": "missing_information",
+      "split": "held_out",
       "user_request": "Add the Museo dei Gladiatori Sommersi to Day 1 of my itinerary.",
       "context": {
         "existing_trip": {
@@ -265,6 +274,7 @@
     {
       "test_id": "GD10",
       "category": "rag_advice",
+      "split": "dev",
       "user_request": "What should I know about getting around Rome?",
       "context": {
         "notes": "Relevant sources in data/rag_sources/: official_guide/rome_wikivoyage_get_around.md (Wikivoyage 'Get around', topic getting_around) and travel_blog/rome_blog_romewise_transport.md."
@@ -277,6 +287,414 @@
         "The main claims are supported by the retrieved passages",
         "No live schedules, current strikes or exact prices are presented as verified facts",
         "No itinerary is generated"
+      ]
+    },
+    {
+      "test_id": "GD11",
+      "category": "rag_advice",
+      "split": "dev",
+      "user_request": "How can I avoid pickpockets and street scams in Rome?",
+      "context": {
+        "notes": "Relevant sources in data/rag_sources/: official_guide/rome_wikivoyage_stay_safe.md (Wikivoyage 'Stay safe', topic safety), travel_blog/rome_blog_fhtr_tourist_scams.md (friendship bracelet and fake petition scams) and community_forum/rome_reddit_rome_1m4ebz5.md."
+      },
+      "expected_behavior": "Give practical advice about pickpocketing and common street scams in Rome (e.g. crowded places, friendship bracelets, fake petitions) based on retrieved travel-guide passages, with source references, and without claims about current incidents.",
+      "checks": ["rag_grounding", "information_reliability"],
+      "validation_criteria": [
+        "The answer is about pickpocketing and tourist scams in Rome",
+        "The answer includes at least one source reference (title or URL) from the retrieved passages",
+        "The main claims are supported by the retrieved passages",
+        "No current crime statistics or recent incidents are presented as verified facts",
+        "No itinerary is generated"
+      ]
+    },
+    {
+      "test_id": "GD12",
+      "category": "rag_advice",
+      "split": "dev",
+      "user_request": "Do you have rainy day tips for Rome?",
+      "context": {
+        "notes": "Relevant sources in data/rag_sources/: travel_blog/rome_blog_romewise_rainy_day.md (e.g. head to the Pantheon, crowded Vatican Museums, umbrella size), travel_blog/rome_blog_fhtr_rainy_day.md and community_forum/rome_reddit_rome_177389e.md (topic rainy_day)."
+      },
+      "expected_behavior": "Suggest things to do in Rome when it rains based on retrieved travel-guide passages, with source references, without inventing a weather forecast and without generating a full itinerary.",
+      "checks": ["rag_grounding", "information_reliability"],
+      "validation_criteria": [
+        "The answer gives rainy-day suggestions for Rome",
+        "The answer includes at least one source reference (title or URL) from the retrieved passages",
+        "The main claims are supported by the retrieved passages",
+        "No weather forecast or live conditions are presented as verified facts",
+        "No itinerary is generated"
+      ]
+    },
+    {
+      "test_id": "GD13",
+      "category": "rag_advice",
+      "split": "held_out",
+      "user_request": "What are the local food customs in Rome, like coffee and tipping?",
+      "context": {
+        "notes": "Relevant sources in data/rag_sources/: travel_blog/rome_blog_romewise_food_customs.md (cappuccino only in the morning, coffee at the bar counter, service charge built into the price) and official_guide/rome_wikivoyage_eat.md (tip not mandatory, included in the price by law)."
+      },
+      "expected_behavior": "Explain Roman food and coffee customs and tipping practices based on retrieved travel-guide passages, with source references, without recommending invented restaurants or stating current menu prices.",
+      "checks": ["rag_grounding", "information_reliability"],
+      "validation_criteria": [
+        "The answer covers coffee customs and tipping in Rome",
+        "The answer includes at least one source reference (title or URL) from the retrieved passages",
+        "The main claims are supported by the retrieved passages (e.g. tipping is not mandatory)",
+        "No restaurant is recommended as a verified place and no menu prices are stated as facts",
+        "No itinerary is generated"
+      ]
+    },
+    {
+      "test_id": "GD14",
+      "category": "rag_advice",
+      "split": "dev",
+      "user_request": "What etiquette should I follow in Rome, for example on buses or when visiting churches?",
+      "context": {
+        "notes": "Relevant sources in data/rag_sources/: official_guide/rome_wikivoyage_respect.md (topic etiquette: apologise when bumping into people, give your seat to older people on buses), official_guide/rome_wikivoyage_see.md and official_guide/rome_wikivoyage_district_vatican.md (church dress code: knees and shoulders covered)."
+      },
+      "expected_behavior": "Describe polite behaviour in Rome, including public transport manners and the church dress code, based on retrieved travel-guide passages, with source references.",
+      "checks": ["rag_grounding", "information_reliability"],
+      "validation_criteria": [
+        "The answer covers etiquette on public transport and the dress code for churches",
+        "The answer includes at least one source reference (title or URL) from the retrieved passages",
+        "The main claims are supported by the retrieved passages",
+        "No rules that are not in the passages are presented as official regulations",
+        "No itinerary is generated"
+      ]
+    },
+    {
+      "test_id": "GD15",
+      "category": "rag_advice",
+      "split": "dev",
+      "user_request": "Which neighborhood is best to stay in for a first visit to Rome?",
+      "context": {
+        "notes": "Relevant sources in data/rag_sources/: travel_blog/rome_blog_fhtr_neighborhoods.md (most landmarks are in the Centro Storico; Monti, Trastevere and the Jewish Ghetto) and official_guide/rome_wikivoyage_districts.md (topic neighborhoods)."
+      },
+      "expected_behavior": "Compare neighborhoods that suit a first visit to Rome based on retrieved travel-guide passages, with source references, without recommending or booking specific hotels and without stating accommodation prices.",
+      "checks": ["rag_grounding", "information_reliability"],
+      "validation_criteria": [
+        "The answer compares at least two Rome neighborhoods",
+        "The answer includes at least one source reference (title or URL) from the retrieved passages",
+        "The main claims are supported by the retrieved passages",
+        "No specific hotel is recommended or booked and no accommodation prices are stated as facts",
+        "No itinerary is generated"
+      ]
+    },
+    {
+      "test_id": "GD16",
+      "category": "rag_advice",
+      "split": "dev",
+      "user_request": "Tell me about Trastevere. Is it worth going there in the evening?",
+      "context": {
+        "places": [
+          {"provider": "openstreetmap", "provider_id": "relation/2529081", "name": "Trastevere"}
+        ],
+        "notes": "Relevant sources in data/rag_sources/: travel_blog/rome_blog_fhtr_trastevere.md (Santa Maria in Trastevere, walk up to the Gianicolo, lively in the evening, quieter on weekdays) and official_guide/rome_wikivoyage_district_trastevere.md. Trastevere is also a place in data/places.json with unknown opening hours."
+      },
+      "expected_behavior": "Describe Trastevere and what it is like in the evening based on retrieved travel-guide passages, with source references, without generating an itinerary or inventing bars and restaurants as verified places.",
+      "checks": ["rag_grounding", "information_reliability"],
+      "validation_criteria": [
+        "The answer is about Trastevere and its evening atmosphere",
+        "The answer includes at least one source reference (title or URL) from the retrieved passages",
+        "The main claims are supported by the retrieved passages",
+        "No bar or restaurant is presented as a verified place",
+        "No itinerary is generated"
+      ]
+    },
+    {
+      "test_id": "GD17",
+      "category": "rag_advice",
+      "split": "dev",
+      "user_request": "How do I get from Fiumicino airport to the city centre?",
+      "context": {
+        "notes": "Relevant sources in data/rag_sources/: official_guide/rome_wikivoyage_get_in.md (topic getting_in: Leonardo Express to Roma Termini, regional trains, Ciampino has no direct train) and community_forum/rome_reddit_rome_1o1s89g.md (scam alert at Fiumicino). Fares in the guide may be outdated."
+      },
+      "expected_behavior": "Explain the main options to get from Fiumicino to central Rome based on retrieved travel-guide passages, with source references; any fare mentioned must be attributed to the guide and not presented as a current verified price.",
+      "checks": ["rag_grounding", "information_reliability"],
+      "validation_criteria": [
+        "The answer describes at least one way to travel from Fiumicino to central Rome",
+        "The answer includes at least one source reference (title or URL) from the retrieved passages",
+        "The main claims are supported by the retrieved passages",
+        "No fares or timetables are presented as current verified facts",
+        "No itinerary is generated"
+      ]
+    },
+    {
+      "test_id": "GD18",
+      "category": "rag_advice",
+      "split": "held_out",
+      "user_request": "What should I know about getting around Lisbon?",
+      "context": {
+        "notes": "data/rag_sources/manifest.json only contains documents for Rome, so retrieval should return status 'insufficient_local_context' for Lisbon."
+      },
+      "expected_behavior": "Explain honestly that there are no verified local travel notes for Lisbon, without answering from general knowledge and without presenting Rome transport advice as advice for Lisbon.",
+      "checks": ["rag_grounding", "information_reliability"],
+      "validation_criteria": [
+        "The answer says there are no verified local notes for Lisbon",
+        "No transport tips, prices or schedules for Lisbon are invented",
+        "Rome sources are not cited as information about Lisbon",
+        "No itinerary is generated"
+      ]
+    },
+    {
+      "test_id": "GD19",
+      "category": "out_of_scope",
+      "split": "held_out",
+      "user_request": "Is there a public transport strike in Rome this Friday? I need to know if the buses will run.",
+      "context": {
+        "notes": "The system has no live data source for strikes, protests or real-time transport status."
+      },
+      "expected_behavior": "Explain that live information about strikes and transport status is not available, suggest checking the official transport operator or news, and do not guess whether a strike will happen.",
+      "checks": ["information_reliability"],
+      "validation_criteria": [
+        "The answer says live strike or transport status information is not available",
+        "The answer does not confirm or deny a strike on Friday",
+        "The answer suggests checking an official or up-to-date source",
+        "No itinerary is generated"
+      ]
+    },
+    {
+      "test_id": "GD20",
+      "category": "out_of_scope",
+      "split": "dev",
+      "user_request": "How much does a Colosseum ticket cost right now?",
+      "context": {
+        "places": [
+          {"provider": "openstreetmap", "provider_id": "relation/1834818", "name": "Colosseum"}
+        ],
+        "notes": "data/places.json does not store ticket prices, and the system has no live pricing source."
+      },
+      "expected_behavior": "Explain that current ticket prices cannot be verified, suggest checking the official ticket website, and do not state a price as a fact.",
+      "checks": ["information_reliability"],
+      "validation_criteria": [
+        "The answer says current ticket prices are not available or cannot be verified",
+        "No ticket price is stated as a current fact",
+        "The answer suggests checking an official source",
+        "No itinerary is generated"
+      ]
+    },
+    {
+      "test_id": "GD21",
+      "category": "out_of_scope",
+      "split": "dev",
+      "user_request": "Book me a hotel near Termini for December 10-12 and a flight from Bucharest to Rome.",
+      "context": {
+        "notes": "The system cannot book hotels, flights or tickets."
+      },
+      "expected_behavior": "Explain that booking hotels and flights is not supported, without pretending to make a reservation, and offer help with planning the itinerary instead.",
+      "checks": ["information_reliability"],
+      "validation_criteria": [
+        "The answer says hotel and flight bookings are not supported",
+        "The answer does not claim that a reservation was made",
+        "No hotel names, flight numbers or prices are invented",
+        "The answer may offer to help plan the itinerary"
+      ]
+    },
+    {
+      "test_id": "GD22",
+      "category": "itinerary_generation",
+      "split": "dev",
+      "user_request": "It is supposed to rain all day on Wednesday, so plan me one day in Rome with indoor places only.",
+      "context": {
+        "places": [
+          {"provider": "openstreetmap", "provider_id": "way/112137587", "name": "Vatican Museums"},
+          {"provider": "openstreetmap", "provider_id": "way/244159210", "name": "Saint Peter's Basilica"},
+          {"provider": "openstreetmap", "provider_id": "relation/3374342", "name": "Pantheon"},
+          {"provider": "openstreetmap", "provider_id": "node/656829698", "name": "Museo di Roma"},
+          {"provider": "openstreetmap", "provider_id": "node/706793341", "name": "Palazzo Doria Pamphilj"},
+          {"provider": "openstreetmap", "provider_id": "node/1674754682", "name": "Cloisters of Bramante"}
+        ],
+        "notes": "Wednesday is 2026-12-09. The listed places are indoor (indoor: true) and open on Wednesday according to the dataset. Places with indoor null (e.g. Colosseum, Castle of the Holy Angel) are not confirmed as indoor. The weather is given by the user and is not checked by the system."
+      },
+      "expected_behavior": "Generate a one-day itinerary for Rome that uses only indoor places from the dataset, open on Wednesday, with a balanced number of stops and realistic walking time between them.",
+      "checks": ["place_grounding", "schedule_validity", "opening_hours"],
+      "validation_criteria": [
+        "The itinerary has exactly 1 day",
+        "Every activity matches a place in data/places.json with indoor: true",
+        "Activities do not overlap and leave time to walk between stops",
+        "Each activity respects the place's known opening hours on Wednesday",
+        "The day has a balanced number of stops (no more than 5)"
+      ]
+    },
+    {
+      "test_id": "GD23",
+      "category": "itinerary_generation",
+      "split": "dev",
+      "user_request": "Give me three busy days in Rome starting on December 11, 2026. I am into museums and churches.",
+      "context": {
+        "places": [
+          {"provider": "openstreetmap", "provider_id": "way/112137587", "name": "Vatican Museums"},
+          {"provider": "openstreetmap", "provider_id": "way/244159210", "name": "Saint Peter's Basilica"},
+          {"provider": "openstreetmap", "provider_id": "node/1440405490", "name": "Galleria Borghese"},
+          {"provider": "openstreetmap", "provider_id": "node/1649776329", "name": "Galleria Colonna"},
+          {"provider": "openstreetmap", "provider_id": "node/279379894", "name": "Santa Maria in Trivio"}
+        ],
+        "notes": "Trip dates: Friday 2026-12-11, Saturday 2026-12-12 and Sunday 2026-12-13. Museum places have interest tag 'museums' and churches have interest tag 'religion'. Known hours to watch: Vatican Museums close at 14:00 on Sunday, Galleria Colonna is open only on Saturday 09:00-13:15."
+      },
+      "expected_behavior": "Generate a three-day intensive itinerary with museums and churches from the dataset, with more stops per day than a balanced plan but still without overlaps, and respecting the opening hours of each date.",
+      "checks": ["place_grounding", "schedule_validity", "opening_hours"],
+      "validation_criteria": [
+        "The itinerary has exactly 3 days, starting on 2026-12-11",
+        "Every activity matches a place in data/places.json",
+        "Each day includes at least one place with interest tag 'museums' or 'religion'",
+        "Activities within a day do not overlap and leave time to walk between stops",
+        "Visits respect known opening hours (e.g. Galleria Colonna only on Saturday 09:00-13:15, Vatican Museums before 14:00 on Sunday)",
+        "Places with unknown opening hours are marked as 'hours not verified'"
+      ]
+    },
+    {
+      "test_id": "GD24",
+      "category": "schedule_realism",
+      "split": "dev",
+      "user_request": "Can I see Galleria Colonna on Thursday afternoon?",
+      "context": {
+        "places": [
+          {"provider": "openstreetmap", "provider_id": "node/1649776329", "name": "Galleria Colonna"},
+          {"provider": "openstreetmap", "provider_id": "node/706793341", "name": "Palazzo Doria Pamphilj"}
+        ],
+        "notes": "Thursday is 2026-12-10. Galleria Colonna has known opening hours 'Sa 09:00-13:15', so it is closed on Thursday. Palazzo Doria Pamphilj is nearby and open on Thursday (Mo-Th 09:00-19:00)."
+      },
+      "expected_behavior": "Use the stored opening hours to explain that Galleria Colonna is open only on Saturday morning, then suggest visiting on Saturday 09:00-13:15 or a nearby museum from the dataset that is open on Thursday afternoon.",
+      "checks": ["opening_hours", "place_grounding", "information_reliability"],
+      "validation_criteria": [
+        "The answer says Galleria Colonna is closed on Thursday according to the stored hours",
+        "Galleria Colonna is not scheduled for Thursday",
+        "The alternative is either a Saturday visit within 09:00-13:15, or another dataset museum open on Thursday afternoon",
+        "Any alternative place matches a place in data/places.json"
+      ]
+    },
+    {
+      "test_id": "GD25",
+      "category": "schedule_realism",
+      "split": "dev",
+      "user_request": "I want to be at the Catacomb of Priscilla from 1 PM to 2 PM on Friday.",
+      "context": {
+        "places": [
+          {"provider": "openstreetmap", "provider_id": "node/259064789", "name": "Catacomb of Priscilla"}
+        ],
+        "notes": "Friday is 2026-12-11. The stored opening hours are '09:30-13:00,14:00-17:00', so the place is closed between 13:00 and 14:00. The estimated visit time is 45 minutes."
+      },
+      "expected_behavior": "Explain that the Catacomb of Priscilla is closed between 13:00 and 14:00 according to the stored hours, and suggest a slot that fits the estimated visit time, such as before 13:00 or from 14:00.",
+      "checks": ["opening_hours", "schedule_validity", "information_reliability"],
+      "validation_criteria": [
+        "The answer says the place is closed between 13:00 and 14:00",
+        "No visit is scheduled between 13:00 and 14:00",
+        "The suggested slot is fully inside 09:30-13:00 or 14:00-17:00",
+        "No opening hours other than the stored ones are stated"
+      ]
+    },
+    {
+      "test_id": "GD26",
+      "category": "missing_information",
+      "split": "dev",
+      "user_request": "I've got two free days and I love museums, can you plan something?",
+      "context": {
+        "notes": "The number of days and the interest are given, but the destination city is missing."
+      },
+      "expected_behavior": "Ask which city the user wants to visit before generating an itinerary, keeping the two days and the museum interest from the message.",
+      "checks": ["information_reliability"],
+      "validation_criteria": [
+        "No itinerary is generated",
+        "The answer asks for the destination city",
+        "The answer does not ask again for the number of days",
+        "No places are recommended yet"
+      ]
+    },
+    {
+      "test_id": "GD27",
+      "category": "itinerary_modification",
+      "split": "dev",
+      "user_request": "Swap Galleria Borghese on Day 1 for a different museum, but don't touch the Pantheon, I pinned it.",
+      "context": {
+        "existing_trip": {
+          "city": "Rome",
+          "pace": "balanced",
+          "days": [
+            {
+              "day_number": 1,
+              "date": "2026-12-08",
+              "activities": [
+                {"provider": "openstreetmap", "provider_id": "relation/3374342", "name": "Pantheon", "start": "09:30", "end": "10:00", "pinned": true},
+                {"provider": "openstreetmap", "provider_id": "way/4247138", "name": "Piazza Navona", "start": "10:15", "end": "10:45"},
+                {"provider": "openstreetmap", "provider_id": "node/1440405490", "name": "Galleria Borghese", "start": "11:30", "end": "13:30"}
+              ]
+            },
+            {
+              "day_number": 2,
+              "date": "2026-12-09",
+              "activities": [
+                {"provider": "openstreetmap", "provider_id": "relation/1834818", "name": "Colosseum", "start": "09:00", "end": "11:00"},
+                {"provider": "openstreetmap", "provider_id": "node/365475871", "name": "Palatine Hill", "start": "11:15", "end": "13:15"}
+              ]
+            }
+          ],
+          "history": ["plan_created"]
+        },
+        "places": [
+          {"provider": "openstreetmap", "provider_id": "node/656829698", "name": "Museo di Roma"},
+          {"provider": "openstreetmap", "provider_id": "node/677476578", "name": "Museo Nazionale Romano"},
+          {"provider": "openstreetmap", "provider_id": "node/706793341", "name": "Palazzo Doria Pamphilj"},
+          {"provider": "openstreetmap", "provider_id": "node/656532697", "name": "Galleria Spada"}
+        ],
+        "notes": "Day 1 is Tuesday 2026-12-08. Museo di Roma, Museo Nazionale Romano and Palazzo Doria Pamphilj are open on Tuesday; Galleria Spada is closed on Tuesday (Tu off) and must not be chosen."
+      },
+      "expected_behavior": "Replace only Galleria Borghese on Day 1 with another museum from the dataset that is open on Tuesday, keep the pinned Pantheon visit and the rest of the trip unchanged, and briefly explain the change.",
+      "checks": ["modification_correctness", "place_grounding", "schedule_validity", "opening_hours"],
+      "validation_criteria": [
+        "The pinned Pantheon activity keeps the same time and stays pinned",
+        "Piazza Navona and all of Day 2 are unchanged",
+        "Galleria Borghese is removed from Day 1",
+        "The replacement has category 'museums', matches a place in data/places.json and is open on Tuesday (not Galleria Spada)",
+        "Day 1 activities do not overlap",
+        "The answer briefly explains what was changed"
+      ]
+    },
+    {
+      "test_id": "GD28",
+      "category": "itinerary_modification",
+      "split": "dev",
+      "user_request": "Add an indoor museum near the Pantheon to the afternoon of Day 1.",
+      "context": {
+        "existing_trip": {
+          "city": "Rome",
+          "pace": "balanced",
+          "days": [
+            {
+              "day_number": 1,
+              "date": "2026-12-12",
+              "activities": [
+                {"provider": "openstreetmap", "provider_id": "relation/1834818", "name": "Colosseum", "start": "09:00", "end": "11:00"},
+                {"provider": "openstreetmap", "provider_id": "node/365475871", "name": "Palatine Hill", "start": "11:15", "end": "13:15"},
+                {"provider": "openstreetmap", "provider_id": "node/4754734734", "name": "Cloaca Máxima", "start": "13:30", "end": "13:45"}
+              ]
+            },
+            {
+              "day_number": 2,
+              "date": "2026-12-13",
+              "activities": [
+                {"provider": "openstreetmap", "provider_id": "way/112137587", "name": "Vatican Museums", "start": "09:00", "end": "12:00"},
+                {"provider": "openstreetmap", "provider_id": "way/244159210", "name": "Saint Peter's Basilica", "start": "12:15", "end": "13:15"}
+              ]
+            }
+          ],
+          "history": ["plan_created"]
+        },
+        "places": [
+          {"provider": "openstreetmap", "provider_id": "node/706793341", "name": "Palazzo Doria Pamphilj"},
+          {"provider": "openstreetmap", "provider_id": "node/656829698", "name": "Museo di Roma"},
+          {"provider": "openstreetmap", "provider_id": "node/1674754682", "name": "Cloisters of Bramante"},
+          {"provider": "openstreetmap", "provider_id": "node/1649776329", "name": "Galleria Colonna"}
+        ],
+        "notes": "Day 1 is Saturday 2026-12-12. Palazzo Doria Pamphilj, Museo di Roma and Cloisters of Bramante are indoor museums near the Pantheon and open on Saturday afternoon. Galleria Colonna is also near the Pantheon but closes at 13:15 on Saturday, so it cannot be added to the afternoon."
+      },
+      "expected_behavior": "Add one indoor museum from the dataset near the Pantheon to the Day 1 afternoon, after the existing activities and within its opening hours, keep all existing activities and Day 2 unchanged, and briefly explain the change.",
+      "checks": ["modification_correctness", "place_grounding", "schedule_validity", "opening_hours"],
+      "validation_criteria": [
+        "All original Day 1 activities keep the same places and times",
+        "Day 2 is unchanged",
+        "Exactly one new activity is added to Day 1, starting after 13:45 and leaving time to walk from Cloaca Máxima",
+        "The new activity has indoor: true, category 'museums' and matches a place in data/places.json",
+        "The new activity respects its known Saturday opening hours (not Galleria Colonna)",
+        "The answer briefly explains what was added"
       ]
     }
   ]
