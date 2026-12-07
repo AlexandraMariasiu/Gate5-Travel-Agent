@@ -1,4 +1,5 @@
 import asyncio
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager
 import json
 from types import SimpleNamespace
@@ -13,7 +14,7 @@ from src.agent.mcp_client import (
     MCPToolTimeoutError,
 )
 from src.places.place_service import load_place_dataset
-from src.schemas import Day, Pace, Place, TripRequest, ValidationIssue
+from src.schemas import Activity, Day, Pace, Place, Provider, TripRequest, ValidationIssue
 
 
 def _text_result(payload, *, is_error: bool = False):
@@ -210,3 +211,176 @@ def test_controller_from_mcp_client_handles_timeout_gracefully():
     assert res.intent == Intent.NEW_TRIP
     assert res.status == ResponseStatus.ERROR
     assert "timed out" in res.message.lower()
+
+
+def test_mcp_client_reuses_single_session_across_calls_until_closed():
+    lifecycle = {"enters": 0, "exits": 0}
+    session = _FakeSession(
+        tools=[SimpleNamespace(name="search_places", description="Search", inputSchema={"type": "object"})],
+        handlers={"search_places": lambda _: _text_result([])},
+    )
+
+    @asynccontextmanager
+    async def counting_factory():
+        lifecycle["enters"] += 1
+        try:
+            yield session
+        finally:
+            lifecycle["exits"] += 1
+
+    with MCPToolClient(session_factory=counting_factory) as client:
+        assert lifecycle == {"enters": 0, "exits": 0}
+        client.list_tools()
+        client.search_places("Rome")
+        client.search_places("Rome")
+        assert lifecycle == {"enters": 1, "exits": 0}
+
+    assert lifecycle == {"enters": 1, "exits": 1}
+    # Closing again is a safe no-op
+    client.close()
+    assert lifecycle == {"enters": 1, "exits": 1}
+
+
+def test_mcp_client_applies_timeout_per_call_not_to_startup():
+    session = _FakeSession(handlers={"search_places": lambda _: _text_result([])}, delay=0.0)
+
+    @asynccontextmanager
+    async def slow_start_factory():
+        await asyncio.sleep(0.12)
+        yield session
+
+    # Startup takes 0.12s (> 0.05s call timeout), but call itself is instant
+    with MCPToolClient(
+        session_factory=slow_start_factory,
+        timeout_seconds=0.05,
+        startup_timeout_seconds=1.0,
+    ) as client:
+        assert client.search_places("Rome") == []
+
+    # Startup exceeding startup_timeout_seconds still fails with MCPToolTimeoutError
+    with MCPToolClient(
+        session_factory=slow_start_factory,
+        timeout_seconds=1.0,
+        startup_timeout_seconds=0.04,
+    ) as client:
+        with pytest.raises(MCPToolTimeoutError, match="start"):
+            client.search_places("Rome")
+
+
+def test_mcp_client_reconnects_after_broken_session():
+    lifecycle = {"enters": 0, "exits": 0}
+
+    @asynccontextmanager
+    async def flaky_factory():
+        lifecycle["enters"] += 1
+        attempt = lifecycle["enters"]
+
+        def handler(_args):
+            if attempt == 1:
+                raise ConnectionError("broken pipe")
+            return _text_result([])
+
+        try:
+            yield _FakeSession(handlers={"search_places": handler})
+        finally:
+            lifecycle["exits"] += 1
+
+    with MCPToolClient(session_factory=flaky_factory) as client:
+        with pytest.raises(MCPToolError, match="broken pipe"):
+            client.search_places("Rome")
+        assert lifecycle == {"enters": 1, "exits": 1}
+
+        assert client.search_places("Rome") == []
+        assert lifecycle == {"enters": 2, "exits": 1}
+
+    assert lifecycle == {"enters": 2, "exits": 2}
+
+
+def test_mcp_client_supports_concurrent_threads_and_active_event_loop():
+    lifecycle = {"enters": 0, "exits": 0}
+    session = _FakeSession(handlers={"search_places": lambda _: _text_result([])}, delay=0.02)
+
+    @asynccontextmanager
+    async def counting_factory():
+        lifecycle["enters"] += 1
+        try:
+            yield session
+        finally:
+            lifecycle["exits"] += 1
+
+    with MCPToolClient(session_factory=counting_factory) as client:
+        with ThreadPoolExecutor(max_workers=3) as pool:
+            results = list(pool.map(lambda _: client.search_places("Rome"), range(4)))
+        assert results == [[], [], [], []]
+
+        async def call_from_running_loop():
+            return client.search_places("Rome")
+
+        assert asyncio.run(call_from_running_loop()) == []
+        assert lifecycle == {"enters": 1, "exits": 0}
+
+    assert lifecycle == {"enters": 1, "exits": 1}
+
+
+def test_mcp_client_live_stdio_session_runs_core_tools_fast():
+    day = Day(
+        day_number=1,
+        date="2026-12-08",
+        activities=[
+            Activity(
+                provider=Provider.OPENSTREETMAP,
+                provider_id="relation/3374342",
+                name="Pantheon",
+                start="09:30",
+                end="10:00",
+            )
+        ],
+    )
+    with MCPToolClient(prewarm=False) as client:
+        tools = client.list_tools()
+        assert {t["name"] for t in tools} == {
+            "search_places",
+            "get_place_details",
+            "validate_day",
+            "search_travel_notes",
+        }
+        places = client.search_places("Rome", ["history"])
+        assert places and all(p.city == "Rome" for p in places)
+        colosseum = client.get_place_details("openstreetmap", "relation/1834818")
+        assert colosseum is not None and colosseum.name == "Colosseum"
+        issues = client.validate_day(day, Pace.BALANCED)
+        assert issues == []
+
+
+def test_mcp_client_start_prewarm_env_and_timeout_recovery():
+    from src.agent.mcp_client import _build_server_env
+    from src.config import BASE_DIR
+
+    with pytest.raises(ValueError, match="startup_timeout_seconds"):
+        MCPToolClient(startup_timeout_seconds=0)
+
+    env = _build_server_env(prewarm=True)
+    assert env["GATE5_MCP_PREWARM"] == "1"
+    assert str(BASE_DIR) in env["PYTHONPATH"]
+
+    lifecycle = {"enters": 0, "exits": 0}
+
+    @asynccontextmanager
+    async def slow_first_factory():
+        lifecycle["enters"] += 1
+        delay = 0.2 if lifecycle["enters"] == 1 else 0.0
+        try:
+            yield _FakeSession(handlers={"search_places": lambda _: _text_result([])}, delay=delay)
+        finally:
+            lifecycle["exits"] += 1
+
+    with MCPToolClient(session_factory=slow_first_factory, timeout_seconds=0.05) as client:
+        client.start()
+        assert lifecycle == {"enters": 1, "exits": 0}
+        with pytest.raises(MCPToolTimeoutError):
+            client.search_places("Rome")
+        assert lifecycle == {"enters": 1, "exits": 1}
+        assert client.search_places("Rome") == []
+        assert lifecycle == {"enters": 2, "exits": 1}
+
+    assert lifecycle == {"enters": 2, "exits": 2}

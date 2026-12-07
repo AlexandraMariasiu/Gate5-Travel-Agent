@@ -53,6 +53,10 @@ async def _exercise_server_over_stdio():
                 "search_travel_notes",
             }
             assert all(
+                bool((tools[name].description or "").strip())
+                for name in tools
+            )
+            assert all(
                 tools[name].inputSchema["type"] == "object"
                 for name in tools
             )
@@ -261,3 +265,33 @@ def test_search_travel_notes_returns_insufficient_status_when_empty(monkeypatch)
         "topic": "safety",
         "top_k": 4,
     }
+
+
+def test_mcp_server_main_prewarms_rag_only_when_requested(monkeypatch):
+    events = []
+    monkeypatch.setattr(mcp_server, "warm_rag_resources", lambda: events.append("warm"))
+    monkeypatch.setattr(mcp_server.mcp, "run", lambda transport: events.append(("run", transport)))
+
+    monkeypatch.delenv("GATE5_MCP_PREWARM", raising=False)
+    mcp_server.main([])
+    assert events == [("run", "stdio")]
+
+    events.clear()
+    mcp_server.main(["--prewarm"])
+    assert events == ["warm", ("run", "stdio")]
+
+    events.clear()
+    monkeypatch.setenv("GATE5_MCP_PREWARM", "1")
+    mcp_server.main([])
+    assert events == ["warm", ("run", "stdio")]
+
+
+def test_warm_rag_resources_loads_chroma_and_embedding_model(monkeypatch):
+    from src.rag import ingestion
+
+    called = []
+    monkeypatch.setattr(ingestion, "get_chroma_collection", lambda: called.append("chroma"))
+    monkeypatch.setattr(ingestion, "get_embedding_model", lambda: called.append("model"))
+
+    mcp_server.warm_rag_resources()
+    assert called == ["chroma", "model"]

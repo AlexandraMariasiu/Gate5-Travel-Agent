@@ -1,3 +1,6 @@
+import argparse
+from collections.abc import Sequence
+import os
 from typing import Any
 
 from mcp.server.fastmcp import FastMCP
@@ -15,6 +18,7 @@ from src.validation.day_validator import validate_day as validate_day_for_places
 
 mcp = FastMCP("Gate5 Travel Agent")
 
+
 @mcp.tool()
 def search_places(
     city: str,
@@ -25,6 +29,7 @@ def search_places(
     near_lon: float | None = None,
     max_distance_km: float | None = None,
 ) -> list[dict[str, Any]]:
+    """Search verified places in the curated dataset by city, interests, category, indoor flag, or distance."""
     location_args = (near_lat, near_lon, max_distance_km)
     if any(value is not None for value in location_args) and any(
         value is None for value in location_args
@@ -47,12 +52,14 @@ def search_places(
 
 @mcp.tool()
 def get_place_details(provider: str, provider_id: str) -> dict[str, Any] | None:
+    """Return full verified details for a single place identified by its provider and provider_id."""
     place = get_place_details_from_dataset(provider, provider_id)
     return place.model_dump(mode="json") if place is not None else None
 
 
 @mcp.tool()
 def validate_day(day: dict[str, Any], pace: str) -> list[dict[str, Any]]:
+    """Validate one itinerary day against verified places, opening hours, walking times, overlaps, and pace limits."""
     parsed_day = Day.model_validate(day)
     places = load_place_dataset().places
     issues = validate_day_for_places(parsed_day, places, Pace(pace))
@@ -66,6 +73,7 @@ def search_travel_notes(
     topic: str | None = None,
     top_k: int = RAG_TOP_K,
 ) -> dict[str, Any]:
+    """Retrieve grounded travel-guide passages from local ChromaDB notes with source metadata and relevance status."""
     retrieval = retrieve_travel_notes(
         query=query,
         city=city,
@@ -91,5 +99,33 @@ def search_travel_notes(
     }
 
 
-if __name__ == "__main__":
+def warm_rag_resources() -> None:
+    """Pre-load ChromaDB and the embedding model before accepting stdio requests."""
+    from src.rag.ingestion import get_chroma_collection, get_embedding_model
+
+    get_chroma_collection()
+    get_embedding_model()
+
+
+def _prewarm_requested(args: argparse.Namespace) -> bool:
+    if args.prewarm:
+        return True
+    flag = os.getenv("GATE5_MCP_PREWARM", "").strip().casefold()
+    return flag in {"1", "true", "yes"}
+
+
+def main(argv: Sequence[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(description="Run the Gate5 FastMCP stdio server.")
+    parser.add_argument(
+        "--prewarm",
+        action="store_true",
+        help="Pre-load ChromaDB and embedding weights before starting stdio transport.",
+    )
+    parsed = parser.parse_args(argv)
+    if _prewarm_requested(parsed):
+        warm_rag_resources()
     mcp.run(transport="stdio")
+
+
+if __name__ == "__main__":
+    main()

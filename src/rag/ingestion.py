@@ -273,12 +273,17 @@ def load_and_chunk_documents(
 
 
 def get_embedding_model(model_name: str = EMBEDDING_MODEL_NAME) -> Any:
-    """Load and cache the SentenceTransformer embedding model."""
+    """Load and cache the SentenceTransformer embedding model (preferring local cache)."""
     if model_name not in _MODEL_CACHE:
         # Lazy import avoids heavy PyTorch startup when only chunking or mocking
         from sentence_transformers import SentenceTransformer
 
-        _MODEL_CACHE[model_name] = SentenceTransformer(model_name)
+        try:
+            _MODEL_CACHE[model_name] = SentenceTransformer(
+                model_name, local_files_only=True
+            )
+        except Exception:
+            _MODEL_CACHE[model_name] = SentenceTransformer(model_name)
     return _MODEL_CACHE[model_name]
 
 

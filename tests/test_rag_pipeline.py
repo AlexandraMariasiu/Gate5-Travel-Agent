@@ -384,3 +384,37 @@ def test_retrieve_travel_notes_returns_insufficient_local_context(tmp_path: Path
         collection_name="test_notes",
     )
     assert missing_city == {"status": "insufficient_local_context", "results": []}
+
+
+def test_get_embedding_model_prefers_local_cache_and_falls_back_when_missing(monkeypatch):
+    import sys
+    from types import SimpleNamespace
+
+    calls = []
+
+    def fake_loader(model_name, **kwargs):
+        calls.append((model_name, kwargs))
+        if model_name == "uncached-model" and kwargs.get("local_files_only"):
+            raise OSError("model not in local cache")
+        return SimpleNamespace(name=model_name, kwargs=kwargs)
+
+    monkeypatch.setitem(
+        sys.modules,
+        "sentence_transformers",
+        SimpleNamespace(SentenceTransformer=fake_loader),
+    )
+    monkeypatch.setattr(ingestion, "_MODEL_CACHE", {})
+
+    cached = ingestion.get_embedding_model("cached-model")
+    assert cached.name == "cached-model"
+    assert calls == [("cached-model", {"local_files_only": True})]
+    # Second call uses in-memory cache without reloading
+    assert ingestion.get_embedding_model("cached-model") is cached
+    assert len(calls) == 1
+
+    downloaded = ingestion.get_embedding_model("uncached-model")
+    assert downloaded.name == "uncached-model"
+    assert calls[1:] == [
+        ("uncached-model", {"local_files_only": True}),
+        ("uncached-model", {}),
+    ]
