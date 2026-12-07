@@ -105,7 +105,8 @@ One evaluation case (Milestone 2, sections 2.2 and 2.4).
 | Field | Meaning |
 |---|---|
 | `test_id` | `GD01`, `GD02`, … |
-| `category` | `itinerary_generation`, `schedule_realism`, `itinerary_modification`, `missing_information`, `rag_advice` |
+| `category` | `itinerary_generation`, `schedule_realism`, `itinerary_modification`, `missing_information`, `rag_advice`, `out_of_scope` |
+| `split` | `dev` (default) or `held_out`; held-out cases are frozen and never used for prompt tuning or SFT data |
 | `user_request` | The message sent to the chatbot |
 | `context.existing_trip` | Original itinerary (a `Trip`), for modification tests |
 | `context.places` | Places the test uses (`provider`, `provider_id`, `name`); must exist in `data/places.json` |
@@ -124,6 +125,7 @@ One evaluation case (Milestone 2, sections 2.2 and 2.4).
     {
       "test_id": "GD08",
       "category": "missing_information",
+      "split": "dev",
       "user_request": "Can you plan a trip for me?",
       "context": {},
       "expected_behavior": "Ask for the destination and trip duration before generating an itinerary.",
