@@ -71,7 +71,7 @@ The extraction examples follow the TripRequest schema.
 The RAG examples cover grounded answers, source citations
 and refusal when the supplied context is insufficient.
 
-Dataset: [sft_part1.jsonl](../data/sft/sft_part1.jsonl)
+Dataset: [sft_part1.jsonl](../../data/sft/sft_part1.jsonl)
 
 Dataset SHA-256:
 
@@ -149,9 +149,9 @@ loss masking strategy are different.
 
 Detailed results:
 
-- [Training configuration](../results/finetuning/v1/training_config.json)
-- [Training metrics](../results/finetuning/v1/training_metrics.json)
-- [Training history](../results/finetuning/v1/training_history.json)
+- [Training configuration](../../results/finetuning/v1/training_config.json)
+- [Training metrics](../../results/finetuning/v1/training_metrics.json)
+- [Training history](../../results/finetuning/v1/training_history.json)
 
 ## 6. Model Export
 
@@ -283,7 +283,7 @@ development evaluation set.
 
 Detailed results:
 
-[Extraction comparison](../results/finetuning/v1_evaluation/comparison.md)
+[Extraction comparison](../../results/finetuning/v1_evaluation/comparison.md)
 
 ### Training Overlap Analysis
 
@@ -300,7 +300,7 @@ previously identified extraction failure patterns.
 Therefore, this evaluation is considered a development
 benchmark rather than an independent held-out test.
 
-[Training overlap results](../results/finetuning/v1_evaluation/training_overlap.txt)
+[Training overlap results](../../results/finetuning/v1_evaluation/training_overlap.txt)
 
 ## 10. RAG Generation Smoke Test
 
@@ -373,7 +373,7 @@ V1 was not trained on itinerary edit extraction examples.
 
 The complete training and export pipeline is available in:
 
-[qlora_finetune_v1.ipynb](../notebooks/qlora_finetune_v1.ipynb)
+[qlora_finetune_v1.ipynb](../../notebooks/qlora_finetune_v1.ipynb)
 
 Run the extraction evaluation:
 

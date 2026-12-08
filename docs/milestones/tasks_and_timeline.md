@@ -30,12 +30,28 @@
 | 4 | Alexandra | Compare candidate SLMs, analyze their performance, select a base model for fine-tuning and verify GPU availability. | Completed | [#17](https://github.com/AlexandraMariasiu/Gate5-Travel-Agent/pull/17) |
 | 5 | Denisa | Integrate the itinerary generator and improve spatial grouping, activity scheduling and pace handling. | Completed | [#16](https://github.com/AlexandraMariasiu/Gate5-Travel-Agent/pull/16) |
 
-## Week 10 - Integrate RAG and MCP tools, implement itinerary state management, and add a simple chat interface. Start preparing training examples for fine-tuning.
+## Week 10 - Integrate RAG and MCP tools, implement itinerary state management, build the first chat prototype, and validate the fine-tuning pipeline.
 
-## Week 11 - Implement itinerary modifications, improve validation, and start evaluating RAG configurations. Continue preparing training examples.
+| Task | Assigned to | Description | Status | PR |
+|---|---|---|---|---|
+| 1 | Amalia | Implement the FastMCP server exposing the four core travel tools and add end-to-end MCP stdio integration tests. | Completed | [#24](https://github.com/AlexandraMariasiu/Gate5-Travel-Agent/pull/24) |
+| 2 | Nati | Improve RAG retrieval with metadata filtering and relevance thresholds, implement grounded Q&A with citations, and integrate and optimize the persistent MCP stdio client. | Completed | [#22](https://github.com/AlexandraMariasiu/Gate5-Travel-Agent/pull/22), [#25](https://github.com/AlexandraMariasiu/Gate5-Travel-Agent/pull/25) |
+| 3 | Alexia | Expand the Golden Dataset, freeze the held-out evaluation split, and prepare and validate SFT Dataset Part 1 for request extraction and grounded RAG Q&A. | Completed | [#23](https://github.com/AlexandraMariasiu/Gate5-Travel-Agent/pull/23) |
+| 4 | Alexandra | Validate the QLoRA fine-tuning pipeline on Kaggle, export the smoke-tested model to GGUF, integrate it into LM Studio, and prepare the tool-selection evaluation dataset. | Completed | [#20](https://github.com/AlexandraMariasiu/Gate5-Travel-Agent/pull/20) |
+| 5 | Denisa | Implement TripState persistence and a Streamlit chat interface with itinerary visualization, pinned activities, source citations, and uncertainty warnings. | Completed | [#21](https://github.com/AlexandraMariasiu/Gate5-Travel-Agent/pull/21) |
 
-## Week 12 (Progress Review) - Test the application, fix major issues, and prepare a reproducible demo. Start a small fine-tuning experiment.
+## Week 11 - Complete core chatbot functionality, implement targeted itinerary modifications, improve validation and retrieval, and evaluate the first fine-tuned model.
 
-## Week 13 - Complete evaluation experiments, analyze failures, and compare the original and fine-tuned SLM if fine-tuning was successful.
+| Task | Assigned to | Description | Status    | PR |
+|---|---|---|-----------|---|
+| 1 | Amalia | Improve seasonal and holiday opening-hours parsing, implement edit validation and pinned-stop protection checks, extend place-name matching, and expand MCP integration tests. | In Progress | - |
+| 2 | Nati | Run RAG-E1 and RAG-E2 experiments, fix intent routing and multi-turn request handling, align RAG prompts with the training format, implement SLM-based candidate ranking, and extend MCP integration. | In Progress | - |
+| 3 | Alexia | Complete SFT Dataset Part 2 for edit extraction and tool selection, enforce anti-leakage checks, and implement the automated six-check Golden Dataset evaluator. | In Progress | - |
+| 4 | Alexandra | Align training and inference prompts, fix request extraction issues, fine-tune Qwen 2.5 3B on SFT Part 1, publish the V1 GGUF model on Hugging Face, implement structured edit extraction, and evaluate model extraction and MCP tool-selection performance. | In Review | [#27](https://github.com/AlexandraMariasiu/Gate5-Travel-Agent/pull/27) |
+| 5 | Denisa | Implement targeted itinerary modifications with edit-locality and pinned-stop protection, improve itinerary ranking, integrate persistent MCP into Streamlit, and fix UI and state-management issues. | In Progress | - |
+
+## Week 12 (Progress Review) - Test the application, fix major issues, and prepare a reproducible demo.
+
+## Week 13 - Complete evaluation experiments, analyze failures, and compare the base and fine-tuned models.
 
 ## Week 14 (Final Presentation) - Finalize documentation and prepare the presentation and live demonstration.

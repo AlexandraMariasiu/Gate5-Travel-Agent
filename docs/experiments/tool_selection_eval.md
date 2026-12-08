@@ -48,7 +48,7 @@ equally across the five expected outcomes.
 
 Dataset:
 
-[tool_selection_eval_cases.json](../tests/tool_selection_eval_cases.json)
+[tool_selection_eval_cases.json](../../tests/tool_selection_eval_cases.json)
 
 The dataset includes attraction discovery, recorded place
 details, itinerary validation, general travel advice,
@@ -119,7 +119,7 @@ unquoted tool names.
 
 Detailed results:
 
-[Preliminary comparison](../results/tool_selection/comparison.md)
+[Preliminary comparison](../../results/tool_selection/comparison.md)
 
 ## 6. MCP Schema Experiment
 
@@ -148,7 +148,7 @@ The model is not expected to generate tool arguments.
 The retrieved tool definitions are saved alongside the
 evaluation results:
 
-[MCP tool definitions](../results/tool_selection/mcp_schemas/mcp_tools.json)
+[MCP tool definitions](../../results/tool_selection/mcp_schemas/mcp_tools.json)
 
 ## 7. MCP Schema Evaluation Results
 
@@ -182,7 +182,7 @@ incorrect tool selection decisions.
 
 Detailed results:
 
-[MCP schema comparison](../results/tool_selection/mcp_schemas/comparison.md)
+[MCP schema comparison](../../results/tool_selection/mcp_schemas/comparison.md)
 
 ## 8. Failure Analysis
 

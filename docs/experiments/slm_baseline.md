@@ -176,10 +176,10 @@ will be tested in Week 10. Future GPU availability
 is subject to platform resource limits.
 
 The GPU verification notebook is available at
-[`notebooks/gpu_check.ipynb`](../notebooks/gpu_check.ipynb).
+[`notebooks/gpu_check.ipynb`](../../notebooks/gpu_check.ipynb).
 
 The notebook contains the verification code.
 The execution results are shown below, as the exported
 notebook does not retain cell outputs.
 
-![Kaggle GPU verification](images/kaggle_gpu_check.png)
+![Kaggle GPU verification](../images/kaggle_gpu_check.png)
