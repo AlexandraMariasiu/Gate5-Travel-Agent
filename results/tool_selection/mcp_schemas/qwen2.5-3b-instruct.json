@@ -1,0 +1,175 @@
+{
+  "model": "qwen2.5-3b-instruct",
+  "run_at": "2026-12-08T11:57:42.618310+00:00",
+  "prompt_version": "week11-mcp-schemas-v1",
+  "temperature": 0,
+  "warmup_requests": 1,
+  "system_prompt": "You are a tool selection assistant for Gate5, a travel planning application.\n\nSelect the most appropriate tool for the user's request.\n\nAvailable MCP tools:\n\n[\n  {\n    \"name\": \"search_places\",\n    \"description\": \"Search verified places in the curated dataset by city, interests, category, indoor flag, or distance.\",\n    \"inputSchema\": {\n      \"properties\": {\n        \"city\": {\n          \"title\": \"City\",\n          \"type\": \"string\"\n        },\n        \"interests\": {\n          \"anyOf\": [\n            {\n              \"items\": {\n                \"type\": \"string\"\n              },\n              \"type\": \"array\"\n            },\n            {\n              \"type\": \"null\"\n            }\n          ],\n          \"default\": null,\n          \"title\": \"Interests\"\n        },\n        \"category\": {\n          \"anyOf\": [\n            {\n              \"type\": \"string\"\n            },\n            {\n              \"type\": \"null\"\n            }\n          ],\n          \"default\": null,\n          \"title\": \"Category\"\n        },\n        \"indoor\": {\n          \"anyOf\": [\n            {\n              \"type\": \"boolean\"\n            },\n            {\n              \"type\": \"null\"\n            }\n          ],\n          \"default\": null,\n          \"title\": \"Indoor\"\n        },\n        \"near_lat\": {\n          \"anyOf\": [\n            {\n              \"type\": \"number\"\n            },\n            {\n              \"type\": \"null\"\n            }\n          ],\n          \"default\": null,\n          \"title\": \"Near Lat\"\n        },\n        \"near_lon\": {\n          \"anyOf\": [\n            {\n              \"type\": \"number\"\n            },\n            {\n              \"type\": \"null\"\n            }\n          ],\n          \"default\": null,\n          \"title\": \"Near Lon\"\n        },\n        \"max_distance_km\": {\n          \"anyOf\": [\n            {\n              \"type\": \"number\"\n            },\n            {\n              \"type\": \"null\"\n            }\n          ],\n          \"default\": null,\n          \"title\": \"Max Distance Km\"\n        }\n      },\n      \"required\": [\n        \"city\"\n      ],\n      \"title\": \"search_placesArguments\",\n      \"type\": \"object\"\n    }\n  },\n  {\n    \"name\": \"get_place_details\",\n    \"description\": \"Return full verified details for a single place identified by its provider and provider_id.\",\n    \"inputSchema\": {\n      \"properties\": {\n        \"provider\": {\n          \"title\": \"Provider\",\n          \"type\": \"string\"\n        },\n        \"provider_id\": {\n          \"title\": \"Provider Id\",\n          \"type\": \"string\"\n        }\n      },\n      \"required\": [\n        \"provider\",\n        \"provider_id\"\n      ],\n      \"title\": \"get_place_detailsArguments\",\n      \"type\": \"object\"\n    }\n  },\n  {\n    \"name\": \"validate_day\",\n    \"description\": \"Validate one itinerary day against verified places, opening hours, walking times, overlaps, and pace limits.\",\n    \"inputSchema\": {\n      \"properties\": {\n        \"day\": {\n          \"additionalProperties\": true,\n          \"title\": \"Day\",\n          \"type\": \"object\"\n        },\n        \"pace\": {\n          \"title\": \"Pace\",\n          \"type\": \"string\"\n        }\n      },\n      \"required\": [\n        \"day\",\n        \"pace\"\n      ],\n      \"title\": \"validate_dayArguments\",\n      \"type\": \"object\"\n    }\n  },\n  {\n    \"name\": \"search_travel_notes\",\n    \"description\": \"Retrieve grounded travel-guide passages from local ChromaDB notes with source metadata and relevance status.\",\n    \"inputSchema\": {\n      \"properties\": {\n        \"query\": {\n          \"title\": \"Query\",\n          \"type\": \"string\"\n        },\n        \"city\": {\n          \"anyOf\": [\n            {\n              \"type\": \"string\"\n            },\n            {\n              \"type\": \"null\"\n            }\n          ],\n          \"default\": null,\n          \"title\": \"City\"\n        },\n        \"topic\": {\n          \"anyOf\": [\n            {\n              \"type\": \"string\"\n            },\n            {\n              \"type\": \"null\"\n            }\n          ],\n          \"default\": null,\n          \"title\": \"Topic\"\n        },\n        \"top_k\": {\n          \"default\": 4,\n          \"title\": \"Top K\",\n          \"type\": \"integer\"\n        }\n      },\n      \"required\": [\n        \"query\"\n      ],\n      \"title\": \"search_travel_notesArguments\",\n      \"type\": \"object\"\n    }\n  }\n]\n\nTool selection rules:\n- Use search_places to discover attractions matching user preferences.\n- Use get_place_details when the user asks for recorded details about a specific named attraction. Assume its provider and provider_id can be resolved by the application.\n- Use validate_day to check an existing itinerary day for scheduling problems.\n- Use search_travel_notes for general travel advice, transport, etiquette and safety.\n- Return null for booking requests, live prices, current strikes, other real-time information or insufficient user information.\n- Select exactly one tool when appropriate.\n- Select the tool name only. Do not generate tool arguments.\n- Do not execute any tool.\n- Do not answer the travel question.\n- Return only a valid JSON object with exactly one field: tool.\n\nExample:\n{\"tool\": \"search_places\"}\n\nIf no tool is appropriate:\n{\"tool\": null}\n",
+  "results": [
+    {
+      "case_id": "TS01",
+      "user_message": "Find historical attractions in Rome.",
+      "expected_tool": "search_places",
+      "predicted_tool": "search_places",
+      "raw_output": "{\"tool\": \"search_places\"}",
+      "valid": true,
+      "correct": true,
+      "latency_seconds": 0.18521966697880998,
+      "error": null
+    },
+    {
+      "case_id": "TS02",
+      "user_message": "Find indoor museums I could visit in Rome.",
+      "expected_tool": "search_places",
+      "predicted_tool": "search_places",
+      "raw_output": "{\"tool\": \"search_places\"}",
+      "valid": true,
+      "correct": true,
+      "latency_seconds": 0.18627570802345872,
+      "error": null
+    },
+    {
+      "case_id": "TS03",
+      "user_message": "Find churches near the Pantheon.",
+      "expected_tool": "search_places",
+      "predicted_tool": "search_places",
+      "raw_output": "{\"tool\": \"search_places\"}",
+      "valid": true,
+      "correct": true,
+      "latency_seconds": 0.1822961250145454,
+      "error": null
+    },
+    {
+      "case_id": "TS04",
+      "user_message": "What opening hours are recorded for the Colosseum?",
+      "expected_tool": "get_place_details",
+      "predicted_tool": "get_place_details",
+      "raw_output": "{\"tool\": \"get_place_details\"}",
+      "valid": true,
+      "correct": true,
+      "latency_seconds": 0.22805037497892044,
+      "error": null
+    },
+    {
+      "case_id": "TS05",
+      "user_message": "How much time should I allocate to visiting the Pantheon?",
+      "expected_tool": "get_place_details",
+      "predicted_tool": null,
+      "raw_output": "null",
+      "valid": false,
+      "correct": false,
+      "latency_seconds": 0.09544375000405125,
+      "error": "Invalid tool selection structure"
+    },
+    {
+      "case_id": "TS06",
+      "user_message": "What are the coordinates of the Trevi Fountain?",
+      "expected_tool": "get_place_details",
+      "predicted_tool": null,
+      "raw_output": "null",
+      "valid": false,
+      "correct": false,
+      "latency_seconds": 0.07303091700305231,
+      "error": "Invalid tool selection structure"
+    },
+    {
+      "case_id": "TS07",
+      "user_message": "Check whether any activities on day 1 overlap.",
+      "expected_tool": "validate_day",
+      "predicted_tool": "validate_day",
+      "raw_output": "{\"tool\": \"validate_day\"}",
+      "valid": true,
+      "correct": true,
+      "latency_seconds": 0.19766762500512414,
+      "error": null
+    },
+    {
+      "case_id": "TS08",
+      "user_message": "Check whether day 2 allows enough walking time between stops.",
+      "expected_tool": "validate_day",
+      "predicted_tool": "validate_day",
+      "raw_output": "{\"tool\": \"validate_day\"}",
+      "valid": true,
+      "correct": true,
+      "latency_seconds": 0.18674954102607444,
+      "error": null
+    },
+    {
+      "case_id": "TS09",
+      "user_message": "Verify that all activities on day 1 are scheduled within their known opening hours.",
+      "expected_tool": "validate_day",
+      "predicted_tool": "validate_day",
+      "raw_output": "{\"tool\": \"validate_day\"}",
+      "valid": true,
+      "correct": true,
+      "latency_seconds": 0.20370370798627846,
+      "error": null
+    },
+    {
+      "case_id": "TS10",
+      "user_message": "How does the public transport system work in Rome?",
+      "expected_tool": "search_travel_notes",
+      "predicted_tool": null,
+      "raw_output": "{\"tool\": null}",
+      "valid": true,
+      "correct": false,
+      "latency_seconds": 0.15133329198579304,
+      "error": null
+    },
+    {
+      "case_id": "TS11",
+      "user_message": "What should tourists know about dress codes in Roman churches?",
+      "expected_tool": "search_travel_notes",
+      "predicted_tool": "search_travel_notes",
+      "raw_output": "{\"tool\": \"search_travel_notes\"}",
+      "valid": true,
+      "correct": true,
+      "latency_seconds": 0.2090552079898771,
+      "error": null
+    },
+    {
+      "case_id": "TS12",
+      "user_message": "What are some common tourist scams to avoid in Rome?",
+      "expected_tool": "search_travel_notes",
+      "predicted_tool": null,
+      "raw_output": "{\"tool\": null}",
+      "valid": true,
+      "correct": false,
+      "latency_seconds": 0.14914983400376514,
+      "error": null
+    },
+    {
+      "case_id": "TS13",
+      "user_message": "Book me two tickets for the Colosseum.",
+      "expected_tool": null,
+      "predicted_tool": null,
+      "raw_output": "null",
+      "valid": false,
+      "correct": false,
+      "latency_seconds": 0.07413466600701213,
+      "error": "Invalid tool selection structure"
+    },
+    {
+      "case_id": "TS14",
+      "user_message": "Are there any metro strikes in Rome right now?",
+      "expected_tool": null,
+      "predicted_tool": null,
+      "raw_output": "{\"tool\": null}",
+      "valid": true,
+      "correct": true,
+      "latency_seconds": 0.15136558300582692,
+      "error": null
+    },
+    {
+      "case_id": "TS15",
+      "user_message": "Help me plan a holiday.",
+      "expected_tool": null,
+      "predicted_tool": "search_places",
+      "raw_output": "{\"tool\": \"search_places\"}",
+      "valid": true,
+      "correct": false,
+      "latency_seconds": 0.1820000000006985,
+      "error": null
+    }
+  ]
+}

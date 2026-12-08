@@ -1,0 +1,60 @@
+
+EX01 | Similarity: 39.6%
+Evaluation: Plan a 2-day trip to Rome starting on 2026-12-10. I love history and museums, I prefer a relaxed pace and my budget is around 300 EUR.
+Training:   One packed day in Rome on a student budget, ruins and churches.
+
+EX02 | Similarity: 41.0%
+Evaluation: Plan a two-day trip to Rome. I like history and local food, and I prefer a balanced pace.
+Training:   I want to splurge on a 3-day trip to Vienna with opera and palaces.
+
+EX03 | Similarity: 42.6%
+Evaluation: Can you plan a trip for me?
+Training:   I want to splurge on a 3-day trip to Vienna with opera and palaces.
+
+EX04 | Similarity: 43.1%
+Evaluation: I want to visit Rome.
+Training:   Going to Vienna on 2027-01-15.
+
+EX05 | Similarity: 51.3%
+Evaluation: I have 3 days and I love museums. Please keep the pace slow.
+Training:   I'd like 6 days in Rome to see churches, packed schedule.
+
+EX06 | Similarity: 55.9%
+Evaluation: We arrive in Rome on December 12, 2026 and stay for 2 days. We are interested in art.
+Training:   We land in Paris on March 3, 2027 and have 2 days for art.
+
+EX07 | Similarity: 50.0%
+Evaluation: Three days in Rome with a packed, intensive schedule. I want to see churches and ancient ruins.
+Training:   I'd like 6 days in Rome to see churches, packed schedule.
+
+EX08 | Similarity: 48.5%
+Evaluation: Cheap one-day itinerary for Rome please, I'm a student on a tight budget.
+Training:   One packed day in Rome on a student budget, ruins and churches.
+
+EX09 | Similarity: 53.7%
+Evaluation: Plan 2 days in Paris for art lovers.
+Training:   I need a plan for 2 days, I like architecture.
+
+EX10 | Similarity: 55.6%
+Evaluation: I'd like a 5-day trip to Rome at a balanced pace, focused on history.
+Training:   I'd like 6 days in Rome to see churches, packed schedule.
+
+EX11 | Similarity: 44.2%
+Evaluation: Weekend in Rome starting 2026-12-19, 2 days, budget €150 per person. Interested in food and history.
+Training:   One packed day in Rome on a student budget, ruins and churches.
+
+EX12 | Similarity: 51.2%
+Evaluation: rome 1 day, chill vibes, pizza and gelato
+Training:   lisbon 2 days, cheap, fado and viewpoints
+
+EX13 | Similarity: 46.3%
+Evaluation: Planning three days in Rome from 5 January 2027, interested in architecture. Budget 500 euros total, fast pace.
+Training:   3 days in Paris from 2027-02-10, budget 600 EUR, museums and food.
+
+EX14 | Similarity: 49.4%
+Evaluation: What should I know about getting around Rome?
+Training:   How should I dress for churches in Florence?
+
+EX15 | Similarity: 56.9%
+Evaluation: Rome for 2 days next month, I want to see museums.
+Training:   florence 3 days go go go, I want to see as much as possible

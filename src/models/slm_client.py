@@ -10,6 +10,7 @@ BASE_MODELS = [
 # Fine-tuned models
 FINETUNED_MODELS = [
     "gate5-qwen2.5-3b-smoke",
+    "gate5-qwen2.5-3b-v1",
 ]
 
 # All supported models
@@ -26,15 +27,26 @@ client = OpenAI(
 
 
 # Send a prompt to the selected model and return its response
-def ask_model(prompt, model=DEFAULT_MODEL):
+def ask_model(prompt, model=DEFAULT_MODEL, *, system_prompt=None):
     if model not in MODELS:
         raise ValueError(f"Unknown model: {model}")
 
+    messages = []
+
+    if system_prompt is not None:
+        messages.append({
+            "role": "system",
+            "content": system_prompt
+        })
+
+    messages.append({
+        "role": "user",
+        "content": prompt
+    })
+
     response = client.chat.completions.create(
         model=model,
-        messages=[
-            {"role": "user", "content": prompt}
-        ],
+        messages=messages,
         temperature=0
     )
 

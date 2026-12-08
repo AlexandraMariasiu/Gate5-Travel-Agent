@@ -1,0 +1,176 @@
+{
+  "model": "qwen2.5-3b-instruct",
+  "run_at": "2026-12-08T11:41:16.109184+00:00",
+  "prompt_version": "week11-tool-selection-v1",
+  "system_prompt": "You are a tool selection assistant for Gate5, a travel planning application.\n\nSelect the most appropriate tool for the user's request.\n\nAvailable tools:\n\n- search_places: Find attractions by city, interests, category, indoor status or proximity.\n- get_place_details: Retrieve recorded information about a specific attraction, including opening hours, coordinates and estimated visit duration.\n- validate_day: Check an existing itinerary day for scheduling conflicts, walking time and opening hours.\n- search_travel_notes: Retrieve general travel advice about transport, etiquette, safety and local recommendations.\n\nRules:\n- Select exactly one tool when appropriate.\n- Return null if essential information is missing.\n- Return null for booking requests, live prices, current strikes or other real-time information.\n- Do not answer the travel question.\n- Do not execute any tool.\n- Return only a valid JSON object with exactly one field: tool.\n\nExample output format:\n{\"tool\": \"search_places\"}\n\nIf no tool is appropriate:\n{\"tool\": null}\n",
+  "dataset": "tests/tool_selection_eval_cases.json",
+  "temperature": 0,
+  "warmup_requests": 1,
+  "results": [
+    {
+      "case_id": "TS01",
+      "user_message": "Find historical attractions in Rome.",
+      "expected_tool": "search_places",
+      "predicted_tool": "search_places",
+      "raw_output": "{\"tool\": \"search_places\"}",
+      "valid": true,
+      "correct": true,
+      "latency_seconds": 0.1783008329803124,
+      "error": null
+    },
+    {
+      "case_id": "TS02",
+      "user_message": "Find indoor museums I could visit in Rome.",
+      "expected_tool": "search_places",
+      "predicted_tool": "search_places",
+      "raw_output": "{\"tool\": \"search_places\"}",
+      "valid": true,
+      "correct": true,
+      "latency_seconds": 0.1691130839753896,
+      "error": null
+    },
+    {
+      "case_id": "TS03",
+      "user_message": "Find churches near the Pantheon.",
+      "expected_tool": "search_places",
+      "predicted_tool": "search_places",
+      "raw_output": "{\"tool\": \"search_places\"}",
+      "valid": true,
+      "correct": true,
+      "latency_seconds": 0.16856400002143346,
+      "error": null
+    },
+    {
+      "case_id": "TS04",
+      "user_message": "What opening hours are recorded for the Colosseum?",
+      "expected_tool": "get_place_details",
+      "predicted_tool": "get_place_details",
+      "raw_output": "{\"tool\": \"get_place_details\"}",
+      "valid": true,
+      "correct": true,
+      "latency_seconds": 0.20846225001150742,
+      "error": null
+    },
+    {
+      "case_id": "TS05",
+      "user_message": "How much time should I allocate to visiting the Pantheon?",
+      "expected_tool": "get_place_details",
+      "predicted_tool": null,
+      "raw_output": "{\"tool\": null}",
+      "valid": true,
+      "correct": false,
+      "latency_seconds": 0.15319549999549054,
+      "error": null
+    },
+    {
+      "case_id": "TS06",
+      "user_message": "What are the coordinates of the Trevi Fountain?",
+      "expected_tool": "get_place_details",
+      "predicted_tool": null,
+      "raw_output": "{\"tool\": null}",
+      "valid": true,
+      "correct": false,
+      "latency_seconds": 0.12802358300541528,
+      "error": null
+    },
+    {
+      "case_id": "TS07",
+      "user_message": "Check whether any activities on day 1 overlap.",
+      "expected_tool": "validate_day",
+      "predicted_tool": "validate_day",
+      "raw_output": "{\"tool\": \"validate_day\"}",
+      "valid": true,
+      "correct": true,
+      "latency_seconds": 0.16679862499586307,
+      "error": null
+    },
+    {
+      "case_id": "TS08",
+      "user_message": "Check whether day 2 allows enough walking time between stops.",
+      "expected_tool": "validate_day",
+      "predicted_tool": "validate_day",
+      "raw_output": "{\"tool\": \"validate_day\"}",
+      "valid": true,
+      "correct": true,
+      "latency_seconds": 0.1711389580159448,
+      "error": null
+    },
+    {
+      "case_id": "TS09",
+      "user_message": "Verify that all activities on day 1 are scheduled within their known opening hours.",
+      "expected_tool": "validate_day",
+      "predicted_tool": "validate_day",
+      "raw_output": "{\"tool\": \"validate_day\"}",
+      "valid": true,
+      "correct": true,
+      "latency_seconds": 0.19583974999841303,
+      "error": null
+    },
+    {
+      "case_id": "TS10",
+      "user_message": "How does the public transport system work in Rome?",
+      "expected_tool": "search_travel_notes",
+      "predicted_tool": "search_travel_notes",
+      "raw_output": "{\"tool\": \"search_travel_notes\"}",
+      "valid": true,
+      "correct": true,
+      "latency_seconds": 0.1908500000135973,
+      "error": null
+    },
+    {
+      "case_id": "TS11",
+      "user_message": "What should tourists know about dress codes in Roman churches?",
+      "expected_tool": "search_travel_notes",
+      "predicted_tool": "search_travel_notes",
+      "raw_output": "{\"tool\": \"search_travel_notes\"}",
+      "valid": true,
+      "correct": true,
+      "latency_seconds": 0.1878855409740936,
+      "error": null
+    },
+    {
+      "case_id": "TS12",
+      "user_message": "What are some common tourist scams to avoid in Rome?",
+      "expected_tool": "search_travel_notes",
+      "predicted_tool": null,
+      "raw_output": "{\"tool\": null}",
+      "valid": true,
+      "correct": false,
+      "latency_seconds": 0.13221991699538194,
+      "error": null
+    },
+    {
+      "case_id": "TS13",
+      "user_message": "Book me two tickets for the Colosseum.",
+      "expected_tool": null,
+      "predicted_tool": null,
+      "raw_output": "null",
+      "valid": false,
+      "correct": false,
+      "latency_seconds": 0.06339241701061837,
+      "error": "Invalid tool selection structure"
+    },
+    {
+      "case_id": "TS14",
+      "user_message": "Are there any metro strikes in Rome right now?",
+      "expected_tool": null,
+      "predicted_tool": null,
+      "raw_output": "{\"tool\": null}",
+      "valid": true,
+      "correct": true,
+      "latency_seconds": 0.13385316700441763,
+      "error": null
+    },
+    {
+      "case_id": "TS15",
+      "user_message": "Help me plan a holiday.",
+      "expected_tool": null,
+      "predicted_tool": null,
+      "raw_output": "{\"tool\": null}",
+      "valid": true,
+      "correct": true,
+      "latency_seconds": 0.13511050000670366,
+      "error": null
+    }
+  ]
+}
