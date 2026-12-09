@@ -1,4 +1,5 @@
 import logging
+import re
 from collections.abc import Callable
 
 from pydantic import ValidationError
@@ -6,12 +7,27 @@ from pydantic import ValidationError
 from src.models.edit_extractor import extract_edit_request
 from src.places.place_service import search_places
 from src.planner.itinerary_modifier import EditResult, SearchFn, ValidateFn, modify_trip
-from src.schemas import EditRequest, Trip
+from src.schemas import EditAction, EditRequest, Trip
 from src.validation.day_validator import validate_day
 
 from .models import AgentResponse, Intent, ResponseStatus
 
 logger = logging.getLogger(__name__)
+
+DAY_MENTION = re.compile(
+    r"\bday\s*\d\b|\b(first|second|third|last)\s+day\b|\bday\s+(one|two|three)\b",
+    re.IGNORECASE,
+)
+
+def find_named_place(user_message: str, places: list, trip: Trip) -> str | None:
+    text = user_message.casefold()
+    planned = {a.name.casefold() for day in trip.days for a in day.activities}
+    named = [
+        place.name for place in places
+        if place.name.casefold() in text and place.name.casefold() not in planned
+    ]
+    return named[0] if len(named) == 1 else None
+
 
 ExtractEditFn = Callable[[str, Trip | None], EditRequest]
 
@@ -60,8 +76,25 @@ def make_edit_fn(
                 message=NOT_UNDERSTOOD_MESSAGE,
                 trip=existing_trip,
             )
+        if edit_request.target_day is not None and not DAY_MENTION.search(user_message):
+            edit_request = edit_request.model_copy(update={"target_day": None})
+
+        city_places = search_fn(existing_trip.city)
+
+        def search_once(city, interests=None, **filters):
+            if interests is None and not any(value is not None for value in filters.values()):
+                return city_places
+            return search_fn(city, interests, **filters)
+
+        if edit_request.place_name is None and edit_request.action in (
+            EditAction.ADD_ACTIVITY, EditAction.REPLACE_ACTIVITY
+        ):
+            named = find_named_place(user_message, city_places, existing_trip)
+            if named:
+                edit_request = edit_request.model_copy(update={"place_name": named})
+
         result = modify_trip(
-            existing_trip, edit_request, search_fn=search_fn, validate_day_fn=validate_day_fn
+            existing_trip, edit_request, search_fn=search_once, validate_day_fn=validate_day_fn
         )
         return edit_result_to_response(result)
 

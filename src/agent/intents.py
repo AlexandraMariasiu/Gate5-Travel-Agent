@@ -38,10 +38,9 @@ _STRONG_EDIT = (
 )
 _CONTEXTUAL_EDIT = (
     re.compile(_EDIT_VERBS),
-    re.compile(r"\b(add\s+.+\s+to|make\s+it\s+(more\s+)?(relaxed|balanced|intensive|lighter|busier|shorter|cheaper)|too\s+(busy|packed|rushed)|without\s+changing)\b"),
+    re.compile(r"\b(add|make\s+it\s+(more\s+)?(relaxed|balanced|intensive|lighter|busier|shorter|cheaper)|too\s+(busy|packed|rushed)|without\s+changing)\b"),
 )
 
-# 3. General travel-guide questions (unless the user is explicitly asking to plan/fit a schedule)
 _PLANNING_CUE = re.compile(
     r"\b((plan|create|build|generate|make|give\s+me)\s+(a\s+|an\s+|me\s+a\s+)?.*(trip|itinerary|schedule|route)"
     r"|(plan|itinerary)\s+(for|in|to)|\d+\s*[- ]?\s*days?|(one|two|three|four|five)[- ]day"

@@ -360,10 +360,19 @@ def _add(day, edit, ctx):
         if wanted is None:
             raise _not_found(edit.place_name, ctx["places"])
         if _key(wanted) in ctx["used_keys"]:
-            raise _EditFailed(f"{wanted.name} is already in your trip.")
+            day_number, planned = ctx["planned"][_key(wanted)]
+            raise _EditFailed(
+                f"{wanted.name} is already in your trip: Day {day_number}, {_span(planned)}."
+            )
         candidates = [wanted]
         near = None
     else:
+        if not (edit.category or edit.indoor is not None or edit.near_place):
+            raise _EditFailed(
+                "Which place would you like to add? Tell me its name or the kind of place "
+                "(for example an indoor museum near the Pantheon).",
+                "needs_info",
+            )
         near = _resolve_near_place(edit, ctx["places"])
         candidates = [
             p for p in _search_candidates(ctx["search_fn"], ctx["city"], edit, near)
@@ -377,7 +386,7 @@ def _add(day, edit, ctx):
     if len(day.activities) >= STOPS_PER_DAY[ctx["pace"]]:
         raise _EditFailed(
             f"Day {day.day_number} already has {len(day.activities)} stops, the most for a "
-            f"{ctx['pace'].value} pace. Remove a stop or relax another day first."
+            f"{ctx['pace'].value} pace. Remove a stop from Day {day.day_number} first, or add it to another day."
         )
 
     earliest = SLOT_RANGES[edit.target_slot][0] if edit.target_slot else DAY_START
@@ -403,6 +412,14 @@ def _add(day, edit, ctx):
     best = _pick_best(options)
     if best is None:
         where = f"the {edit.target_slot.value} of " if edit.target_slot else ""
+        if edit.place_name:
+            wanted = candidates[0]
+            message = f"{wanted.name} doesn't fit {where}Day {day.day_number}"
+            if wanted.opening_hours:
+                message += f": it is open {wanted.opening_hours}, or there is no time left to walk there"
+            else:
+                message += " (no time left to walk there)"
+            raise _EditFailed(message + ". Your trip is unchanged.")
         raise _EditFailed(
             f"No matching verified place fits {where}Day {day.day_number} "
             "(closed at that time, or no time left to walk there)."
@@ -429,7 +446,12 @@ def _change_pace(day, edit, ctx):
     max_stops = STOPS_PER_DAY[new_pace]
     originals = day.activities
     pinned = [a for a in originals if a.pinned]
-    free_slots = max(0, max_stops - len(pinned))
+    if len(pinned) > max_stops:
+        raise _EditFailed(
+            f"Day {day.day_number} has {len(pinned)} pinned stops, but a {new_pace.value} day has at most "
+            f"{max_stops}. Unpin the stops I may remove, then ask again."
+        )
+    free_slots = max_stops - len(pinned)
 
     baseline = day.model_copy(update={"activities": list(pinned)}, deep=True)
     kept: list[Activity] = []
@@ -484,11 +506,12 @@ def _change_pace(day, edit, ctx):
     ]
     if moved_names:
         summary += " New times for: " + ", ".join(moved_names) + "."
-    ctx["checker"] = checker
-    if len(pinned) > max_stops:
-        ctx["warnings"].append(
-            f"Day {day.day_number} has {len(pinned)} pinned stops, more than a {new_pace.value} pace allows."
+    if not removed and not moved_names:
+        summary = (
+            f"Day {day.day_number} already fits a {new_pace.value} pace ({len(kept)} stops with enough "
+            "breaks), so I didn't change it. Tell me which stop to remove if you want a lighter day."
         )
+    ctx["checker"] = checker
     return new_day, summary
 
 
@@ -526,21 +549,22 @@ def verify_edit_locality(old_trip: Trip, new_trip: Trip, target_day: int) -> lis
 
 
 
-def _choose_day(trip: Trip, edit: EditRequest) -> int:
+def _choose_days(trip: Trip, edit: EditRequest) -> list[int]:
+    """The day to edit, or every day in order for an "add" without a day."""
     numbers = [day.day_number for day in trip.days]
     if edit.target_day is not None:
         if edit.target_day not in numbers:
             raise _EditFailed(f"Your trip has no Day {edit.target_day}.")
-        return edit.target_day
+        return [edit.target_day]
     if edit.target_place:
         found = [
             day.day_number for day in trip.days
             if any(_same_name(edit.target_place, a.name) for a in day.activities)
         ]
         if len(found) == 1:
-            return found[0]
-    if len(numbers) == 1:
-        return numbers[0]
+            return found
+    if len(numbers) == 1 or EditAction(edit.action) == EditAction.ADD_ACTIVITY:
+        return numbers
     raise _EditFailed("Which day should I change?", "needs_info")
 
 
@@ -553,7 +577,7 @@ def modify_trip(
 ) -> EditResult:
     """Apply one targeted edit to one day; anything else in the trip stays unchanged."""
     try:
-        target_day = _choose_day(trip, edit_request)
+        day_numbers = _choose_days(trip, edit_request)
     except _EditFailed as failed:
         return EditResult(status=failed.status, trip=trip, summary=str(failed))
 
@@ -565,18 +589,40 @@ def modify_trip(
         "places": places,
         "by_key": {_key(p): p for p in places},
         "used_keys": {_key(a) for day in trip.days for a in day.activities},
+        "planned": {_key(a): (day.day_number, a) for day in trip.days for a in day.activities},
         "search_fn": search_fn,
         "validate_fn": validate_day_fn,
         "checker": _Checker(validate_day_fn, places, pace),
         "warnings": [],
     }
-    day = next(d for d in trip.days if d.day_number == target_day)
-
-    try:
-        new_day, summary = ACTIONS[EditAction(edit_request.action)](day, edit_request, ctx)
-    except _EditFailed as failed:
+    if len(day_numbers) > 1:
+        limit = STOPS_PER_DAY[pace]
+        day_numbers = [d.day_number for d in trip.days if len(d.activities) < limit]
+        if not day_numbers:
+            return EditResult(
+                status="rejected",
+                trip=trip,
+                summary=f"Every day already has {limit} stops, the most for a {pace.value} pace. "
+                "Remove a stop first, then ask again.",
+            )
+    failures: list[str] = []
+    for target_day in day_numbers:
+        day = next(d for d in trip.days if d.day_number == target_day)
+        try:
+            new_day, summary = ACTIONS[EditAction(edit_request.action)](day, edit_request, ctx)
+            break
+        except _EditFailed as failed:
+            if len(day_numbers) == 1 or failed.status == "not_found":
+                return EditResult(
+                    status=failed.status, trip=trip, summary=str(failed), target_day=target_day
+                )
+            if str(failed) not in failures:
+                failures.append(str(failed))
+    else:
         return EditResult(
-            status=failed.status, trip=trip, summary=str(failed), target_day=target_day
+            status="rejected",
+            trip=trip,
+            summary="I couldn't fit it into any day. " + " ".join(failures),
         )
 
     issues = ctx["checker"].issues(new_day)

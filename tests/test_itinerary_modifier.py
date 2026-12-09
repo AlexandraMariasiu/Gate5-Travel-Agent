@@ -246,7 +246,7 @@ def test_unknown_day_is_rejected():
 
 def test_missing_day_on_multi_day_trip_asks_which_day():
     trip = golden_trip("GD28")
-    result = modify_trip(trip, EditRequest(action="add_activity", category="museums"))
+    result = modify_trip(trip, EditRequest(action="replace_activity", indoor=True))
 
     assert result.status == "needs_info"
     assert "Which day" in result.summary
@@ -265,7 +265,7 @@ def test_already_planned_place_is_not_added_twice():
     result = modify_trip(trip, EditRequest(action="add_activity", target_day=1, place_name="Vatican Museums"))
 
     assert result.status == "rejected"
-    assert "already" in result.summary
+    assert "Vatican Museums is already in your trip: Day 2, 09:00–12:00." in result.summary
 
 
 def test_candidates_that_fail_validation_are_skipped():
@@ -383,3 +383,96 @@ def test_singular_category_from_the_model_still_matches(category):
 
     assert result.status == "applied"
     assert place_of(day(result.trip, 1).activities[3]).category == "museums"
+
+
+def test_change_pace_refuses_when_pinned_stops_exceed_the_pace():
+    trip = golden_trip("GD06")
+    for activity in trip.days[1].activities:
+        activity.pinned = True
+    trip.days[1].activities.append(trip.days[0].activities[2].model_copy(update={
+        "start": "17:00", "end": "17:30", "pinned": True,
+    }))
+
+    result = modify_trip(trip, EditRequest(action="change_pace", target_day=2, new_pace="relaxed"))
+
+    assert result.status == "rejected"
+    assert "4 pinned stops" in result.summary and "Unpin" in result.summary
+    assert result.trip.model_dump() == trip.model_dump()
+
+
+def test_change_pace_says_so_when_day_already_fits():
+    trip = golden_trip("GD27")
+    palatine = trip.days[1].activities[1]
+    palatine.start, palatine.end = "11:45", "13:45"  # 45-minute break after the Colosseum
+    result = modify_trip(trip, EditRequest(action="change_pace", target_day=2, new_pace="relaxed"))
+
+    assert result.status == "applied"
+    assert "already fits a relaxed pace" in result.summary
+    assert result.trip.days[1].activities == trip.days[1].activities
+
+
+def test_named_place_that_is_closed_explains_its_hours():
+    trip = golden_trip("GD09")  # Day 1 is Tuesday; the Bersaglieri museum opens Mo, We, Fr mornings
+    edit = EditRequest(action="add_activity", target_day=1, place_name="Museo Storico dei Bersaglieri")
+
+    result = modify_trip(trip, edit)
+
+    assert result.status == "rejected"
+    assert "Museo Storico dei Bersaglieri doesn't fit Day 1" in result.summary
+    assert "Mo,We,Fr 09:00-13:00" in result.summary
+    assert result.trip.model_dump() == trip.model_dump()
+
+
+def test_add_without_day_uses_first_day_where_it_fits():
+    trip = golden_trip("GD28")
+    trip.days[0].activities.append(trip.days[0].activities[2].model_copy(update={
+        "provider_id": "node/301361919", "name": 'Statua "parlante" di Pasquino',
+        "start": "15:00", "end": "15:10",
+    }))  # Day 1 is now full (4 stops, balanced)
+
+    result = modify_trip(trip, EditRequest(action="add_activity", place_name="Museo di Roma"))
+
+    assert result.status == "applied"
+    assert result.target_day == 2
+    assert "Museo di Roma" in [a.name for a in day(result.trip, 2).activities]
+    assert dump(day(result.trip, 1)) == dump(day(trip, 1))
+    assert result.summary.startswith("Day 2: added Museo di Roma")
+
+
+def test_add_without_day_explains_when_no_day_fits():
+    trip = golden_trip("GD27")  # Day 1 Tuesday, Day 2 Wednesday 09:00-13:15
+    result = modify_trip(trip, EditRequest(action="add_activity", place_name="Galleria Colonna"))
+
+    assert result.status == "rejected"
+    assert result.summary.startswith("I couldn't fit it into any day.")
+    assert result.trip.model_dump() == trip.model_dump()
+
+
+def test_add_without_day_unknown_place_is_not_found():
+    trip = golden_trip("GD28")
+    result = modify_trip(trip, EditRequest(action="add_activity", place_name="Museo dei Gladiatori Sommersi"))
+
+    assert result.status == "not_found"
+
+
+def test_vague_add_asks_which_place():
+    trip = golden_trip("GD27")
+    result = modify_trip(trip, EditRequest(action="add_activity", target_day=1))
+
+    assert result.status == "needs_info"
+    assert "Which place" in result.summary
+    assert result.trip.model_dump() == trip.model_dump()
+
+
+def test_add_without_day_when_every_day_is_full():
+    trip = golden_trip("GD07")  # intensive: Day 2 has 7 stops; fill Day 1 to 5
+    extra = [("node/301361919", 'Statua "parlante" di Pasquino'), ("way/24098531", "Spanish Steps")]
+    for index, (pid, name) in enumerate(extra):
+        trip.days[0].activities.append(trip.days[0].activities[0].model_copy(update={
+            "provider_id": pid, "name": name, "start": f"1{3 + index}:00", "end": f"1{3 + index}:10",
+        }))
+
+    result = modify_trip(trip, EditRequest(action="add_activity", place_name="Museo di Roma"))
+
+    assert result.status == "rejected"
+    assert result.summary.startswith("Every day already has 5 stops")
