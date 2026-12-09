@@ -216,3 +216,39 @@ def test_far_stop_that_would_end_after_day_end_is_skipped():
 def test_invalid_requests_raise_clear_errors(req, places):
     with pytest.raises(ValueError):
         generate_itinerary(req, places)
+
+
+def test_ties_prefer_verified_hours_then_input_order():
+    tied = [
+        make_place("A1", "Zeta Church", "religion", ["history"]),
+        make_place("A2", "Alpha Chapel", "religion", ["history"]),
+        make_place("A3", "Mid Basilica", "religion", ["history"], hours="known"),
+    ]
+    trip = generate_itinerary(TripRequest(city="Rome", days=1, pace="relaxed"), tied)
+    names = [a.name for a in trip.days[0].activities]
+    assert names == ["Mid Basilica", "Zeta Church", "Alpha Chapel"]
+
+
+def test_input_order_is_kept_for_equal_places():
+    ordered = [
+        make_place("B1", "Pantheon", "historic", ["history"], hours="known"),
+        make_place("B2", "Colosseum", "historic", ["history"], hours="known"),
+    ]
+    trip = generate_itinerary(TripRequest(city="Rome", days=1, pace="relaxed"), ordered)
+    assert [a.name for a in trip.days[0].activities] == ["Pantheon", "Colosseum"]
+
+
+def test_interest_matches_place_name(places):
+    request = TripRequest(city="Rome", days=1, interests=["Vatican"], pace="relaxed")
+    trip = generate_itinerary(request, places)
+    assert trip.days[0].activities[0].name == "Vatican Museums"
+
+
+def test_name_match_needs_a_whole_word():
+    candidates = [
+        make_place("C1", "San Martino", "religion", ["religion"], hours="known"),
+        make_place("C2", "Art Gallery", "museums", ["museums"]),
+    ]
+    request = TripRequest(city="Rome", days=1, interests=["art"], pace="relaxed")
+    trip = generate_itinerary(request, candidates)
+    assert trip.days[0].activities[0].name == "Art Gallery"

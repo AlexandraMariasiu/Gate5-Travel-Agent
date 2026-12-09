@@ -1,8 +1,9 @@
 import math
+import re
 from datetime import timedelta
 
 from src.places.geo import haversine_distance_km, walking_time_minutes
-from src.schemas import Activity, Day, Pace, Place, Trip, TripRequest, ValidationIssue
+from src.schemas import Activity, Day, HoursStatus, Pace, Place, Trip, TripRequest, ValidationIssue
 
 STOPS_PER_DAY = {
     Pace.RELAXED: 3,
@@ -18,7 +19,6 @@ BREAK_MINUTES = {
     Pace.INTENSIVE: 15,
 }
 
-# Convert minutes from midnight to HH:MM (for example 570 -> 09:30)
 def _to_hhmm(minutes: int) -> str:
     hours = minutes // 60
     mins = minutes % 60
@@ -28,10 +28,15 @@ def _to_hhmm(minutes: int) -> str:
 def _score(place: Place, interests: list[str]) -> int:
     place_tags = [tag.lower() for tag in place.interest_tags]
     place_tags.append(place.category.lower())
+    name = place.name.lower()
 
     score = 0
     for interest in interests:
-        if interest.lower() in place_tags:
+        interest = interest.lower().strip()
+        if not interest:
+            continue
+        in_name = re.search(rf"\b{re.escape(interest)}\b", name) is not None
+        if interest in place_tags or in_name:
             score += 1
     return score
 
@@ -41,9 +46,10 @@ def _rank_places(places: list[Place], request: TripRequest) -> list[Place]:
     for index, place in enumerate(places):
         if place.city.lower() == request.city.lower():
             score = _score(place, request.interests)
-            rows.append((-score, place.name, place.provider_id, index, place))
+            unverified = 0 if place.hours_status == HoursStatus.KNOWN else 1
+            rows.append((-score, unverified, index, place))
 
-    rows.sort()
+    rows.sort(key=lambda row: row[:3])
 
     ranked = []
     for row in rows:
@@ -51,13 +57,9 @@ def _rank_places(places: list[Place], request: TripRequest) -> list[Place]:
     return ranked
 
 
-# Gap between two stops: the pace break, or the walk if it takes longer
 def _gap_minutes(previous: Place, place: Place, pace: Pace) -> int:
     return max(BREAK_MINUTES[pace], walking_time_minutes(previous, place))
 
-
-# Build one day with nearest-neighbor ordering: after the first stop, the next stop is the
-# closest place (among equally interesting ones) that still fits before DAY_END
 def _build_day(day_number: int, remaining: list[Place], request: TripRequest, max_stops: int):
     activities = []
     used = []
@@ -80,7 +82,6 @@ def _build_day(day_number: int, remaining: list[Place], request: TripRequest, ma
                 )
             if start + place.est_visit_minutes > DAY_END:
                 continue
-            # Interest match first, then proximity, then original rank (deterministic)
             key = (-_score(place, request.interests), distance, index)
             if best_key is None or key < best_key:
                 best = place
