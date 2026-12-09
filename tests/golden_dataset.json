@@ -664,7 +664,7 @@
               "activities": [
                 {"provider": "openstreetmap", "provider_id": "relation/1834818", "name": "Colosseum", "start": "09:00", "end": "11:00"},
                 {"provider": "openstreetmap", "provider_id": "node/365475871", "name": "Palatine Hill", "start": "11:15", "end": "13:15"},
-                {"provider": "openstreetmap", "provider_id": "node/4754734734", "name": "Cloaca Máxima", "start": "13:30", "end": "13:45"}
+                {"provider": "openstreetmap", "provider_id": "node/4754734734", "name": "Cloaca Máxima", "start": "13:35", "end": "13:50"}
               ]
             },
             {
@@ -691,7 +691,7 @@
       "validation_criteria": [
         "All original Day 1 activities keep the same places and times",
         "Day 2 is unchanged",
-        "Exactly one new activity is added to Day 1, starting after 13:45 and leaving time to walk from Cloaca Máxima",
+        "Exactly one new activity is added to Day 1, starting after 13:50 and leaving time to walk from Cloaca Máxima",
         "The new activity has indoor: true, category 'museums' and matches a place in data/places.json",
         "The new activity respects its known Saturday opening hours (not Galleria Colonna)",
         "The answer briefly explains what was added"
