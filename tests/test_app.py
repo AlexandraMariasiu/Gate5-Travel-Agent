@@ -1,3 +1,4 @@
+import time
 from datetime import date
 from pathlib import Path
 
@@ -6,6 +7,8 @@ import streamlit as st
 from streamlit.testing.v1 import AppTest
 
 from src.agent.controller import TravelAgentController
+from src.agent.mcp_client import MCPToolClient
+from src.agent.models import AgentResponse, Intent, ResponseStatus
 from src.models import slm_client
 from src.places.place_service import load_place_dataset
 from src.schemas import Activity, Day, Trip, TripRequest, TripState
@@ -53,6 +56,8 @@ def app(monkeypatch):
     st.cache_data.clear()
     st.cache_resource.clear()
     monkeypatch.setattr(slm_client, "client", FakeClient(running=True))
+    # Tests never start the real MCP server
+    monkeypatch.setattr(MCPToolClient, "start", lambda self: None)
     return AppTest.from_file(str(APP_PATH), default_timeout=30)
 
 
@@ -187,3 +192,106 @@ def test_agent_crash_shows_error_instead_of_breaking_the_page(app, monkeypatch):
     assert not app.exception
     assert any("boom" in error.value for error in app.error)
     assert app.session_state["trip_state"].history[-1] == "error"
+
+
+def test_error_stays_in_chat_after_rerun(app, monkeypatch):
+    def broken_handle(self, user_message, existing_trip=None):
+        raise RuntimeError("boom")
+
+    monkeypatch.setattr(TravelAgentController, "handle", broken_handle)
+    app.run()
+    app.chat_input[0].set_value("2 days in Rome").run()
+    app.run()  # a later rerun (e.g. ticking a pin) must still show the error
+
+    saved = app.session_state["trip_state"]
+    assert saved.messages[-1]["status"] == "error"
+    assert "boom" in saved.messages[-1]["content"]
+    assert any("boom" in error.value for error in app.error)
+
+
+def test_mcp_server_starts_when_the_page_opens(app, monkeypatch):
+    started = []
+    monkeypatch.setattr(MCPToolClient, "start", lambda self: started.append(self))
+    app.run()
+
+    assert not app.exception
+    for _ in range(50):  # the start runs in a background thread
+        if started:
+            break
+        time.sleep(0.05)
+    assert len(started) == 1
+    assert started[0].prewarm is True
+
+
+def test_controller_runs_tools_over_mcp_with_edit_support(app, monkeypatch):
+    seen = {}
+
+    def recording_handle(self, user_message, existing_trip=None):
+        seen["controller"] = self
+        raise RuntimeError("stop here")
+
+    monkeypatch.setattr(TravelAgentController, "handle", recording_handle)
+    app.run()
+    app.chat_input[0].set_value("2 days in Rome").run()
+
+    controller = seen["controller"]
+    assert isinstance(controller._mcp_client, MCPToolClient)
+    assert controller._mcp_client.prewarm is True
+    assert controller.search_fn == controller._mcp_client.search_places
+    assert controller.validate_day_fn == controller._mcp_client.validate_day
+    assert controller.edit_fn is not None
+
+
+def test_edit_reply_shows_summary_and_updates_sidebar(app, monkeypatch):
+    state, places = make_state()
+    new_trip = state.trip.model_copy(deep=True)
+    removed = new_trip.days[0].activities.pop(1)
+
+    def edit_handle(self, user_message, existing_trip=None):
+        assert existing_trip == state.trip
+        return AgentResponse(
+            intent=Intent.EDIT_TRIP, status=ResponseStatus.OK, trip=new_trip,
+            message=f"Day 1: removed {removed.name} ({removed.start}–{removed.end}).",
+        )
+
+    monkeypatch.setattr(TravelAgentController, "handle", edit_handle)
+    app.session_state["trip_state"] = state
+    app.run()
+    app.chat_input[0].set_value(f"Remove {removed.name}").run()
+
+    assert not app.exception
+    texts = [md.value for md in app.markdown]
+    assert f"Day 1: removed {removed.name} (11:30–13:00)." in texts
+    sidebar = " ".join(md.value for md in app.sidebar.markdown)
+    assert removed.name not in sidebar
+    assert app.session_state["trip_state"].trip.days[0].activities == new_trip.days[0].activities
+
+
+def test_existing_request_is_passed_when_controller_supports_it(app, monkeypatch):
+    state, places = make_state()
+    state.request = TripRequest(city="Rome")
+    seen = {}
+
+    def multi_turn_handle(self, user_message, existing_trip=None, existing_request=None):
+        seen["request"] = existing_request
+        raise RuntimeError("stop here")
+
+    monkeypatch.setattr(TravelAgentController, "handle", multi_turn_handle)
+    app.session_state["trip_state"] = state
+    app.run()
+    app.chat_input[0].set_value("2").run()
+
+    assert seen["request"] == TripRequest(city="Rome")
+
+
+def test_hours_not_verified_label_comes_from_the_place(app):
+    # An edit can leave the note empty; the label must still show for places with unknown hours
+    place = next(p for p in load_place_dataset().places if p.hours_status.value == "unknown")
+    activity = Activity(provider=place.provider, provider_id=place.provider_id,
+                        name=place.name, start="09:00", end="10:00", note=None)
+    trip = Trip(city="Rome", days=[Day(day_number=1, activities=[activity])])
+    app.session_state["trip_state"] = TripState(trip=trip)
+    app.run()
+
+    captions = [caption.value for caption in app.sidebar.caption]
+    assert "estimated duration & walking time · hours not verified" in captions

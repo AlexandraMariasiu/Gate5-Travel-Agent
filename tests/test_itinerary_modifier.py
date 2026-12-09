@@ -38,7 +38,6 @@ def errors(trip_day, pace):
     return {(i.code, i.activity_index) for i in issues if i.severity == "error"}
 
 
-# ---------- golden modification cases ----------
 
 def test_gd06_replaces_afternoon_outdoor_stop_with_indoor_place():
     trip = golden_trip("GD06")
@@ -126,11 +125,9 @@ def test_gd28_adds_indoor_museum_near_pantheon_in_the_afternoon():
     assert place.name != "Galleria Colonna"
     walk = walking_time_minutes(place_of(old_day1.activities[-1]), place)
     assert modifier._minutes(added.start) >= modifier._minutes("13:45") + walk
-    # no new errors compared with the original day
     assert errors(new_day1, trip.pace) <= errors(old_day1, trip.pace)
 
 
-# ---------- pinned stops ----------
 
 def test_pinned_stop_cannot_be_replaced():
     trip = golden_trip("GD27")
@@ -168,7 +165,7 @@ def test_remove_unpinned_stop_keeps_the_rest():
 
 def test_change_pace_keeps_pinned_stop_at_same_time():
     trip = golden_trip("GD07")
-    trip.days[1].activities[3].pinned = True  # Palazzo Doria Pamphilj
+    trip.days[1].activities[3].pinned = True 
     pinned = trip.days[1].activities[3].model_dump()
 
     result = modify_trip(trip, EditRequest(action="change_pace", target_day=2, new_pace="relaxed"))
@@ -177,8 +174,6 @@ def test_change_pace_keeps_pinned_stop_at_same_time():
     assert pinned in dump(day(result.trip, 2))
     assert len(day(result.trip, 2).activities) <= 3
 
-
-# ---------- edit-locality guard ----------
 
 def test_locality_guard_accepts_change_on_target_day_only():
     old = golden_trip("GD27")
@@ -221,7 +216,7 @@ def test_modify_trip_rejects_edit_that_breaks_locality(monkeypatch):
 
     def bad_action(trip_day, edit, ctx):
         changed = trip_day.model_copy(deep=True)
-        changed.activities[0].start = "09:40"  # moves the pinned Pantheon
+        changed.activities[0].start = "09:40"  
         return changed, "bad edit"
 
     monkeypatch.setitem(modifier.ACTIONS, modifier.EditAction.REMOVE_ACTIVITY, bad_action)
@@ -232,7 +227,6 @@ def test_modify_trip_rejects_edit_that_breaks_locality(monkeypatch):
     assert any("Edit-locality guard" in w for w in result.warnings)
 
 
-# ---------- other behaviour ----------
 
 def test_history_records_the_edit():
     trip = golden_trip("GD27")
@@ -254,7 +248,7 @@ def test_missing_day_on_multi_day_trip_asks_which_day():
     trip = golden_trip("GD28")
     result = modify_trip(trip, EditRequest(action="add_activity", category="museums"))
 
-    assert result.status == "rejected"
+    assert result.status == "needs_info"
     assert "Which day" in result.summary
 
 
@@ -344,3 +338,48 @@ def test_target_place_matches_case_and_partial_names(name):
 
     assert result.status == "applied"
     assert "Galleria Borghese" not in [a.name for a in day(result.trip, 1).activities]
+
+
+@pytest.mark.parametrize(
+    "test_id, edit",
+    [
+        ("GD06", dict(action="replace_activity", target_day=2, target_slot="afternoon", indoor=True)),
+        ("GD07", dict(action="change_pace", target_day=2, new_pace="relaxed")),
+        ("GD27", dict(action="replace_activity", target_day=1, target_place="Galleria Borghese", category="museums")),
+        ("GD28", dict(action="add_activity", target_day=1, target_slot="afternoon",
+                      category="museums", indoor=True, near_place="Pantheon")),
+    ],
+)
+def test_edit_fits_the_mcp_tool_call_limit(test_id, edit):
+    calls = []
+
+    def counting_search(*args, **kwargs):
+        calls.append("search")
+        return search_places(*args, **kwargs)
+
+    def counting_validate(*args, **kwargs):
+        calls.append("validate")
+        return validate_day(*args, **kwargs)
+
+    result = modify_trip(
+        golden_trip(test_id), EditRequest(**edit),
+        search_fn=counting_search, validate_day_fn=counting_validate,
+    )
+
+    assert result.status == "applied"
+    assert calls.count("validate") <= modifier.MAX_VALIDATIONS
+    assert len(calls) <= 8
+
+
+@pytest.mark.parametrize("category", ["museum", "indoor museum"])
+def test_singular_category_from_the_model_still_matches(category):
+    trip = golden_trip("GD28")
+    edit = EditRequest(
+        action="add_activity", target_day=1, target_slot="afternoon",
+        category=category, indoor=True, near_place="Pantheon",
+    )
+
+    result = modify_trip(trip, edit)
+
+    assert result.status == "applied"
+    assert place_of(day(result.trip, 1).activities[3]).category == "museums"

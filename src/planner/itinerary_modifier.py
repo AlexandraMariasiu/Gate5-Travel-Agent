@@ -5,6 +5,7 @@ verify_edit_locality() compares the old and new trip: if any other day or any
 pinned stop changed, the edit is rejected and the old trip is kept.
 """
 
+import json
 from typing import Callable, Literal, Optional
 
 from pydantic import BaseModel
@@ -34,6 +35,8 @@ from src.validation.day_validator import validate_day
 
 NEAR_RADIUS_KM = 1.0
 FALLBACK_WALK_MINUTES = 15
+# Over MCP a turn allows 8 tool calls: 1-3 searches + at most 5 validations
+MAX_VALIDATIONS = 5
 
 SLOT_RANGES = {
     TimeSlot.MORNING: (DAY_START, 12 * 60),
@@ -51,7 +54,7 @@ ValidateFn = Callable[[Day, list[Place], Pace], list[ValidationIssue]]
 
 
 class EditResult(BaseModel):
-    status: Literal["applied", "not_found", "rejected"]
+    status: Literal["applied", "not_found", "needs_info", "rejected"]
     trip: Trip
     summary: str
     target_day: Optional[int] = None
@@ -133,19 +136,30 @@ def _issue_keys(day: Day, issues: list[ValidationIssue], severity: str) -> set:
 
 
 class _Checker:
-    """Validates candidate days and compares them with a baseline day."""
+    """Validates candidate days (each day only once) and compares them with a baseline day."""
 
     def __init__(self, validate_fn: ValidateFn, places: list[Place], pace: Pace):
         self.validate_fn = validate_fn
         self.places = places
         self.pace = pace
+        self.calls = 0
+        self._cache: dict[str, list[ValidationIssue]] = {}
 
-    def issues(self, day: Day) -> list[ValidationIssue]:
-        return self.validate_fn(day, self.places, self.pace)
+    def issues(self, day: Day) -> Optional[list[ValidationIssue]]:
+        date = day.date.isoformat() if day.date else None
+        key = json.dumps([date] + [a.model_dump(mode="json") for a in day.activities])
+        if key not in self._cache:
+            if self.calls >= MAX_VALIDATIONS:
+                return None
+            self.calls += 1
+            self._cache[key] = self.validate_fn(day, self.places, self.pace)
+        return self._cache[key]
 
     def tier(self, baseline: Day, candidate: Day) -> Optional[int]:
         before = self.issues(baseline)
         after = self.issues(candidate)
+        if before is None or after is None:
+            return None
         new_errors = _issue_keys(candidate, after, "error") - _issue_keys(baseline, before, "error")
         if new_errors:
             return None
@@ -187,7 +201,7 @@ def _find_target_activity(day: Day, edit: EditRequest, by_key: dict) -> int:
     unpinned = [i for i, a in enumerate(activities) if not a.pinned]
     if len(unpinned) == 1:
         return unpinned[0]
-    raise _EditFailed(f"Which stop on Day {day.day_number} should I change?")
+    raise _EditFailed(f"Which stop on Day {day.day_number} should I change?", "needs_info")
 
 
 def _find_place_by_name(name: str, places: list[Place]) -> Optional[Place]:
@@ -214,7 +228,15 @@ def _search_candidates(
         found = search_fn(city, category=edit.category, **kwargs)
         if found:
             return found
-        return search_fn(city, [edit.category], **kwargs)
+        # "museum" vs "museums", "indoor museum", or a tag such as "art": compare singular words
+        wanted = {word.rstrip("s") for word in edit.category.casefold().split()}
+        return [
+            place for place in search_fn(city, **kwargs)
+            if any(
+                value.casefold().rstrip("s") in wanted
+                for value in [place.category, *place.interest_tags]
+            )
+        ]
     return search_fn(city, **kwargs)
 
 
@@ -462,7 +484,7 @@ def _change_pace(day, edit, ctx):
     ]
     if moved_names:
         summary += " New times for: " + ", ".join(moved_names) + "."
-    ctx["pace_for_validation"] = new_pace
+    ctx["checker"] = checker
     if len(pinned) > max_stops:
         ctx["warnings"].append(
             f"Day {day.day_number} has {len(pinned)} pinned stops, more than a {new_pace.value} pace allows."
@@ -519,7 +541,7 @@ def _choose_day(trip: Trip, edit: EditRequest) -> int:
             return found[0]
     if len(numbers) == 1:
         return numbers[0]
-    raise _EditFailed("Which day should I change?")
+    raise _EditFailed("Which day should I change?", "needs_info")
 
 
 def modify_trip(
@@ -557,8 +579,9 @@ def modify_trip(
             status=failed.status, trip=trip, summary=str(failed), target_day=target_day
         )
 
-    validation_pace = ctx.get("pace_for_validation", pace)
-    issues = validate_day_fn(new_day, places, validation_pace)
+    issues = ctx["checker"].issues(new_day)
+    if issues is None:
+        issues = validate_day_fn(new_day, places, ctx["checker"].pace)
     new_day.issues = issues
 
     new_trip = trip.model_copy(deep=True)

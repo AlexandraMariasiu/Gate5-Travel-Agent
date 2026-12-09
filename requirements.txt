@@ -8,4 +8,4 @@ trafilatura>=1.12
 PyYAML>=6.0
 chromadb>=0.5.0
 sentence-transformers>=3.0.0
-streamlit>=1.40
+streamlit>=1.51

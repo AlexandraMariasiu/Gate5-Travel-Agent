@@ -1,3 +1,5 @@
+import json
+
 from src.models.slm_client import ask_model, DEFAULT_MODEL
 from src.models.request_extractor import clean_response
 from src.schemas import EditRequest, Trip
@@ -91,9 +93,20 @@ def extract_edit_request(
     if not response or not response.strip():
         raise ValueError("Empty edit extraction response")
 
-    edit = EditRequest.model_validate_json(
-        clean_response(response)
-    )
+    cleaned = clean_response(response)
+
+    try:
+        payload = json.loads(cleaned)
+    except json.JSONDecodeError:
+        payload = None
+
+    if isinstance(payload, dict):
+        # The model often writes "keep_pinned": null; pins are always kept anyway (see below).
+        payload.pop("keep_pinned", None)
+        edit = EditRequest.model_validate(payload)
+    else:
+        # Keep the usual Pydantic error for invalid JSON
+        edit = EditRequest.model_validate_json(cleaned)
 
     if edit.target_day is not None:
         if not 1 <= edit.target_day <= 3:
