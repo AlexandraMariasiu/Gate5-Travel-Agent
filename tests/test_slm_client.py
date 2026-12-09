@@ -62,3 +62,66 @@ def test_finetuned_model(mock_create):
 
     assert result == "Rome"
     assert mock_create.call_args.kwargs["model"] == "gate5-qwen2.5-3b-smoke"
+
+@patch("src.models.slm_client.client.chat.completions.create")
+def test_ask_model_with_system_prompt(mock_create):
+    mock_create.return_value.choices[0].message.content = "Rome"
+
+    result = ask_model(
+        "What is the capital of Italy?",
+        system_prompt="Answer using only the city name."
+    )
+
+    assert result == "Rome"
+    assert mock_create.call_args.kwargs["messages"] == [
+        {
+            "role": "system",
+            "content": "Answer using only the city name."
+        },
+        {
+            "role": "user",
+            "content": "What is the capital of Italy?"
+        }
+    ]
+
+
+@patch("src.models.slm_client.client.chat.completions.create")
+def test_ask_model_without_system_prompt(mock_create):
+    mock_create.return_value.choices[0].message.content = "Rome"
+
+    ask_model("Hello")
+
+    assert mock_create.call_args.kwargs["messages"] == [
+        {"role": "user", "content": "Hello"}
+    ]
+
+@pytest.mark.parametrize(
+    "env_value, expected",
+    [
+        (None, "qwen2.5-3b-instruct"),
+        ("", "qwen2.5-3b-instruct"),
+        ("   ", "qwen2.5-3b-instruct"),
+        ("llama-3.2-3b-instruct", "llama-3.2-3b-instruct"),
+        ("gate5-qwen2.5-3b-smoke", "gate5-qwen2.5-3b-smoke"),
+        ("gate5-qwen2.5-3b-v1", "gate5-qwen2.5-3b-v1"),
+    ]
+)
+def test_model_configuration(monkeypatch, env_value, expected):
+    import sys
+    import subprocess
+
+    if env_value is None:
+        monkeypatch.delenv("GATE5_SLM_MODEL", raising=False)
+    else:
+        monkeypatch.setenv("GATE5_SLM_MODEL", env_value)
+
+    result = subprocess.check_output(
+        [
+            sys.executable,
+            "-c",
+            "from src.config import SLM_MODEL; print(SLM_MODEL)"
+        ],
+        text=True
+    )
+
+    assert result.strip() == expected

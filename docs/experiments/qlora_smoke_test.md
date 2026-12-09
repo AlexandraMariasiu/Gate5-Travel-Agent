@@ -42,7 +42,7 @@ JSON structure.
 
 The model's native chat template was applied before training.
 
-Dataset: [smoke_training_data.jsonl](../data/training/smoke_training_data.jsonl)
+Dataset: [smoke_training_data.jsonl](../../data/training/smoke_training_data.jsonl)
 
 ## 4. Training Results
 
@@ -63,8 +63,8 @@ throughout most of the experiment.
 
 Detailed results:
 
-- [Training metrics](../results/finetuning/training_metrics.json)
-- [Training history](../results/finetuning/training_history.json)
+- [Training metrics](../../results/finetuning/training_metrics.json)
+- [Training history](../../results/finetuning/training_history.json)
 
 ## 5. Model Export
 
@@ -98,7 +98,7 @@ The fine-tuned model was successfully tested using the
 existing request extraction pipeline and returned a valid
 TripRequest object.
 
-![Fine-tuned model integration test](images/finetuned_model_test.png)
+![Fine-tuned model integration test](../images/finetuned_model_test.png)
 
 ## 7. Tool Selection Evaluation
 
@@ -119,14 +119,14 @@ Five automated tests verify the dataset structure,
 unique identifiers, required fields, supported tool
 names and category balance.
 
-Dataset: [tool_selection_eval_cases.json](../tests/tool_selection_eval_cases.json)
+Dataset: [tool_selection_eval_cases.json](../../tests/tool_selection_eval_cases.json)
 
 ## 8. Reproducibility
 
 The complete training and export pipeline is available in
 the following notebook:
 
-[qlora_smoke_test.ipynb](../notebooks/qlora_smoke_test.ipynb)
+[qlora_smoke_test.ipynb](../../notebooks/qlora_smoke_test.ipynb)
 
 ## 9. Limitations and Next Steps
 

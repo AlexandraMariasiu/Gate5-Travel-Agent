@@ -21,8 +21,36 @@ src/
 data/           place data (Task 1) and RAG sources (Task 2)
 scripts/        data collection scripts
 tests/          golden dataset and unit tests
-docs/           Milestone documents and data_structures.md
+docs/           project documentation
+  milestones/   project proposals, timeline and instructor feedback
+  experiments/  model evaluation and fine-tuning documentation
+  images/       documentation screenshots
+notebooks/      training and experimental notebooks
+results/        evaluation results and training metrics
 ```
+
+## Documentation
+
+### Project milestones
+
+- [RFC](docs/milestones/RFC.docx)
+- [Milestone 2 - Project Plan](docs/milestones/LLM%20Plan.docx)
+- [Project timeline and task distribution](docs/milestones/tasks_and_timeline.md)
+- [Milestone 1 feedback](docs/milestones/milestone1-feedback.md)
+- [Milestone 2 feedback](docs/milestones/milestone2-feedback.md)
+
+### Technical documentation
+
+- [Shared data structures](docs/data_structures.md)
+- [Local SLM setup](docs/model_setup.md)
+
+### Experiments and evaluation
+
+- [SLM baseline comparison](docs/experiments/slm_baseline.md)
+- [Extraction evaluation framework](docs/experiments/extraction_evaluation.md)
+- [QLoRA smoke test](docs/experiments/qlora_smoke_test.md)
+- [Fine-tuning pipeline and V1 evaluation](docs/experiments/finetuning_pipeline.md)
+- [Tool selection evaluation](docs/experiments/tool_selection_eval.md)
 
 ## Setup
 
@@ -95,7 +123,7 @@ Score saved model runs on `tests/extraction_eval_cases.json` (JSON validity, per
 python -m src.evaluation.extraction_metrics results/extraction/qwen2.5-3b-instruct.json results/extraction/llama-3.2-3b-instruct.json
 ```
 
-The results file format and metric definitions are in [`docs/extraction_evaluation.md`](docs/extraction_evaluation.md).
+The results file format and metric definitions are in [`docs/experiments/extraction_evaluation.md`](docs/experiments/extraction_evaluation.md).
 
 ## Agent controller
 

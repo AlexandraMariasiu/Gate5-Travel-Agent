@@ -19,7 +19,9 @@ def test_complete_request(mock_model):
     }
     """
 
-    result = extract_trip_request("Plan my trip to Rome.")
+    result = extract_trip_request(
+        "Plan my trip to Rome starting December 10, 2026."
+    )
 
     assert result.city == "Rome"
     assert result.days == 2
@@ -84,3 +86,131 @@ def test_empty_response(mock_model):
 
     with pytest.raises(ValueError):
         extract_trip_request("Plan a trip.")
+
+
+@patch("src.models.request_extractor.ask_model")
+def test_extraction_prompt_format(mock_model):
+    from datetime import date
+    from src.models.request_extractor import EXTRACTION_SYSTEM_PROMPT
+    from src.models.slm_client import DEFAULT_MODEL
+
+    mock_model.return_value = '{"city": "Rome", "days": 2}'
+
+    user_message = "Two days in Rome."
+
+    extract_trip_request(
+        user_message,
+        reference_date=date(2026, 12, 8)
+    )
+
+    mock_model.assert_called_once_with(
+        user_message,
+        DEFAULT_MODEL,
+        system_prompt=EXTRACTION_SYSTEM_PROMPT
+    )
+
+
+# Test that the extraction system prompt matches the training dataset
+def test_extraction_prompt_matches_training_data():
+    import json
+    from pathlib import Path
+    from src.models.request_extractor import EXTRACTION_SYSTEM_PROMPT
+
+    dataset_path = (
+        Path(__file__).resolve().parents[1]
+        / "data" / "sft" / "sft_part1.jsonl"
+    )
+
+    examples = [
+        json.loads(line)
+        for line in dataset_path.read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
+
+    prompts = {
+        example["messages"][0]["content"]
+        for example in examples
+        if example["task_type"] == "extraction"
+    }
+
+    assert prompts == {EXTRACTION_SYSTEM_PROMPT}
+
+@pytest.mark.parametrize(
+    "message, expected",
+    [
+        ("Visit Rome on December 15.", "2026-12-15"),
+        ("Visit Rome on January 10.", "2027-01-10"),
+        ("Visit Rome on December 15, 2027.", "2027-12-15"),
+        ("Visit Rome tomorrow.", "2026-12-09"),
+        ("Visit Rome today.", "2026-12-08"),
+        ("Visit Rome the day after tomorrow.", "2026-12-10"),
+        ("Visit Rome next month.", None),
+        ("Two days in Rome visiting museums.", None),
+        ("Visit Rome on December 1.", "2027-12-01"),
+        ("Visit Rome on December 8.", "2026-12-08"),
+        ("Visit Rome on 15 December.", "2026-12-15"),
+        ("Visit Rome on 15th December 2027.", "2027-12-15"),
+        ("Visit Rome on 2027-01-10.", "2027-01-10"),
+        ("Visit Rome on February 30.", None),
+        ("Visit Rome on February 29.", "2028-02-29"),
+    ]
+)
+def test_resolve_start_date(message, expected):
+    from datetime import date
+    from src.models.request_extractor import resolve_start_date
+
+    result = resolve_start_date(
+        message,
+        reference_date=date(2026, 12, 8)
+    )
+
+    actual = result.isoformat() if result else None
+
+    assert actual == expected
+
+
+@patch("src.models.request_extractor.ask_model")
+def test_hallucinated_date_removed(mock_model):
+    mock_model.return_value = """
+    {
+        "city": "Rome",
+        "start_date": "2023-12-15"
+    }
+    """
+
+    result = extract_trip_request("I want to visit Rome.")
+
+    assert result.start_date is None
+
+
+@patch("src.models.request_extractor.ask_model")
+def test_incorrect_year_corrected(mock_model):
+    from datetime import date
+
+    mock_model.return_value = """
+    {
+        "city": "Rome",
+        "start_date": "2023-12-15"
+    }
+    """
+
+    result = extract_trip_request(
+        "Visit Rome on December 15.",
+        reference_date=date(2026, 12, 8)
+    )
+
+    assert result.start_date == date(2026, 12, 15)
+
+
+@patch("src.models.request_extractor.ask_model")
+def test_null_interests_normalized(mock_model):
+    mock_model.return_value = """
+    {
+        "city": "Rome",
+        "interests": null
+    }
+    """
+
+    result = extract_trip_request("I want to visit Rome.")
+
+    assert result.interests == []

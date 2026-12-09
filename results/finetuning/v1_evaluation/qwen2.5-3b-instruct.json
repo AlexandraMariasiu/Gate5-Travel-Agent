@@ -1,0 +1,273 @@
+{
+  "format_version": "1.0",
+  "model": "qwen2.5-3b-instruct",
+  "run_at": "2026-12-08T11:20:29.307991Z",
+  "cases_file": "tests/extraction_eval_cases.json",
+  "prompt_version": "week11-sft-aligned-v1",
+  "settings": {
+    "temperature": 0,
+    "timeout_seconds": 60,
+    "backend": "LM Studio",
+    "quantization": "Q4_K_M",
+    "warmup_requests": 1,
+    "hardware": "macOS-15.5-arm64-arm-64bit",
+    "processor": "arm",
+    "system_prompt": "You are a travel request extraction assistant.\n\nExtract travel preferences from the user message.\nReturn only a valid JSON object with the following fields:\ncity, days, start_date, interests, pace, budget.\n\nRules:\n- Do not invent missing information.\n- Use null for unknown city, days, start_date and budget.\n- Days must be an integer or null.\n- Use YYYY-MM-DD for dates.\n- Interests must be a list of strings.\n- Pace must be relaxed, balanced or intensive.\n- Use balanced if no pace is specified.\n- Budget must be a string or null.\n- Do not include explanations or markdown.\n",
+    "deterministic_date_correction": false,
+    "null_interests_normalization": false
+  },
+  "notes": null,
+  "results": [
+    {
+      "case_id": "EX01",
+      "user_message": "Plan a 2-day trip to Rome starting on 2026-12-10. I love history and museums, I prefer a relaxed pace and my budget is around 300 EUR.",
+      "raw_output": "{\n  \"city\": \"Rome\",\n  \"days\": 2,\n  \"start_date\": \"2026-12-10\",\n  \"interests\": [\"history\", \"museums\"],\n  \"pace\": \"relaxed\",\n  \"budget\": \"300 EUR\"\n}",
+      "parsed": {
+        "city": "Rome",
+        "days": 2,
+        "start_date": "2026-12-10",
+        "interests": [
+          "history",
+          "museums"
+        ],
+        "pace": "relaxed",
+        "budget": "300 EUR"
+      },
+      "json_valid": true,
+      "error": null,
+      "latency_seconds": 1.2563195829861797
+    },
+    {
+      "case_id": "EX02",
+      "user_message": "Plan a two-day trip to Rome. I like history and local food, and I prefer a balanced pace.",
+      "raw_output": "{\n  \"city\": \"Rome\",\n  \"days\": 2,\n  \"start_date\": null,\n  \"interests\": [\"history\", \"local food\"],\n  \"pace\": \"balanced\",\n  \"budget\": null\n}",
+      "parsed": {
+        "city": "Rome",
+        "days": 2,
+        "start_date": null,
+        "interests": [
+          "history",
+          "local food"
+        ],
+        "pace": "balanced",
+        "budget": null
+      },
+      "json_valid": true,
+      "error": null,
+      "latency_seconds": 0.9383092079951894
+    },
+    {
+      "case_id": "EX03",
+      "user_message": "Can you plan a trip for me?",
+      "raw_output": "{\n  \"city\": null,\n  \"days\": null,\n  \"start_date\": null,\n  \"interests\": [\n    \"nature\",\n    \"culture\"\n  ],\n  \"pace\": \"balanced\",\n  \"budget\": null\n}",
+      "parsed": {
+        "city": null,
+        "days": null,
+        "start_date": null,
+        "interests": [
+          "nature",
+          "culture"
+        ],
+        "pace": "balanced",
+        "budget": null
+      },
+      "json_valid": true,
+      "error": null,
+      "latency_seconds": 0.9330842090130318
+    },
+    {
+      "case_id": "EX04",
+      "user_message": "I want to visit Rome.",
+      "raw_output": "{\n  \"city\": \"Rome\",\n  \"days\": null,\n  \"start_date\": null,\n  \"interests\": null,\n  \"pace\": \"balanced\",\n  \"budget\": null\n}",
+      "parsed": null,
+      "json_valid": false,
+      "error": "interests: Input should be a valid array",
+      "latency_seconds": 0.8069117909763008
+    },
+    {
+      "case_id": "EX05",
+      "user_message": "I have 3 days and I love museums. Please keep the pace slow.",
+      "raw_output": "{\n  \"city\": null,\n  \"days\": 3,\n  \"start_date\": null,\n  \"interests\": [\"museums\"],\n  \"pace\": \"relaxed\",\n  \"budget\": null\n}",
+      "parsed": {
+        "city": null,
+        "days": 3,
+        "start_date": null,
+        "interests": [
+          "museums"
+        ],
+        "pace": "relaxed",
+        "budget": null
+      },
+      "json_valid": true,
+      "error": null,
+      "latency_seconds": 0.8853949580225162
+    },
+    {
+      "case_id": "EX06",
+      "user_message": "We arrive in Rome on December 12, 2026 and stay for 2 days. We are interested in art.",
+      "raw_output": "{\n  \"city\": \"Rome\",\n  \"days\": 2,\n  \"start_date\": \"2026-12-12\",\n  \"interests\": [\"art\"],\n  \"pace\": \"balanced\",\n  \"budget\": null\n}",
+      "parsed": {
+        "city": "Rome",
+        "days": 2,
+        "start_date": "2026-12-12",
+        "interests": [
+          "art"
+        ],
+        "pace": "balanced",
+        "budget": null
+      },
+      "json_valid": true,
+      "error": null,
+      "latency_seconds": 1.0772966669755988
+    },
+    {
+      "case_id": "EX07",
+      "user_message": "Three days in Rome with a packed, intensive schedule. I want to see churches and ancient ruins.",
+      "raw_output": "{\n  \"city\": \"Rome\",\n  \"days\": 3,\n  \"start_date\": null,\n  \"interests\": [\"churches\", \"ancient ruins\"],\n  \"pace\": \"intensive\",\n  \"budget\": null\n}",
+      "parsed": {
+        "city": "Rome",
+        "days": 3,
+        "start_date": null,
+        "interests": [
+          "churches",
+          "ancient ruins"
+        ],
+        "pace": "intensive",
+        "budget": null
+      },
+      "json_valid": true,
+      "error": null,
+      "latency_seconds": 0.9971304160135332
+    },
+    {
+      "case_id": "EX08",
+      "user_message": "Cheap one-day itinerary for Rome please, I'm a student on a tight budget.",
+      "raw_output": "{\n  \"city\": \"Rome\",\n  \"days\": null,\n  \"start_date\": null,\n  \"interests\": [\"history\", \"architecture\"],\n  \"pace\": \"balanced\",\n  \"budget\": \"cheap\"\n}",
+      "parsed": {
+        "city": "Rome",
+        "days": null,
+        "start_date": null,
+        "interests": [
+          "history",
+          "architecture"
+        ],
+        "pace": "balanced",
+        "budget": "cheap"
+      },
+      "json_valid": true,
+      "error": null,
+      "latency_seconds": 0.9223573750059586
+    },
+    {
+      "case_id": "EX09",
+      "user_message": "Plan 2 days in Paris for art lovers.",
+      "raw_output": "{\n  \"city\": \"Paris\",\n  \"days\": 2,\n  \"start_date\": null,\n  \"interests\": [\"art\"],\n  \"pace\": \"balanced\",\n  \"budget\": null\n}",
+      "parsed": {
+        "city": "Paris",
+        "days": 2,
+        "start_date": null,
+        "interests": [
+          "art"
+        ],
+        "pace": "balanced",
+        "budget": null
+      },
+      "json_valid": true,
+      "error": null,
+      "latency_seconds": 0.8439727919758298
+    },
+    {
+      "case_id": "EX10",
+      "user_message": "I'd like a 5-day trip to Rome at a balanced pace, focused on history.",
+      "raw_output": "{\n  \"city\": \"Rome\",\n  \"days\": 5,\n  \"start_date\": null,\n  \"interests\": [\"history\"],\n  \"pace\": \"balanced\",\n  \"budget\": null\n}",
+      "parsed": {
+        "city": "Rome",
+        "days": 5,
+        "start_date": null,
+        "interests": [
+          "history"
+        ],
+        "pace": "balanced",
+        "budget": null
+      },
+      "json_valid": true,
+      "error": null,
+      "latency_seconds": 0.9109233330236748
+    },
+    {
+      "case_id": "EX11",
+      "user_message": "Weekend in Rome starting 2026-12-19, 2 days, budget €150 per person. Interested in food and history.",
+      "raw_output": "{\n  \"city\": \"Rome\",\n  \"days\": 2,\n  \"start_date\": \"2026-12-19\",\n  \"interests\": [\"food\", \"history\"],\n  \"pace\": \"balanced\",\n  \"budget\": \"€150 per person\"\n}",
+      "parsed": {
+        "city": "Rome",
+        "days": 2,
+        "start_date": "2026-12-19",
+        "interests": [
+          "food",
+          "history"
+        ],
+        "pace": "balanced",
+        "budget": "€150 per person"
+      },
+      "json_valid": true,
+      "error": null,
+      "latency_seconds": 1.2481737500056624
+    },
+    {
+      "case_id": "EX12",
+      "user_message": "rome 1 day, chill vibes, pizza and gelato",
+      "raw_output": "{\n \"city\": \"Rome\",\n \"days\": 1,\n \"start_date\": null,\n \"interests\": [\"chill vibes\", \"pizza\", \"gelato\"],\n \"pace\": \"balanced\",\n \"budget\": null\n}",
+      "parsed": {
+        "city": "Rome",
+        "days": 1,
+        "start_date": null,
+        "interests": [
+          "chill vibes",
+          "pizza",
+          "gelato"
+        ],
+        "pace": "balanced",
+        "budget": null
+      },
+      "json_valid": true,
+      "error": null,
+      "latency_seconds": 0.9241732090013102
+    },
+    {
+      "case_id": "EX13",
+      "user_message": "Planning three days in Rome from 5 January 2027, interested in architecture. Budget 500 euros total, fast pace.",
+      "raw_output": "{\n  \"city\": \"Rome\",\n  \"days\": 3,\n  \"start_date\": \"2027-01-05\",\n  \"interests\": [\"architecture\"],\n  \"pace\": \"intensive\",\n  \"budget\": \"500 euros\"\n}",
+      "parsed": {
+        "city": "Rome",
+        "days": 3,
+        "start_date": "2027-01-05",
+        "interests": [
+          "architecture"
+        ],
+        "pace": "intensive",
+        "budget": "500 euros"
+      },
+      "json_valid": true,
+      "error": null,
+      "latency_seconds": 1.166769875009777
+    },
+    {
+      "case_id": "EX14",
+      "user_message": "What should I know about getting around Rome?",
+      "raw_output": "{}\n{\"city\": null, \"days\": null, \"start_date\": null, \"interests\": null, \"pace\": \"balanced\", \"budget\": null}",
+      "parsed": null,
+      "json_valid": false,
+      "error": "<root>: Invalid JSON: trailing characters at line 2 column 1",
+      "latency_seconds": 0.6511502499924973
+    },
+    {
+      "case_id": "EX15",
+      "user_message": "Rome for 2 days next month, I want to see museums.",
+      "raw_output": "{\n  \"city\": \"Rome\",\n  \"days\": \"2023-11-15\",\n  \"start_date\": \"2023-11-15\",\n  \"interests\": [\"museums\"],\n  \"pace\": \"balanced\",\n  \"budget\": null\n}",
+      "parsed": null,
+      "json_valid": false,
+      "error": "days: Input should be a valid integer, unable to parse string as an integer",
+      "latency_seconds": 1.242843875021208
+    }
+  ]
+}

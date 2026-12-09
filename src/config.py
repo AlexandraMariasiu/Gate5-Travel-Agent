@@ -15,7 +15,7 @@ RAG_TOP_K = 4
 RAG_MIN_SCORE = 0.40
 
 # SLM configuration
-SLM_MODEL = os.getenv("GATE5_SLM_MODEL", "qwen2.5-3b-instruct")
+SLM_MODEL = os.getenv("GATE5_SLM_MODEL", "").strip() or "qwen2.5-3b-instruct"
 
 # MCP client limits (Milestone 2 guardrails)
 MCP_TOOL_TIMEOUT_SECONDS = 10.0

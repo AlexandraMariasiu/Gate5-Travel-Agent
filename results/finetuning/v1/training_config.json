@@ -1,0 +1,28 @@
+{
+  "base_model": "Qwen/Qwen2.5-3B-Instruct",
+  "training_examples": 56,
+  "task_distribution": {
+    "extraction": 32,
+    "rag_qa": 24
+  },
+  "dataset_sha256": "efb7b83f983e33f4e90b41c34cbc142c932950e4e73a8028450ac4a0b5a5b03c",
+  "max_seq_length": 1024,
+  "max_example_tokens": 477,
+  "lora_rank": 16,
+  "lora_alpha": 16,
+  "lora_dropout": 0,
+  "epochs": 3,
+  "batch_size": 1,
+  "gradient_accumulation_steps": 4,
+  "learning_rate": 0.0002,
+  "warmup_steps": 3,
+  "assistant_only_loss": true,
+  "precision": "fp16",
+  "quantization": "Q4_K_M",
+  "seed": 42,
+  "gpu": "Tesla T4",
+  "torch": "2.11.0+cu130",
+  "unsloth": "2026.12.4",
+  "transformers": "5.17.0",
+  "trl": "1.15.0"
+}

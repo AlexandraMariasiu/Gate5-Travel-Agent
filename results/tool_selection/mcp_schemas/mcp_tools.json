@@ -1,0 +1,185 @@
+[
+  {
+    "name": "search_places",
+    "description": "Search verified places in the curated dataset by city, interests, category, indoor flag, or distance.",
+    "inputSchema": {
+      "properties": {
+        "city": {
+          "title": "City",
+          "type": "string"
+        },
+        "interests": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Interests"
+        },
+        "category": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Category"
+        },
+        "indoor": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Indoor"
+        },
+        "near_lat": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Near Lat"
+        },
+        "near_lon": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Near Lon"
+        },
+        "max_distance_km": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Distance Km"
+        }
+      },
+      "required": [
+        "city"
+      ],
+      "title": "search_placesArguments",
+      "type": "object"
+    }
+  },
+  {
+    "name": "get_place_details",
+    "description": "Return full verified details for a single place identified by its provider and provider_id.",
+    "inputSchema": {
+      "properties": {
+        "provider": {
+          "title": "Provider",
+          "type": "string"
+        },
+        "provider_id": {
+          "title": "Provider Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "provider",
+        "provider_id"
+      ],
+      "title": "get_place_detailsArguments",
+      "type": "object"
+    }
+  },
+  {
+    "name": "validate_day",
+    "description": "Validate one itinerary day against verified places, opening hours, walking times, overlaps, and pace limits.",
+    "inputSchema": {
+      "properties": {
+        "day": {
+          "additionalProperties": true,
+          "title": "Day",
+          "type": "object"
+        },
+        "pace": {
+          "title": "Pace",
+          "type": "string"
+        }
+      },
+      "required": [
+        "day",
+        "pace"
+      ],
+      "title": "validate_dayArguments",
+      "type": "object"
+    }
+  },
+  {
+    "name": "search_travel_notes",
+    "description": "Retrieve grounded travel-guide passages from local ChromaDB notes with source metadata and relevance status.",
+    "inputSchema": {
+      "properties": {
+        "query": {
+          "title": "Query",
+          "type": "string"
+        },
+        "city": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "City"
+        },
+        "topic": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Topic"
+        },
+        "top_k": {
+          "default": 4,
+          "title": "Top K",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "title": "search_travel_notesArguments",
+      "type": "object"
+    }
+  }
+]
