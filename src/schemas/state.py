@@ -69,6 +69,21 @@ class TripState(BaseModel):
 
         self.history.append(f"{intent}:{status}")
 
+    # An unexpected failure is kept in the chat like a normal reply, so it survives reruns
+    def add_error_message(self, text: str) -> None:
+        self.messages.append(
+            {
+                "role": "assistant",
+                "content": text,
+                "intent": "",
+                "status": "error",
+                "warnings": [],
+                "issues": [],
+                "sources": [],
+            }
+        )
+        self.history.append("error")
+
     # Find one activity in the current trip by day number and position in that day
     def get_activity(self, day_number: int, activity_index: int) -> Activity:
         if self.trip is None:

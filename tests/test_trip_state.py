@@ -189,3 +189,21 @@ def test_json_round_trip_keeps_everything():
     assert restored == state
     assert restored.trip.days[0].activities[1].pinned is True
     assert restored.pinned_stops == [("openstreetmap", "P2")]
+
+
+def test_error_message_is_kept_in_the_chat():
+    state = TripState()
+    state.add_user_message("2 days in Rome")
+    state.add_error_message("Something went wrong while answering: boom")
+
+    assert state.messages[-1] == {
+        "role": "assistant",
+        "content": "Something went wrong while answering: boom",
+        "intent": "",
+        "status": "error",
+        "warnings": [],
+        "issues": [],
+        "sources": [],
+    }
+    assert state.history[-1] == "error"
+    assert TripState.from_json(state.to_json()) == state

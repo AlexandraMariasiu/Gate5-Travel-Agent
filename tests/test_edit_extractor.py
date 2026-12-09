@@ -244,3 +244,23 @@ def test_existing_trip_unchanged(mock, existing_trip):
     )
 
     assert existing_trip.model_dump_json() == before
+
+
+# The SLM often writes "keep_pinned": null when no stop is pinned
+@pytest.mark.parametrize("value", [None, False, True])
+def test_keep_pinned_from_model_is_ignored(value):
+    with patch("src.models.edit_extractor.ask_model") as mock:
+        mock.return_value = json.dumps({
+            "action": "replace_activity",
+            "target_day": 2,
+            "target_place": "Cloisters of Bramante",
+            "indoor": True,
+            "keep_pinned": value,
+        })
+
+        result = extract_edit_request("Replace Cloisters of Bramante on Day 2 with an indoor museum")
+
+    assert result.keep_pinned is True
+    assert result.target_place == "Cloisters of Bramante"
+    assert result.indoor is True
+

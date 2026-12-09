@@ -1,9 +1,14 @@
+import inspect
+import threading
+
 import streamlit as st
 
 from src.agent.controller import TravelAgentController
+from src.agent.edit_handler import make_edit_fn
+from src.agent.mcp_client import MCPToolClient
 from src.models import slm_client
 from src.places.place_service import get_place_details
-from src.schemas import Activity, Day, Place, TripState
+from src.schemas import Activity, Day, HoursStatus, Place, TripState
 
 STATUS_COLORS = {
     "ok": "green",
@@ -22,10 +27,33 @@ AVATARS = {
 }
 
 
-# One controller for the whole app (it keeps no per-user data)
-@st.cache_resource
+# Start the MCP server; if it fails here, the first tool call tries again and reports the error
+def start_mcp_server(client: MCPToolClient) -> None:
+    try:
+        client.start()
+    except Exception:
+        pass
+
+
+# One controller for the whole app (it keeps no per-user data).
+# All tools (place search, day validation, travel notes) run over the persistent MCP stdio server.
+# The server loads the embedding model at start (30-60 s), so it starts in the background
+# as soon as the page opens and then stays open
+@st.cache_resource(show_spinner=False)
 def get_controller() -> TravelAgentController:
-    return TravelAgentController()
+    client = MCPToolClient(prewarm=True)
+    threading.Thread(target=start_mcp_server, args=(client,), daemon=True).start()
+    edit_fn = make_edit_fn(search_fn=client.search_places, validate_day_fn=client.validate_day)
+    return TravelAgentController.from_mcp_client(client, edit_fn=edit_fn)
+
+
+# Ask the agent. existing_request is passed only when the controller supports it (multi-turn follow-ups)
+def ask_agent(state: TripState, user_text: str):
+    controller = get_controller()
+    kwargs = {"existing_trip": state.trip}
+    if "existing_request" in inspect.signature(controller.handle).parameters:
+        kwargs["existing_request"] = state.request
+    return controller.handle(user_text, **kwargs)
 
 
 # Quick check that LM Studio's local server answers (re-checked at most every 10 seconds)
@@ -62,7 +90,10 @@ def show_badge(message: dict) -> None:
     status = message.get("status", "")
     intent = message.get("intent", "")
     color = STATUS_COLORS.get(status, "gray")
-    st.markdown(f":{color}[**{status}**] · intent: `{intent}`")
+    badge = f":{color}[**{status}**]"
+    if intent:
+        badge += f" · intent: `{intent}`"
+    st.markdown(badge)
 
 
 # Warnings and validation issues are always shown, never hidden:
@@ -106,14 +137,18 @@ def show_sources(message: dict) -> None:
 # Draw one chat message (user or assistant)
 def show_message(message: dict) -> None:
     with st.chat_message(message["role"], avatar=AVATARS[message["role"]]):
-        st.markdown(message["content"])
+        if message.get("status") == "error":
+            st.error(message["content"], icon=":material/error:")
+        else:
+            st.markdown(message["content"])
         if message["role"] == "assistant":
             show_badge(message)
             show_notes(message)
             show_sources(message)
 
 
-# Look up a verified place once and reuse it (places.json does not change while the app runs)
+# Look up a verified place once and reuse it (places.json does not change while the app runs).
+# This stays local: the sidebar redraws every stop on each rerun, which would use up the MCP call limit
 @st.cache_data
 def find_place(provider: str, provider_id: str) -> Place | None:
     return get_place_details(provider, provider_id)
@@ -124,11 +159,14 @@ def on_pin_change(day_number: int, activity_index: int, widget_key: str) -> None
     get_state().set_pin(day_number, activity_index, st.session_state[widget_key])
 
 
-# The honest labels shown under a stop
-def stop_labels(activity: Activity) -> list[str]:
+# The honest labels shown under a stop. "hours not verified" also comes from the place itself,
+# so it stays even when an edit changed the activity's note
+def stop_labels(activity: Activity, place: Place | None = None) -> list[str]:
     labels = ["estimated duration & walking time"]
     if activity.note:
         labels.append(activity.note)
+    if place is not None and place.hours_status == HoursStatus.UNKNOWN and "hours not verified" not in labels:
+        labels.append("hours not verified")
     return labels
 
 
@@ -141,7 +179,7 @@ def show_stop(day: Day, activity_index: int, activity: Activity) -> None:
     if place is not None:
         name = f"[{activity.name}]({place.source_url})"
     st.markdown(f"**{activity.start}–{activity.end}** · {name}")
-    st.caption(" · ".join(stop_labels(activity)))
+    st.caption(" · ".join(stop_labels(activity, place)))
 
     # TripState is the source of truth, so copy its value into the checkbox before drawing it
     widget_key = f"pin_{day.day_number}_{activity_index}_{provider}_{activity.provider_id}"
@@ -192,12 +230,12 @@ def handle_user_text(state: TripState, user_text: str) -> None:
     show_message(state.messages[-1])
     try:
         with st.spinner("Planning..."):
-            response = get_controller().handle(user_text, existing_trip=state.trip)
+            response = ask_agent(state, user_text)
     except Exception as exc:
-        # Never crash the page: show the problem and keep the chat usable
+        # Never crash the page: keep the problem in the chat and keep the chat usable
         lm_studio_is_running.clear()
-        st.error(f"Something went wrong while answering: {exc}", icon=":material/error:")
-        state.history.append("error")
+        state.add_error_message(f"Something went wrong while answering: {exc}")
+        show_message(state.messages[-1])
         return
     state.apply_response(response)
     show_message(state.messages[-1])
@@ -208,6 +246,7 @@ def main() -> None:
     st.title("Gate5 Travel Agent")
     st.caption("Plan a 1–3 day trip to Rome. Every place comes from our verified dataset.")
     show_lm_studio_banner()
+    get_controller()  # starts the MCP server early, so it is ready by the first message
 
     state = get_state()
     for message in state.messages:
