@@ -6,6 +6,7 @@ import pytest
 from pydantic import ValidationError
 
 from src.schemas import GoldenCategory, GoldenDataset, GoldenTestCase, PlaceDataset, Split
+from src.validation.day_validator import validate_day
 
 
 GOLDEN_PATH = Path(__file__).with_name("golden_dataset.json")
@@ -79,6 +80,20 @@ def test_golden_held_out_split_is_frozen(golden_dataset):
     assert {case.test_id for case in held_out} == HELD_OUT_IDS
     assert 6 <= len(held_out) <= 8
     assert {case.category for case in held_out} == set(GoldenCategory)
+
+
+def test_gd28_day_1_passes_validate_day(golden_dataset):
+    # Week 11: Cloaca Máxima moved to 13:35-13:50 so the walk from Palatine Hill fits
+    places = PlaceDataset.model_validate_json(PLACES_PATH.read_bytes()).places
+    case = next(case for case in golden_dataset.cases if case.test_id == "GD28")
+    trip = case.context.existing_trip
+    day_1 = trip.days[0]
+
+    errors = [issue for issue in validate_day(day_1, places, trip.pace) if issue.severity == "error"]
+
+    assert case.split == Split.DEV
+    assert [(a.name, a.start, a.end) for a in day_1.activities][-1] == ("Cloaca Máxima", "13:35", "13:50")
+    assert errors == []
 
 
 def test_golden_rag_cases_reference_existing_sources(golden_dataset):
