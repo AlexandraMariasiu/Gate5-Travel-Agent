@@ -129,12 +129,11 @@ def test_injected_tools_are_used():
 
 
 def test_day_guessed_by_the_model_is_ignored():
-    # "Add the Museo di Roma" names no day, but the model may still answer target_day=1
     trip = golden_trip("GD28")
     trip.days[0].activities.append(trip.days[0].activities[2].model_copy(update={
         "provider_id": "node/301361919", "name": 'Statua "parlante" di Pasquino',
         "start": "15:00", "end": "15:10",
-    }))  # Day 1 is full
+    })) 
     edit_fn = make_edit_fn(
         extract_fn=extractor_returning(action="add_activity", target_day=1, place_name="Museo di Roma")
     )
@@ -156,7 +155,7 @@ def test_day_written_by_the_user_is_kept(message):
     trip.days[0].activities.append(trip.days[0].activities[2].model_copy(update={
         "provider_id": "node/301361919", "name": 'Statua "parlante" di Pasquino',
         "start": "15:00", "end": "15:10",
-    }))  # Day 1 is full, so keeping Day 1 means a refusal
+    })) 
     edit_fn = make_edit_fn(
         extract_fn=extractor_returning(action="add_activity", target_day=1, place_name="Museo di Roma")
     )
@@ -206,3 +205,30 @@ def test_city_places_are_searched_once():
     edit_fn("Add Museo di Roma to Day 1", trip)
 
     assert len(calls) == 1
+
+
+@pytest.mark.parametrize("fields", [
+    dict(action="add_activity", target_day=1, target_slot="afternoon",
+         category="museums", indoor=True, near_place="Pantheon"),
+    dict(action="add_activity", target_day=1, target_slot="afternoon"),
+])
+def test_landmark_is_not_added_as_the_new_place(fields):
+    trip = golden_trip("GD28")
+    edit_fn = make_edit_fn(extract_fn=extractor_returning(**fields))
+
+    response = edit_fn("Add an indoor museum near the Pantheon to the afternoon of Day 1.", trip)
+
+    added = [a.name for a in response.trip.days[0].activities]
+    assert "Pantheon" not in added
+
+
+def test_landmark_words_are_skipped_when_guessing_a_name():
+    from src.agent.edit_handler import find_named_place
+    from src.places.place_service import search_places
+
+    trip = golden_trip("GD28")
+    places = search_places("Rome")
+
+    assert find_named_place("Add a museum near the Pantheon", places, trip) is None
+    assert find_named_place("Add a museum next to Piazza Navona", places, trip) is None
+    assert find_named_place("Add the Pantheon to Day 1", places, trip) == "Pantheon"
