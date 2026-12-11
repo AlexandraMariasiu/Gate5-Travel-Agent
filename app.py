@@ -45,14 +45,16 @@ def get_controller() -> TravelAgentController:
     client = MCPToolClient(prewarm=True)
     threading.Thread(target=start_mcp_server, args=(client,), daemon=True).start()
     edit_fn = make_edit_fn(search_fn=client.search_places, validate_day_fn=client.validate_day)
-    return TravelAgentController.from_mcp_client(
-        client, edit_fn=edit_fn, select_places_fn=select_candidate_places
-    )
+    return TravelAgentController.from_mcp_client(client, edit_fn=edit_fn)
 
 
 # Ask the agent. existing_request is passed only when the controller supports it (multi-turn follow-ups)
 def ask_agent(state: TripState, user_text: str):
     controller = get_controller()
+    if hasattr(controller, "select_places_fn"):
+        controller.select_places_fn = (
+            select_candidate_places if st.session_state.get("use_slm_ranking", False) else None
+        )
     kwargs = {"existing_trip": state.trip}
     if "existing_request" in inspect.signature(controller.handle).parameters:
         kwargs["existing_request"] = state.request
@@ -223,6 +225,11 @@ def show_itinerary_days(state: TripState) -> None:
 def show_itinerary(state: TripState) -> None:
     with st.sidebar:
         st.button("New Trip / Reset", icon=":material/restart_alt:", on_click=on_reset)
+        st.toggle(
+            "Smart place ranking (SLM)",
+            key="use_slm_ranking",
+            help="Uses the SLM to rank places and handle exclusions (e.g. 'skip Colosseum'), but adds extra latency.",
+        )
         st.header("Your itinerary")
         show_itinerary_days(state)
 
