@@ -168,6 +168,22 @@ def test_controller_merges_existing_request_on_multi_turn_follow_up():
     assert second.trip is not None
     assert second.trip.city == "Rome"
     assert len(second.trip.days) == 2
+
+
+def test_controller_uses_injected_select_places_fn():
+    called_with = []
+
+    def reverse_selector(msg, req, places):
+        called_with.append((msg, req.city, len(places)))
+        return list(reversed(places))
+
+    res = _ctrl(
+        TripRequest(city="Rome", days=1, pace=Pace.RELAXED),
+        select_places_fn=reverse_selector,
+    ).handle("Plan 1 relaxed day in Rome.")
+
+    assert res.status == ResponseStatus.OK
+    assert called_with and called_with[0][1] == "Rome"
     assert second.trip.pace == Pace.RELAXED
     assert second.request is not None and second.request.interests == ["history", "museums"]
 
@@ -199,3 +215,19 @@ def test_controller_parses_bare_number_when_days_missing_in_follow_up():
     assert second.trip is not None
     assert second.trip.city == "Rome"
     assert len(second.trip.days) == 2
+
+
+def test_controller_uses_injected_select_places_fn():
+    called_with = []
+
+    def reverse_selector(msg, req, places):
+        called_with.append((msg, req.city, len(places)))
+        return list(reversed(places))
+
+    res = _ctrl(
+        TripRequest(city="Rome", days=1, pace=Pace.RELAXED),
+        select_places_fn=reverse_selector,
+    ).handle("Plan 1 relaxed day in Rome.")
+
+    assert res.status == ResponseStatus.OK
+    assert called_with and called_with[0][1] == "Rome"

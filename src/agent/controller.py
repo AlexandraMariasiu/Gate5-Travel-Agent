@@ -1,5 +1,5 @@
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from typing import Any
 
 from src.models.request_extractor import extract_trip_request
@@ -22,6 +22,7 @@ ExtractFn = Callable[[str], TripRequest]
 GenerateFn = Callable[[TripRequest, list[Place]], Trip]
 GuideFn = Callable[[str], AgentResponse]
 EditFn = Callable[[str, Trip | None], AgentResponse]
+SelectPlacesFn = Callable[[str, TripRequest, Sequence[Place]], list[Place]]
 
 OUT_OF_SCOPE_MESSAGE = (
     "I can't check live strikes, protests, real-time schedules, or live prices, and I can't make "
@@ -115,6 +116,7 @@ class TravelAgentController:
         ask_model_fn: AskModelFn = ask_model,
         guide_fn: GuideFn | None = None,
         edit_fn: EditFn | None = None,
+        select_places_fn: SelectPlacesFn | None = None,
         mcp_client: MCPToolClient | None = None,
     ) -> None:
         self.classify_fn = classify_fn
@@ -126,6 +128,7 @@ class TravelAgentController:
         self.ask_model_fn = ask_model_fn
         self.guide_fn = guide_fn
         self.edit_fn = edit_fn
+        self.select_places_fn = select_places_fn
         self._mcp_client = mcp_client
 
     @classmethod
@@ -197,6 +200,9 @@ class TravelAgentController:
             places, warnings, not_found = search_places_with_fallback(request, search_fn=self.search_fn)
             if not_found is not None:
                 return not_found
+
+            if self.select_places_fn is not None:
+                places = self.select_places_fn(user_message, request, places)
 
             trip = self.generate_fn(request, places)
 

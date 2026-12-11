@@ -6,6 +6,7 @@ import streamlit as st
 from src.agent.controller import TravelAgentController
 from src.agent.edit_handler import make_edit_fn
 from src.agent.mcp_client import MCPToolClient
+from src.agent.place_selector import select_candidate_places
 from src.models import slm_client
 from src.places.place_service import get_place_details
 from src.schemas import Activity, Day, HoursStatus, Place, TripState
@@ -44,7 +45,9 @@ def get_controller() -> TravelAgentController:
     client = MCPToolClient(prewarm=True)
     threading.Thread(target=start_mcp_server, args=(client,), daemon=True).start()
     edit_fn = make_edit_fn(search_fn=client.search_places, validate_day_fn=client.validate_day)
-    return TravelAgentController.from_mcp_client(client, edit_fn=edit_fn)
+    return TravelAgentController.from_mcp_client(
+        client, edit_fn=edit_fn, select_places_fn=select_candidate_places
+    )
 
 
 # Ask the agent. existing_request is passed only when the controller supports it (multi-turn follow-ups)
