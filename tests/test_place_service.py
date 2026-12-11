@@ -23,6 +23,17 @@ def test_search_places_matches_categories_case_insensitively():
     assert all(place.category == "museums" for place in places)
 
 
+def test_search_places_matches_names_case_insensitively():
+    vatican_places = search_places("Rome", ["vatican"])
+    pantheon = search_places("Rome", ["PANTHEON"])
+
+    assert {place.name for place in vatican_places} == {
+        "Vatican Museums",
+        "Saint Peter's Basilica",
+    }
+    assert [place.name for place in pantheon] == ["Pantheon"]
+
+
 def test_search_places_without_interests_returns_city_dataset():
     places = search_places("Rome", [])
 

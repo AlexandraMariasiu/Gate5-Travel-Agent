@@ -45,7 +45,8 @@
       "city": "Rome",
       "category": "religion",
       "interest_tags": [
-        "religion"
+        "religion",
+        "vatican"
       ],
       "indoor": true,
       "lat": 41.9021616,

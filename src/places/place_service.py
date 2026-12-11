@@ -73,6 +73,7 @@ def search_places(
             (not requested_interests or (
                 place.category.casefold() in requested_interests
                 or any(tag.casefold() in requested_interests for tag in place.interest_tags)
+                or any(interest in place.name.casefold() for interest in requested_interests)
             ))
             and (
                 not requested_categories

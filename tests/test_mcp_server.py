@@ -168,6 +168,29 @@ async def _exercise_server_over_stdio():
             assert validation_issues[0]["code"] == "PLACE_NOT_FOUND"
             assert validation_issues[0]["severity"] == "error"
 
+            valid_schedule_issues = _read_json_result(
+                await session.call_tool(
+                    "validate_day",
+                    {
+                        "day": {
+                            "day_number": 1,
+                            "date": "2026-12-08",
+                            "activities": [
+                                {
+                                    "provider": "openstreetmap",
+                                    "provider_id": "relation/1834818",
+                                    "name": "Colosseum",
+                                    "start": "09:00",
+                                    "end": "11:00",
+                                }
+                            ],
+                        },
+                        "pace": "balanced",
+                    },
+                )
+            )
+            assert valid_schedule_issues == []
+
             invalid_notes_request = await session.call_tool(
                 "search_travel_notes",
                 {
