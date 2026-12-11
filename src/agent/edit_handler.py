@@ -19,13 +19,19 @@ DAY_MENTION = re.compile(
     re.IGNORECASE,
 )
 
+LANDMARK_BEFORE = re.compile(r"\b(near|next\s+to|close\s+to|around|by)\s+(the\s+)?$")
+
+
 def find_named_place(user_message: str, places: list, trip: Trip) -> str | None:
     text = user_message.casefold()
     planned = {a.name.casefold() for day in trip.days for a in day.activities}
-    named = [
-        place.name for place in places
-        if place.name.casefold() in text and place.name.casefold() not in planned
-    ]
+    named = []
+    for place in places:
+        name = place.name.casefold()
+        position = text.find(name)
+        if position < 0 or name in planned or LANDMARK_BEFORE.search(text[:position]):
+            continue
+        named.append(place.name)
     return named[0] if len(named) == 1 else None
 
 
@@ -86,8 +92,12 @@ def make_edit_fn(
                 return city_places
             return search_fn(city, interests, **filters)
 
-        if edit_request.place_name is None and edit_request.action in (
-            EditAction.ADD_ACTIVITY, EditAction.REPLACE_ACTIVITY
+        if (
+            edit_request.place_name is None
+            and edit_request.action in (EditAction.ADD_ACTIVITY, EditAction.REPLACE_ACTIVITY)
+            and edit_request.category is None
+            and edit_request.indoor is None
+            and edit_request.near_place is None
         ):
             named = find_named_place(user_message, city_places, existing_trip)
             if named:
