@@ -2,8 +2,13 @@ from datetime import date
 
 import pytest
 
+from src.places.place_service import load_place_dataset
 from src.schemas import Activity, Day, Place, Trip
-from src.validation.day_validator import validate_day, validate_trip
+from src.validation.day_validator import (
+    validate_day,
+    validate_edited_trip,
+    validate_trip,
+)
 
 
 def make_place(
@@ -204,6 +209,97 @@ def test_unsupported_opening_hours_are_reported_as_unverified():
 
 
 @pytest.mark.parametrize(
+    "place_name",
+    ["Colosseum", "Palatine Hill"],
+)
+def test_seasonal_winter_hours_validate_for_december(place_name):
+    places = load_place_dataset().places
+    place = next(place for place in places if place.name == place_name)
+    day = make_day(
+        make_activity(place.provider_id, "09:00", "11:00"),
+        day_date=date(2026, 12, 10),
+    )
+
+    assert validate_day(day, places, "relaxed") == []
+
+
+@pytest.mark.parametrize(
+    "place_name",
+    ["Colosseum", "Palatine Hill"],
+)
+def test_seasonal_winter_closing_time_is_enforced(place_name):
+    places = load_place_dataset().places
+    place = next(place for place in places if place.name == place_name)
+    day = make_day(
+        make_activity(place.provider_id, "16:00", "17:00"),
+        day_date=date(2026, 12, 10),
+    )
+
+    assert "OUTSIDE_OPENING_HOURS" in issue_codes(
+        validate_day(day, places, "relaxed")
+    )
+
+
+def test_galleria_spada_is_closed_on_tuesday():
+    places = load_place_dataset().places
+    place = next(place for place in places if place.name == "Galleria Spada")
+    day = make_day(
+        make_activity(place.provider_id, "10:00", "11:00"),
+        day_date=date(2026, 12, 8),
+    )
+
+    issues = validate_day(day, places, "relaxed")
+
+    assert "OUTSIDE_OPENING_HOURS" in issue_codes(issues)
+    assert "OPENING_HOURS_UNSUPPORTED" not in issue_codes(issues)
+
+
+def test_museo_di_roma_holiday_hours_override_weekly_hours():
+    places = load_place_dataset().places
+    museo = next(place for place in places if place.name == "Museo di Roma")
+    open_on_holiday = make_day(
+        make_activity(museo.provider_id, "10:00", "12:00"),
+        day_date=date(2026, 12, 24),
+    )
+    closed_on_holiday = make_day(
+        make_activity(museo.provider_id, "10:00", "12:00"),
+        day_date=date(2027, 1, 1),
+    )
+
+    assert validate_day(open_on_holiday, places, "relaxed") == []
+    assert "OPENING_HOURS_UNSUPPORTED" not in issue_codes(
+        validate_day(open_on_holiday, places, "relaxed")
+    )
+    assert "OUTSIDE_OPENING_HOURS" in issue_codes(
+        validate_day(closed_on_holiday, places, "relaxed")
+    )
+
+
+def test_seasonal_winter_range_wraps_across_new_year():
+    places = load_place_dataset().places
+    colosseum = next(place for place in places if place.name == "Colosseum")
+    day = make_day(
+        make_activity(colosseum.provider_id, "15:30", "16:30"),
+        day_date=date(2027, 1, 10),
+    )
+
+    assert validate_day(day, places, "relaxed") == []
+
+
+def test_unknown_date_for_seasonal_hours_remains_unsupported():
+    places = load_place_dataset().places
+    colosseum = next(place for place in places if place.name == "Colosseum")
+    day = make_day(
+        make_activity(colosseum.provider_id, "09:00", "11:00"),
+        day_date=None,
+    )
+
+    assert "OPENING_HOURS_UNSUPPORTED" in issue_codes(
+        validate_day(day, places, "relaxed")
+    )
+
+
+@pytest.mark.parametrize(
     ("pace", "limit"),
     [("relaxed", 3), ("balanced", 4), ("intensive", 5)],
 )
@@ -289,3 +385,249 @@ def test_validate_trip_allows_places_on_separate_nonduplicate_days():
     )
 
     assert validate_trip(trip, places) == []
+
+
+def test_validate_edited_trip_allows_gd06_style_target_day_replacement():
+    places = [make_place("A"), make_place("B"), make_place("C")]
+    day_one = make_day(make_activity("A"))
+    old_trip = Trip(
+        city="Rome",
+        days=[
+            day_one,
+            Day(
+                day_number=2,
+                date=date(2026, 11, 24),
+                activities=[make_activity("B", "11:00", "12:00")],
+            ),
+        ],
+    )
+    new_trip = old_trip.model_copy(
+        update={
+            "days": [
+                day_one,
+                Day(
+                    day_number=2,
+                    date=date(2026, 11, 24),
+                    activities=[make_activity("C", "11:00", "12:00")],
+                ),
+            ]
+        }
+    )
+
+    issues = validate_edited_trip(old_trip, new_trip, places, target_day=2)
+
+    assert not any(
+        issue.code in {"UNINTENDED_DAY_CHANGE", "PINNED_STOP_MODIFIED"}
+        for issue in issues
+    )
+    assert not any(issue.severity == "error" for issue in issues)
+
+
+def test_validate_edited_trip_allows_gd07_style_pace_change_without_touching_day_one():
+    places = [make_place(str(index)) for index in range(8)]
+    day_one = make_day(
+        make_activity("0", "09:00", "09:30"),
+        make_activity("1", "10:00", "10:30"),
+        make_activity("2", "11:00", "11:30"),
+    )
+    old_trip = Trip(
+        city="Rome",
+        pace="intensive",
+        days=[
+            day_one,
+            Day(
+                day_number=2,
+                date=date(2026, 11, 24),
+                activities=[
+                    make_activity("3", "09:00", "09:30"),
+                    make_activity("4", "10:00", "10:30"),
+                    make_activity("5", "11:00", "11:30"),
+                    make_activity("6", "12:00", "12:30"),
+                    make_activity("7", "13:00", "13:30"),
+                ],
+            ),
+        ],
+    )
+    new_trip = old_trip.model_copy(
+        update={
+            "pace": "relaxed",
+            "days": [
+                day_one,
+                Day(
+                    day_number=2,
+                    date=date(2026, 11, 24),
+                    activities=[
+                        make_activity("3", "09:00", "09:30"),
+                        make_activity("4", "10:00", "10:30"),
+                    ],
+                ),
+            ],
+        }
+    )
+
+    issues = validate_edited_trip(old_trip, new_trip, places, target_day=2)
+
+    assert "UNINTENDED_DAY_CHANGE" not in issue_codes(issues)
+    assert not any(issue.severity == "error" for issue in issues)
+
+
+def test_validate_edited_trip_flags_changed_untouched_day():
+    places = [make_place("A"), make_place("B"), make_place("C")]
+    old_trip = Trip(
+        city="Rome",
+        days=[
+            make_day(make_activity("A")),
+            Day(
+                day_number=2,
+                date=date(2026, 11, 24),
+                activities=[make_activity("B", "11:00", "12:00")],
+            ),
+        ],
+    )
+    new_trip = old_trip.model_copy(
+        update={
+            "days": [
+                make_day(make_activity("A", "09:15", "10:15")),
+                Day(
+                    day_number=2,
+                    date=date(2026, 11, 24),
+                    activities=[make_activity("C", "11:00", "12:00")],
+                ),
+            ]
+        }
+    )
+
+    issues = validate_edited_trip(old_trip, new_trip, places, target_day=2)
+
+    unintended = next(
+        issue for issue in issues if issue.code == "UNINTENDED_DAY_CHANGE"
+    )
+    assert unintended.severity == "error"
+    assert "Day 1" in unintended.message
+
+
+def test_validate_edited_trip_flags_modified_pinned_stop_gd27_style():
+    pinned_place = make_place("pinned")
+    replacement = make_place("replacement")
+    old_activity = make_activity("pinned", "09:00", "10:00").model_copy(
+        update={"pinned": True}
+    )
+    old_trip = Trip(
+        city="Rome",
+        days=[make_day(old_activity)],
+    )
+    new_trip = old_trip.model_copy(
+        update={
+            "days": [
+                make_day(
+                    make_activity("pinned", "09:15", "10:15").model_copy(
+                        update={"pinned": True}
+                    ),
+                    make_activity("replacement", "10:30", "11:30"),
+                )
+            ]
+        }
+    )
+
+    issues = validate_edited_trip(
+        old_trip,
+        new_trip,
+        [pinned_place, replacement],
+        target_day=1,
+    )
+
+    pinned_issue = next(
+        issue for issue in issues if issue.code == "PINNED_STOP_MODIFIED"
+    )
+    assert pinned_issue.severity == "error"
+
+
+def test_validate_edited_trip_reports_removed_pinned_stop_without_new_index():
+    place = make_place("pinned")
+    old_trip = Trip(
+        city="Rome",
+        days=[
+            make_day(
+                make_activity("pinned", "09:00", "10:00").model_copy(
+                    update={"pinned": True}
+                )
+            )
+        ],
+    )
+    new_trip = old_trip.model_copy(update={"days": [make_day()]})
+
+    issues = validate_edited_trip(old_trip, new_trip, [place], target_day=1)
+
+    pinned_issue = next(
+        issue for issue in issues if issue.code == "PINNED_STOP_MODIFIED"
+    )
+    assert pinned_issue.activity_index is None
+
+
+def test_validate_edited_trip_preserves_gd27_pinned_stop_and_other_day():
+    places = [
+        make_place("pantheon"),
+        make_place("piazza"),
+        make_place("museum"),
+        make_place("colosseum"),
+        make_place("replacement"),
+    ]
+    pinned = make_activity("pantheon", "09:00", "10:00").model_copy(
+        update={"pinned": True}
+    )
+    day_one = make_day(
+        pinned,
+        make_activity("piazza", "10:15", "10:45"),
+        make_activity("museum", "11:00", "12:00"),
+    )
+    day_two = Day(
+        day_number=2,
+        date=date(2026, 11, 24),
+        activities=[make_activity("colosseum", "09:00", "10:00")],
+    )
+    old_trip = Trip(city="Rome", days=[day_one, day_two])
+    new_trip = old_trip.model_copy(
+        update={
+            "days": [
+                make_day(
+                    pinned,
+                    make_activity("piazza", "10:15", "10:45"),
+                    make_activity("replacement", "11:00", "12:00"),
+                ),
+                day_two,
+            ]
+        }
+    )
+
+    issues = validate_edited_trip(old_trip, new_trip, places, target_day=1)
+
+    assert "PINNED_STOP_MODIFIED" not in issue_codes(issues)
+    assert "UNINTENDED_DAY_CHANGE" not in issue_codes(issues)
+    assert not any(issue.severity == "error" for issue in issues)
+
+
+def test_validate_edited_trip_allows_gd28_style_add_without_other_day_changes():
+    places = [make_place("A"), make_place("B"), make_place("C")]
+    day_one = make_day(make_activity("A", "09:00", "10:00"))
+    day_two = Day(
+        day_number=2,
+        date=date(2026, 11, 24),
+        activities=[make_activity("B", "09:00", "10:00")],
+    )
+    old_trip = Trip(city="Rome", days=[day_one, day_two])
+    new_trip = old_trip.model_copy(
+        update={
+            "days": [
+                make_day(
+                    make_activity("A", "09:00", "10:00"),
+                    make_activity("C", "10:15", "11:15"),
+                ),
+                day_two,
+            ]
+        }
+    )
+
+    issues = validate_edited_trip(old_trip, new_trip, places, target_day=1)
+
+    assert "UNINTENDED_DAY_CHANGE" not in issue_codes(issues)
+    assert not any(issue.severity == "error" for issue in issues)

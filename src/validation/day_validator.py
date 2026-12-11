@@ -28,6 +28,27 @@ _TIME_RANGE = re.compile(
 _WEEKDAY = re.compile(r"^(Mo|Tu|We|Th|Fr|Sa|Su)$")
 _WEEKDAY_ORDER = ("Mo", "Tu", "We", "Th", "Fr", "Sa", "Su")
 _WEEKDAY_NUMBER = {name: index for index, name in enumerate(_WEEKDAY_ORDER)}
+MonthDay = tuple[int, int]
+DateRange = tuple[MonthDay, MonthDay]
+DateSelector = tuple[DateRange, ...]
+DateSelectorResult = tuple[bool, DateSelector]
+_MONTH_NUMBER = {
+    name: index
+    for index, name in enumerate(
+        ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"),
+        start=1,
+    )
+}
+_DATE_RANGE = re.compile(
+    r"^(?P<start_month>[A-Za-z]{3})\s+(?P<start_day>\d{1,2})"
+    r"\s*-\s*(?:(?P<end_month>[A-Za-z]{3})\s+)?(?P<end_day>\d{1,2})$",
+    re.IGNORECASE,
+)
+_DATE_LIST = re.compile(
+    r"^(?P<month>[A-Za-z]{3})\s+"
+    r"(?P<days>\d{1,2}(?:\s*,\s*\d{1,2})*)$",
+    re.IGNORECASE,
+)
 
 
 def _minutes(value: str) -> int:
@@ -56,10 +77,81 @@ def _parse_weekdays(selector: str) -> set[int] | None:
     return days
 
 
+def _month_day(month: str, day: str) -> tuple[int, int] | None:
+    month_number = _MONTH_NUMBER.get(month.title())
+    if month_number is None:
+        return None
+    day_number = int(day)
+    try:
+        date(2000, month_number, day_number)
+    except ValueError:
+        return None
+    return month_number, day_number
+
+
+def _parse_date_selector(
+    selector: str,
+) -> DateSelectorResult | None:
+    """Parse OSM month/day selectors, returning None for non-date selectors."""
+    date_range = _DATE_RANGE.fullmatch(selector)
+    if date_range:
+        start_month = date_range.group("start_month")
+        end_month = date_range.group("end_month") or start_month
+        start = _month_day(start_month, date_range.group("start_day"))
+        end = _month_day(end_month, date_range.group("end_day"))
+        if start is None or end is None:
+            return False, ()
+        return True, ((start, end),)
+
+    date_list = _DATE_LIST.fullmatch(selector)
+    if date_list:
+        month = date_list.group("month")
+        days = date_list.group("days").split(",")
+        parsed_days: tuple[MonthDay | None, ...] = tuple(
+            _month_day(month, day.strip()) for day in days
+        )
+        if any(day is None for day in parsed_days):
+            return False, ()
+        return True, tuple((day, day) for day in parsed_days if day is not None)
+
+    if "," in selector:
+        parts = [_parse_date_selector(part.strip()) for part in selector.split(",")]
+        if parts and all(part is not None for part in parts):
+            date_parts = [part for part in parts if part is not None]
+            if any(not is_valid for is_valid, _ in date_parts):
+                return False, ()
+            return True, tuple(
+                item for _, ranges in date_parts for item in ranges
+            )
+
+    if re.match(r"^[A-Za-z]{3}\s+\d", selector):
+        return False, ()
+    return None
+
+
+def _date_selector_matches(
+    selector: DateSelector | None, when: date | None
+) -> bool | None:
+    """Return whether a month/day selector applies; None means date is unknown."""
+    if selector is None:
+        return None
+    if when is None:
+        return None
+
+    current = (when.month, when.day)
+    for start, end in selector:
+        if start <= end:
+            if start <= current <= end:
+                return True
+        elif current >= start or current <= end:
+            return True
+    return False
+
+
 def _opening_intervals(
     opening_hours: str, when: date | None
 ) -> list[tuple[int, int]] | None:
-    """Parse common OSM weekly-hours syntax; None means syntax is unsupported."""
+    """Parse common weekly and month/day OSM syntax; None means unsupported."""
     if opening_hours.strip() == "24/7":
         return [(0, 24 * 60)]
 
@@ -75,10 +167,21 @@ def _opening_intervals(
         first_range = _TIME_RANGE.search(rule)
         selector = rule[: first_range.start()].strip() if first_range else rule
         selector = re.sub(r"\boff\b", "", selector, flags=re.IGNORECASE).strip()
-        weekdays = _parse_weekdays(selector)
-        if weekdays is None:
-            return None
-        applies = weekday is None or weekday in weekdays
+        parsed_date_selector = _parse_date_selector(selector) if selector else None
+        if parsed_date_selector is not None:
+            is_valid_date_selector, date_selector = parsed_date_selector
+            applies = (
+                _date_selector_matches(date_selector, when)
+                if is_valid_date_selector
+                else None
+            )
+            if applies is None:
+                return None
+        else:
+            weekdays = _parse_weekdays(selector)
+            if weekdays is None:
+                return None
+            applies = weekday is None or weekday in weekdays
         if not applies:
             continue
 
@@ -94,7 +197,7 @@ def _opening_intervals(
         for time_range in _TIME_RANGE.finditer(rule):
             start = _minutes(time_range.group("start"))
             end = _minutes(time_range.group("end"))
-            if end <= start:
+            if start >= 24 * 60 or end > 24 * 60 or end <= start:
                 return None
             rule_intervals.append((start, end))
 
@@ -306,5 +409,74 @@ def validate_trip(trip: Trip, places: Iterable[Place]) -> list[ValidationIssue]:
                 )
             else:
                 seen_places[key] = day.day_number
+
+    return issues
+
+
+def validate_edited_trip(
+    old_trip: Trip,
+    new_trip: Trip,
+    places: Iterable[Place],
+    target_day: int,
+) -> list[ValidationIssue]:
+    """Validate an edited itinerary and ensure unrelated days and pinned stops remain unchanged."""
+    places = list(places)
+    issues = validate_trip(new_trip, places)
+    old_days = {day.day_number: day for day in old_trip.days}
+    new_days = {day.day_number: day for day in new_trip.days}
+
+    for day_number in sorted(set(old_days) | set(new_days)):
+        if day_number == target_day:
+            continue
+        old_day = old_days.get(day_number)
+        new_day = new_days.get(day_number)
+        if (
+            old_day is None
+            or new_day is None
+            or old_day.date != new_day.date
+            or old_day.activities != new_day.activities
+        ):
+            issues.append(
+                ValidationIssue(
+                    code="UNINTENDED_DAY_CHANGE",
+                    severity="error",
+                    message=(
+                        f"Day {day_number} changed even though the requested edit "
+                        f"targeted day {target_day}."
+                    ),
+                )
+            )
+
+    for old_day in old_trip.days:
+        new_day = new_days.get(old_day.day_number)
+        new_activities = list(new_day.activities) if new_day is not None else []
+        for activity in old_day.activities:
+            if not activity.pinned:
+                continue
+            try:
+                new_index = new_activities.index(activity)
+            except ValueError:
+                matching_index = next(
+                    (
+                        index
+                        for index, candidate in enumerate(new_activities)
+                        if _activity_place_key(candidate) == _activity_place_key(activity)
+                    ),
+                    None,
+                )
+                issues.append(
+                    ValidationIssue(
+                        code="PINNED_STOP_MODIFIED",
+                        severity="error",
+                        activity_index=matching_index,
+                        message=(
+                            f"Pinned place {activity.provider.value}:"
+                            f"{activity.provider_id} on day {old_day.day_number} "
+                            "was removed or modified."
+                        ),
+                    )
+                )
+            else:
+                new_activities.pop(new_index)
 
     return issues
