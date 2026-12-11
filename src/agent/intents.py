@@ -44,7 +44,7 @@ _CONTEXTUAL_EDIT = (
 _PLANNING_CUE = re.compile(
     r"\b((plan|create|build|generate|make|give\s+me)\s+(a\s+|an\s+|me\s+a\s+)?.*(trip|itinerary|schedule|route)"
     r"|(plan|itinerary)\s+(for|in|to)|\d+\s*[- ]?\s*days?|(one|two|three|four|five)[- ]day"
-    r"|(fit|squeeze)\b.*\binto\b.*\b(hours?|days?|morning|afternoon)|want\s+to\s+visit|going\s+to\s+visit|visiting)\b"
+    r"|(fit|squeeze)\b.*\binto\b.*\b(hours?|days?|morning|afternoon)|want\s+to\s+visit|going\s+to\s+visit)\b"
 )
 _GUIDE_QUESTION = re.compile(
     r"\b(what\s+should\s+i\s+know\s+about|getting\s+around|public\s+transport|how\s+to\s+get\s+(around|to|from)"

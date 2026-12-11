@@ -1,3 +1,6 @@
+import json
+from pathlib import Path
+
 import pytest
 from pydantic import ValidationError
 
@@ -31,6 +34,7 @@ def existing_trip():
         ("What food customs and tipping rules should I know in Rome?", Intent.GUIDE_QUESTION),
         ("What to do on a rainy day in Rome?", Intent.GUIDE_QUESTION),
         ("How do I buy a metro ticket in Rome?", Intent.GUIDE_QUESTION),
+        ("What etiquette should I follow in Rome, for example on buses or when visiting churches?", Intent.GUIDE_QUESTION),
         # edit_trip
         ("Replace my afternoon outdoor activity on Day 2 with something indoors. Keep the morning unchanged.", Intent.EDIT_TRIP),
         ("Day 2 is too busy. Make it more relaxed without changing Day 1.", Intent.EDIT_TRIP),
@@ -78,3 +82,21 @@ def test_agent_response_defaults_and_extra_forbid():
 
     with pytest.raises(ValidationError):
         AgentResponse(intent=Intent.NEW_TRIP, status=ResponseStatus.OK, message="ok", unexpected="boom")
+
+
+def test_classify_intent_golden_gd10_to_gd21():
+    dataset_path = Path(__file__).resolve().parent / "golden_dataset.json"
+    cases = json.loads(dataset_path.read_text(encoding="utf-8"))["cases"]
+    expected_by_category = {
+        "rag_advice": Intent.GUIDE_QUESTION,
+        "out_of_scope": Intent.OUT_OF_SCOPE,
+    }
+
+    checked = 0
+    for case in cases:
+        if "GD10" <= case["test_id"] <= "GD21":
+            expected = expected_by_category[case["category"]]
+            assert classify_intent(case["user_request"]) == expected, case["test_id"]
+            checked += 1
+
+    assert checked == 12
