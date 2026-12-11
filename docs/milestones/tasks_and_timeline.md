@@ -45,10 +45,10 @@
 | Task | Assigned to | Description | Status    | PR |
 |---|---|---|-----------|---|
 | 1 | Amalia | Improve seasonal and holiday opening-hours parsing, implement edit validation and pinned-stop protection checks, extend place-name matching, and expand MCP integration tests. | In Progress | - |
-| 2 | Nati | Run RAG-E1 and RAG-E2 experiments, fix intent routing and multi-turn request handling, align RAG prompts with the training format, implement SLM-based candidate ranking, and extend MCP integration. | In Progress | - |
-| 3 | Alexia | Complete SFT Dataset Part 2 for edit extraction and tool selection, enforce anti-leakage checks, and implement the automated six-check Golden Dataset evaluator. | In Progress | - |
-| 4 | Alexandra | Align training and inference prompts, fix request extraction issues, fine-tune Qwen 2.5 3B on SFT Part 1, publish the V1 GGUF model on Hugging Face, implement structured edit extraction, and evaluate model extraction and MCP tool-selection performance. | In Review | [#27](https://github.com/AlexandraMariasiu/Gate5-Travel-Agent/pull/27) |
-| 5 | Denisa | Implement targeted itinerary modifications with edit-locality and pinned-stop protection, improve itinerary ranking, integrate persistent MCP into Streamlit, and fix UI and state-management issues. | In Progress | - |
+| 2 | Nati | Run RAG-E1 and RAG-E2 experiments, fix intent routing and multi-turn request handling, align RAG prompts with the training format, implement SLM-based candidate ranking, and extend MCP integration. | Completed | - |
+| 3 | Alexia | Complete SFT Dataset Part 2 for edit extraction and tool selection, enforce anti-leakage checks, and implement the automated six-check Golden Dataset evaluator. | Completed | [#29](https://github.com/AlexandraMariasiu/Gate5-Travel-Agent/pull/29) |
+| 4 | Alexandra | Align training and inference prompts, fix request extraction issues, fine-tune Qwen 2.5 3B on SFT Part 1, publish the V1 GGUF model on Hugging Face, implement structured edit extraction, and evaluate model extraction and MCP tool-selection performance. | Completed | [#27](https://github.com/AlexandraMariasiu/Gate5-Travel-Agent/pull/27) |
+| 5 | Denisa | Implement targeted itinerary modifications with edit-locality and pinned-stop protection, improve itinerary ranking, integrate persistent MCP into Streamlit, and fix UI and state-management issues. | Completed | [#28](https://github.com/AlexandraMariasiu/Gate5-Travel-Agent/pull/28) |
 
 ## Week 12 (Progress Review) - Test the application, fix major issues, and prepare a reproducible demo.
 
