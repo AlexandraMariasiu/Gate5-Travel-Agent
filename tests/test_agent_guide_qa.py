@@ -1,5 +1,8 @@
+import json
+from pathlib import Path
+
 from src.agent import AgentResponse, Intent, ResponseStatus, TravelAgentController
-from src.agent.guide_qa import answer_guide_question, format_rag_context
+from src.agent.guide_qa import GUIDE_SYSTEM_PROMPT, answer_guide_question, format_rag_context
 from src.schemas import TripState
 
 
@@ -150,3 +153,35 @@ def test_controller_routes_guide_question_to_rag_and_tripstate_keeps_sources():
     state = TripState()
     state.apply_response(res)
     assert state.messages[-1]["sources"][0]["title"] == "Rome Wikivoyage: Get around"
+
+
+def test_answer_guide_question_passes_sft_aligned_system_prompt_when_supported():
+    sft_path = Path(__file__).resolve().parents[1] / "data" / "sft" / "sft_part1.jsonl"
+    rag_examples = [
+        json.loads(line)
+        for line in sft_path.read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
+    rag_system_prompts = {
+        ex["messages"][0]["content"]
+        for ex in rag_examples
+        if ex.get("task_type") == "rag_qa"
+    }
+    assert rag_system_prompts == {GUIDE_SYSTEM_PROMPT}
+
+    captured: dict[str, str | None] = {}
+
+    def system_aware_ask(prompt: str, *, system_prompt: str | None = None) -> str:
+        captured["prompt"] = prompt
+        captured["system_prompt"] = system_prompt
+        return "Validate your ticket (Source: Rome Wikivoyage: Get around)."
+
+    res = answer_guide_question(
+        "Do I need to validate bus tickets?",
+        retrieve_fn=lambda q, **_: {"status": "ok", "results": SAMPLE_CHUNKS[:1]},
+        ask_fn=system_aware_ask,
+    )
+    assert res.status == ResponseStatus.OK
+    assert captured["system_prompt"] == GUIDE_SYSTEM_PROMPT
+    assert captured["prompt"].startswith("Retrieved passages:\nPassage 1:")
+    assert "\n\nUser question:\nDo I need to validate bus tickets?" in captured["prompt"]
