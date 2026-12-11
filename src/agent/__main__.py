@@ -1,9 +1,15 @@
+import argparse
+from collections.abc import Sequence
+
 from .controller import TravelAgentController
+from .edit_handler import make_edit_fn
+from .mcp_client import MCPToolClient
+from .models import ResponseStatus
 
 
-def main() -> None:
-    ctrl = TravelAgentController()
+def _run_chat(ctrl: TravelAgentController) -> None:
     trip = None
+    pending_request = None
     print("Gate5 Travel Agent (type 'quit' or press Enter to exit)")
 
     while True:
@@ -15,7 +21,7 @@ def main() -> None:
         if msg.casefold() in ("", "quit", "exit"):
             break
 
-        res = ctrl.handle(msg, existing_trip=trip)
+        res = ctrl.handle(msg, existing_trip=trip, existing_request=pending_request)
         print(f"[{res.intent.value} | {res.status.value}] {res.message}")
         for warning in res.warnings:
             print(f"  ! {warning}")
@@ -24,14 +30,44 @@ def main() -> None:
             for src in res.sources:
                 url = src.get("source_url") or ""
                 print(f"    - {src.get('title', 'Source')} ({src.get('source_type', '')}) {url}".strip())
-        if res.trip:
+        if res.status == ResponseStatus.NEEDS_INFO and res.request is not None:
+            pending_request = res.request
+        elif res.trip is not None:
             trip = res.trip
+            pending_request = None
             for day in res.trip.days:
                 date_str = f" ({day.date})" if day.date else ""
                 print(f"  Day {day.day_number}{date_str}:")
                 for act in day.activities:
                     note = f" ({act.note})" if act.note else ""
                     print(f"    {act.start}-{act.end} {act.name}{note}")
+
+
+def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Gate5 Travel Agent CLI")
+    parser.add_argument(
+        "--mcp",
+        action="store_true",
+        help="Run travel tools over the persistent FastMCP stdio server.",
+    )
+    return parser.parse_args(argv)
+
+
+def main(argv: Sequence[str] | None = None) -> None:
+    args = parse_args(argv)
+    if args.mcp:
+        with MCPToolClient(prewarm=True) as client:
+            ctrl = TravelAgentController.from_mcp_client(
+                client,
+                edit_fn=make_edit_fn(
+                    search_fn=client.search_places,
+                    validate_day_fn=client.validate_day,
+                ),
+            )
+            _run_chat(ctrl)
+        return
+
+    _run_chat(TravelAgentController(edit_fn=make_edit_fn()))
 
 
 if __name__ == "__main__":

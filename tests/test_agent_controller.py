@@ -231,3 +231,35 @@ def test_controller_uses_injected_select_places_fn():
 
     assert res.status == ResponseStatus.OK
     assert called_with and called_with[0][1] == "Rome"
+
+
+def test_cli_main_mcp_flag_uses_prewarmed_mcp_client_and_closes(monkeypatch):
+    from src.agent import __main__ as cli
+
+    events: list[str] = []
+
+    class FakeClient:
+        def __init__(self, *, prewarm: bool = False) -> None:
+            events.append(f"init:prewarm={prewarm}")
+
+        def __enter__(self):
+            events.append("enter")
+            return self
+
+        def __exit__(self, *_args):
+            events.append("exit")
+
+        def search_places(self, *_args, **_kwargs):
+            return []
+
+        def validate_day(self, *_args, **_kwargs):
+            return []
+
+        def search_travel_notes(self, *_args, **_kwargs):
+            return {"status": "ok", "results": []}
+
+    monkeypatch.setattr(cli, "MCPToolClient", FakeClient)
+    monkeypatch.setattr(cli, "_run_chat", lambda ctrl: events.append(f"chat:mcp={ctrl._mcp_client is not None}"))
+
+    cli.main(["--mcp"])
+    assert events == ["init:prewarm=True", "enter", "chat:mcp=True", "exit"]
