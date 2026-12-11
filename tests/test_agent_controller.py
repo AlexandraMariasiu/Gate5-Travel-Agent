@@ -150,3 +150,52 @@ def test_controller_warns_on_cross_day_duplicates():
     assert any(i.code == "DUPLICATE_PLACE_ACROSS_DAYS" for i in res.issues)
     assert any(i.code == "DUPLICATE_PLACE_ACROSS_DAYS" for i in res.trip.days[1].issues)
     assert any("DUPLICATE_PLACE_ACROSS_DAYS" in w for w in res.warnings)
+
+
+def test_controller_merges_existing_request_on_multi_turn_follow_up():
+    extracted = {
+        "Rome, relaxed": TripRequest(city="Rome", pace=Pace.RELAXED, interests=["history"]),
+        "2": TripRequest(days=2, interests=["History", "museums"]),
+    }
+    ctrl = TravelAgentController(extract_fn=lambda msg: extracted[msg])
+
+    first = ctrl.handle("Rome, relaxed")
+    assert first.status == ResponseStatus.NEEDS_INFO
+    assert first.request is not None and first.request.city == "Rome" and first.request.days is None
+
+    second = ctrl.handle("2", existing_request=first.request)
+    assert second.status == ResponseStatus.OK
+    assert second.trip is not None
+    assert second.trip.city == "Rome"
+    assert len(second.trip.days) == 2
+    assert second.trip.pace == Pace.RELAXED
+    assert second.request is not None and second.request.interests == ["history", "museums"]
+
+
+def test_controller_does_not_merge_already_complete_existing_request():
+    complete_prior = TripRequest(city="Rome", days=2, pace=Pace.RELAXED, interests=["history"])
+    ctrl = TravelAgentController(extract_fn=lambda _msg: TripRequest(city="Rome", days=1))
+
+    res = ctrl.handle("Plan 1 day in Rome.", existing_request=complete_prior)
+    assert res.status == ResponseStatus.OK
+    assert res.trip is not None
+    assert len(res.trip.days) == 1
+    assert res.trip.pace == Pace.BALANCED
+    assert res.request is not None and res.request.interests == []
+
+
+def test_controller_parses_bare_number_when_days_missing_in_follow_up():
+    extracted = {
+        "plan me a trip to rome": TripRequest(city="Rome"),
+        "2": TripRequest(),
+    }
+    ctrl = TravelAgentController(extract_fn=lambda msg: extracted[msg])
+
+    first = ctrl.handle("plan me a trip to rome")
+    assert first.status == ResponseStatus.NEEDS_INFO
+
+    second = ctrl.handle("2", existing_request=first.request)
+    assert second.status == ResponseStatus.OK
+    assert second.trip is not None
+    assert second.trip.city == "Rome"
+    assert len(second.trip.days) == 2
