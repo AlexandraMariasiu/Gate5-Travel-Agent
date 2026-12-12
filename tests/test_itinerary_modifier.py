@@ -476,3 +476,17 @@ def test_add_without_day_when_every_day_is_full():
 
     assert result.status == "rejected"
     assert result.summary.startswith("Every day already has 5 stops")
+
+
+# Seen in the app: with no category, the landmark (distance 0) was the first indoor candidate
+def test_landmark_itself_is_never_added_for_near_requests():
+    trip = golden_trip("GD28")
+    edit = EditRequest(action="add_activity", target_day=1, target_slot="afternoon",
+                       indoor=True, near_place="Pantheon")
+
+    result = modify_trip(trip, edit)
+
+    assert result.status == "applied"
+    added = [a.name for a in day(result.trip, 1).activities]
+    assert "Pantheon" not in added
+    assert len(added) == len(day(trip, 1).activities) + 1

@@ -232,3 +232,37 @@ def test_landmark_words_are_skipped_when_guessing_a_name():
     assert find_named_place("Add a museum near the Pantheon", places, trip) is None
     assert find_named_place("Add a museum next to Piazza Navona", places, trip) is None
     assert find_named_place("Add the Pantheon to Day 1", places, trip) == "Pantheon"
+
+def test_name_is_taken_even_when_the_model_sets_indoor_false():
+    trip = golden_trip("GD28")
+    edit_fn = make_edit_fn(extract_fn=extractor_returning(action="add_activity", target_day=2, indoor=False))
+
+    response = edit_fn("Add Vatican Museums on Day 2", trip)
+
+    assert "Vatican Museums" in [a.name for a in response.trip.days[1].activities]
+
+
+def test_description_in_place_name_is_searched_as_a_category():
+    trip = golden_trip("GD28")
+    edit_fn = make_edit_fn(extract_fn=extractor_returning(
+        action="add_activity", target_day=1, target_slot="afternoon",
+        place_name="indoor museum", near_place="Pantheon",
+    ))
+
+    response = edit_fn("Add an indoor museum near the Pantheon to the afternoon of Day 1.", trip)
+
+    assert response.status.value == "ok"
+    added = [a.name for a in response.trip.days[0].activities]
+    assert "Pantheon" not in added
+    assert len(added) == len(trip.days[0].activities) + 1
+
+
+def test_unknown_proper_name_is_still_not_found():
+    trip = golden_trip("GD28")
+    edit_fn = make_edit_fn(extract_fn=extractor_returning(
+        action="add_activity", target_day=1, place_name="Museo dei Gladiatori Sommersi",
+    ))
+
+    response = edit_fn("Add Museo dei Gladiatori Sommersi to Day 1", trip)
+
+    assert response.status.value == "not_found"
