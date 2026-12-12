@@ -1,3 +1,4 @@
+import inspect
 import re
 from collections.abc import Callable, Sequence
 from typing import Any
@@ -172,6 +173,16 @@ class TravelAgentController:
             )
         return self._handle_new_trip(user_message, existing_request=existing_request)
 
+    # The SLM already ranked the places, so the generator must keep that order
+    def _generate_in_given_order(self, request: TripRequest, places: list[Place]) -> Trip:
+        try:
+            accepts = "keep_order" in inspect.signature(self.generate_fn).parameters
+        except (TypeError, ValueError):
+            accepts = False
+        if accepts:
+            return self.generate_fn(request, places, keep_order=True)
+        return self.generate_fn(request, places)
+
     def _handle_new_trip(
         self,
         user_message: str,
@@ -203,8 +214,9 @@ class TravelAgentController:
 
             if self.select_places_fn is not None:
                 places = self.select_places_fn(user_message, request, places)
-
-            trip = self.generate_fn(request, places)
+                trip = self._generate_in_given_order(request, places)
+            else:
+                trip = self.generate_fn(request, places)
 
             trip, allow_warnings = enforce_allow_list(trip, places)
             warnings.extend(allow_warnings)
