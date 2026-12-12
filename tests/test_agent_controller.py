@@ -150,3 +150,116 @@ def test_controller_warns_on_cross_day_duplicates():
     assert any(i.code == "DUPLICATE_PLACE_ACROSS_DAYS" for i in res.issues)
     assert any(i.code == "DUPLICATE_PLACE_ACROSS_DAYS" for i in res.trip.days[1].issues)
     assert any("DUPLICATE_PLACE_ACROSS_DAYS" in w for w in res.warnings)
+
+
+def test_controller_merges_existing_request_on_multi_turn_follow_up():
+    extracted = {
+        "Rome, relaxed": TripRequest(city="Rome", pace=Pace.RELAXED, interests=["history"]),
+        "2": TripRequest(days=2, interests=["History", "museums"]),
+    }
+    ctrl = TravelAgentController(extract_fn=lambda msg: extracted[msg])
+
+    first = ctrl.handle("Rome, relaxed")
+    assert first.status == ResponseStatus.NEEDS_INFO
+    assert first.request is not None and first.request.city == "Rome" and first.request.days is None
+
+    second = ctrl.handle("2", existing_request=first.request)
+    assert second.status == ResponseStatus.OK
+    assert second.trip is not None
+    assert second.trip.city == "Rome"
+    assert len(second.trip.days) == 2
+
+
+def test_controller_uses_injected_select_places_fn():
+    called_with = []
+
+    def reverse_selector(msg, req, places):
+        called_with.append((msg, req.city, len(places)))
+        return list(reversed(places))
+
+    res = _ctrl(
+        TripRequest(city="Rome", days=1, pace=Pace.RELAXED),
+        select_places_fn=reverse_selector,
+    ).handle("Plan 1 relaxed day in Rome.")
+
+    assert res.status == ResponseStatus.OK
+    assert called_with and called_with[0][1] == "Rome"
+    assert second.trip.pace == Pace.RELAXED
+    assert second.request is not None and second.request.interests == ["history", "museums"]
+
+
+def test_controller_does_not_merge_already_complete_existing_request():
+    complete_prior = TripRequest(city="Rome", days=2, pace=Pace.RELAXED, interests=["history"])
+    ctrl = TravelAgentController(extract_fn=lambda _msg: TripRequest(city="Rome", days=1))
+
+    res = ctrl.handle("Plan 1 day in Rome.", existing_request=complete_prior)
+    assert res.status == ResponseStatus.OK
+    assert res.trip is not None
+    assert len(res.trip.days) == 1
+    assert res.trip.pace == Pace.BALANCED
+    assert res.request is not None and res.request.interests == []
+
+
+def test_controller_parses_bare_number_when_days_missing_in_follow_up():
+    extracted = {
+        "plan me a trip to rome": TripRequest(city="Rome"),
+        "2": TripRequest(),
+    }
+    ctrl = TravelAgentController(extract_fn=lambda msg: extracted[msg])
+
+    first = ctrl.handle("plan me a trip to rome")
+    assert first.status == ResponseStatus.NEEDS_INFO
+
+    second = ctrl.handle("2", existing_request=first.request)
+    assert second.status == ResponseStatus.OK
+    assert second.trip is not None
+    assert second.trip.city == "Rome"
+    assert len(second.trip.days) == 2
+
+
+def test_controller_uses_injected_select_places_fn():
+    called_with = []
+
+    def reverse_selector(msg, req, places):
+        called_with.append((msg, req.city, len(places)))
+        return list(reversed(places))
+
+    res = _ctrl(
+        TripRequest(city="Rome", days=1, pace=Pace.RELAXED),
+        select_places_fn=reverse_selector,
+    ).handle("Plan 1 relaxed day in Rome.")
+
+    assert res.status == ResponseStatus.OK
+    assert called_with and called_with[0][1] == "Rome"
+
+
+def test_cli_main_mcp_flag_uses_prewarmed_mcp_client_and_closes(monkeypatch):
+    from src.agent import __main__ as cli
+
+    events: list[str] = []
+
+    class FakeClient:
+        def __init__(self, *, prewarm: bool = False) -> None:
+            events.append(f"init:prewarm={prewarm}")
+
+        def __enter__(self):
+            events.append("enter")
+            return self
+
+        def __exit__(self, *_args):
+            events.append("exit")
+
+        def search_places(self, *_args, **_kwargs):
+            return []
+
+        def validate_day(self, *_args, **_kwargs):
+            return []
+
+        def search_travel_notes(self, *_args, **_kwargs):
+            return {"status": "ok", "results": []}
+
+    monkeypatch.setattr(cli, "MCPToolClient", FakeClient)
+    monkeypatch.setattr(cli, "_run_chat", lambda ctrl: events.append(f"chat:mcp={ctrl._mcp_client is not None}"))
+
+    cli.main(["--mcp"])
+    assert events == ["init:prewarm=True", "enter", "chat:mcp=True", "exit"]

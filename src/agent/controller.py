@@ -1,4 +1,5 @@
-from collections.abc import Callable
+import re
+from collections.abc import Callable, Sequence
 from typing import Any
 
 from src.models.request_extractor import extract_trip_request
@@ -6,7 +7,7 @@ from src.models.slm_client import ask_model
 from src.places.place_service import search_places
 from src.planner.itinerary_generator import generate_itinerary
 from src.rag.retrieval import retrieve_travel_notes
-from src.schemas import Day, Place, Trip, TripRequest, ValidationIssue
+from src.schemas import Day, Pace, Place, Trip, TripRequest, ValidationIssue
 from src.validation.day_validator import validate_day
 
 from .edge_cases import SearchPlacesFn, check_missing_info, check_unrealistic_request, search_places_with_fallback
@@ -21,11 +22,59 @@ ExtractFn = Callable[[str], TripRequest]
 GenerateFn = Callable[[TripRequest, list[Place]], Trip]
 GuideFn = Callable[[str], AgentResponse]
 EditFn = Callable[[str, Trip | None], AgentResponse]
+SelectPlacesFn = Callable[[str, TripRequest, Sequence[Place]], list[Place]]
 
 OUT_OF_SCOPE_MESSAGE = (
     "I can't check live strikes, protests, real-time schedules, or live prices, and I can't make "
     "bookings or reservations. I can help plan a verified 1–3 day Rome itinerary or answer general travel questions."
 )
+
+
+_BARE_DAY_WORDS = {
+    "one": 1, "two": 2, "three": 3, "four": 4, "five": 5,
+    "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10,
+}
+_BARE_DAY_RE = re.compile(r"^\s*(\d+|" + "|".join(_BARE_DAY_WORDS) + r")\s*[.!]?\s*$", re.IGNORECASE)
+
+
+def _parse_bare_days(user_message: str) -> int | None:
+    match = _BARE_DAY_RE.match(user_message)
+    if not match:
+        return None
+    token = match.group(1).casefold()
+    return _BARE_DAY_WORDS[token] if token in _BARE_DAY_WORDS else int(token)
+
+
+def _merge_requests(prior: TripRequest | None, current: TripRequest, user_message: str = "") -> TripRequest:
+    """Merge a follow-up TripRequest into an incomplete prior TripRequest."""
+    if prior is None:
+        return current
+    prior_city = (prior.city or "").strip() or None
+    if prior_city is not None and prior.days is not None:
+        return current
+
+    merged_interests: list[str] = []
+    seen_interests: set[str] = set()
+    for item in (*prior.interests, *current.interests):
+        cleaned = item.strip()
+        key = cleaned.casefold()
+        if cleaned and key not in seen_interests:
+            seen_interests.add(key)
+            merged_interests.append(cleaned)
+
+    current_city = (current.city or "").strip() or None
+    days = current.days if current.days is not None else prior.days
+    if days is None and prior_city is not None and prior.days is None:
+        days = _parse_bare_days(user_message)
+
+    return TripRequest(
+        city=current_city if current_city is not None else prior_city,
+        days=days,
+        start_date=current.start_date if current.start_date is not None else prior.start_date,
+        interests=merged_interests,
+        pace=current.pace if current.pace != Pace.BALANCED else prior.pace,
+        budget=current.budget if current.budget is not None else prior.budget,
+    )
 
 
 def _cross_day_duplicates(days: list[Day]) -> tuple[list[Day], list[ValidationIssue], list[str]]:
@@ -67,6 +116,7 @@ class TravelAgentController:
         ask_model_fn: AskModelFn = ask_model,
         guide_fn: GuideFn | None = None,
         edit_fn: EditFn | None = None,
+        select_places_fn: SelectPlacesFn | None = None,
         mcp_client: MCPToolClient | None = None,
     ) -> None:
         self.classify_fn = classify_fn
@@ -78,6 +128,7 @@ class TravelAgentController:
         self.ask_model_fn = ask_model_fn
         self.guide_fn = guide_fn
         self.edit_fn = edit_fn
+        self.select_places_fn = select_places_fn
         self._mcp_client = mcp_client
 
     @classmethod
@@ -91,11 +142,16 @@ class TravelAgentController:
             **kwargs,
         )
 
-    def handle(self, user_message: str, existing_trip: Trip | None = None) -> AgentResponse:
+    def handle(
+        self,
+        user_message: str,
+        existing_trip: Trip | None = None,
+        existing_request: TripRequest | None = None,
+    ) -> AgentResponse:
         if self._mcp_client is not None:
             self._mcp_client.reset_turn()
         if not user_message.strip():
-            return check_missing_info(TripRequest())  # type: ignore[return-value]
+            return check_missing_info(existing_request or TripRequest())  # type: ignore[return-value]
         intent = self.classify_fn(user_message, existing_trip)
         if intent == Intent.OUT_OF_SCOPE:
             return AgentResponse(intent=intent, status=ResponseStatus.REFUSED, message=OUT_OF_SCOPE_MESSAGE)
@@ -114,9 +170,14 @@ class TravelAgentController:
                 intent=intent, status=ResponseStatus.NOT_IMPLEMENTED, trip=existing_trip,
                 message="Itinerary editing will be connected in Week 11. For now, I can generate a new 1–3 day Rome itinerary.",
             )
-        return self._handle_new_trip(user_message)
+        return self._handle_new_trip(user_message, existing_request=existing_request)
 
-    def _handle_new_trip(self, user_message: str) -> AgentResponse:
+    def _handle_new_trip(
+        self,
+        user_message: str,
+        *,
+        existing_request: TripRequest | None = None,
+    ) -> AgentResponse:
         try:
             request = self.extract_fn(user_message)
         except Exception as exc:
@@ -126,6 +187,7 @@ class TravelAgentController:
             )
         if request.city is not None:
             request = request.model_copy(update={"city": request.city.strip() or None})
+        request = _merge_requests(existing_request, request, user_message=user_message)
 
         try:
             early_reply = (
@@ -138,6 +200,9 @@ class TravelAgentController:
             places, warnings, not_found = search_places_with_fallback(request, search_fn=self.search_fn)
             if not_found is not None:
                 return not_found
+
+            if self.select_places_fn is not None:
+                places = self.select_places_fn(user_message, request, places)
 
             trip = self.generate_fn(request, places)
 

@@ -1,0 +1,1279 @@
+{
+  "rag_e1": {
+    "fixed_words": {
+      "name": "fixed_300w_minilm",
+      "chunking": "fixed_words",
+      "model_name": "all-MiniLM-L6-v2",
+      "num_chunks": 298,
+      "index_seconds": 26.83,
+      "avg_query_ms": 20.7,
+      "hit_rate_at_3": 1.0,
+      "mrr": 0.9375,
+      "refusal_accuracy": 0.0,
+      "cases": [
+        {
+          "test_id": "GD10",
+          "query": "What should I know about getting around Rome?",
+          "top_score": 0.6989,
+          "above_min_score": 4,
+          "top_results": [
+            {
+              "file_path": "travel_blog/rome_blog_ricksteves_itinerary.md",
+              "section": "",
+              "score": 0.6989
+            },
+            {
+              "file_path": "travel_blog/rome_blog_romewise_transport.md",
+              "section": "",
+              "score": 0.6728
+            },
+            {
+              "file_path": "travel_blog/rome_blog_romewise_transport.md",
+              "section": "",
+              "score": 0.6708
+            },
+            {
+              "file_path": "travel_blog/rome_blog_ricksteves_itinerary.md",
+              "section": "",
+              "score": 0.6467
+            }
+          ],
+          "expected_files": [
+            "official_guide/rome_wikivoyage_get_around.md",
+            "travel_blog/rome_blog_romewise_transport.md"
+          ],
+          "hit_at_3": 1.0,
+          "reciprocal_rank": 0.5
+        },
+        {
+          "test_id": "GD11",
+          "query": "How can I avoid pickpockets and street scams in Rome?",
+          "top_score": 0.7789,
+          "above_min_score": 4,
+          "top_results": [
+            {
+              "file_path": "travel_blog/rome_blog_fhtr_tourist_scams.md",
+              "section": "",
+              "score": 0.7789
+            },
+            {
+              "file_path": "community_forum/rome_reddit_italytravel_1thlxqn.md",
+              "section": "",
+              "score": 0.7541
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_stay_safe.md",
+              "section": "",
+              "score": 0.7451
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_stay_safe.md",
+              "section": "",
+              "score": 0.6683
+            }
+          ],
+          "expected_files": [
+            "official_guide/rome_wikivoyage_stay_safe.md",
+            "travel_blog/rome_blog_fhtr_tourist_scams.md",
+            "community_forum/rome_reddit_rome_1m4ebz5.md"
+          ],
+          "hit_at_3": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "test_id": "GD12",
+          "query": "Do you have rainy day tips for Rome?",
+          "top_score": 0.7458,
+          "above_min_score": 4,
+          "top_results": [
+            {
+              "file_path": "travel_blog/rome_blog_romewise_rainy_day.md",
+              "section": "",
+              "score": 0.7458
+            },
+            {
+              "file_path": "community_forum/rome_reddit_rome_177389e.md",
+              "section": "",
+              "score": 0.744
+            },
+            {
+              "file_path": "travel_blog/rome_blog_romewise_rainy_day.md",
+              "section": "",
+              "score": 0.7335
+            },
+            {
+              "file_path": "community_forum/rome_reddit_rome_177389e.md",
+              "section": "",
+              "score": 0.7325
+            }
+          ],
+          "expected_files": [
+            "travel_blog/rome_blog_romewise_rainy_day.md",
+            "travel_blog/rome_blog_fhtr_rainy_day.md",
+            "community_forum/rome_reddit_rome_177389e.md"
+          ],
+          "hit_at_3": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "test_id": "GD13",
+          "query": "What are the local food customs in Rome, like coffee and tipping?",
+          "top_score": 0.6704,
+          "above_min_score": 4,
+          "top_results": [
+            {
+              "file_path": "travel_blog/rome_blog_romewise_food_customs.md",
+              "section": "",
+              "score": 0.6704
+            },
+            {
+              "file_path": "travel_blog/rome_blog_romewise_food_customs.md",
+              "section": "",
+              "score": 0.6462
+            },
+            {
+              "file_path": "travel_blog/rome_blog_romewise_food_customs.md",
+              "section": "",
+              "score": 0.6453
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_eat.md",
+              "section": "",
+              "score": 0.6349
+            }
+          ],
+          "expected_files": [
+            "travel_blog/rome_blog_romewise_food_customs.md",
+            "official_guide/rome_wikivoyage_eat.md"
+          ],
+          "hit_at_3": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "test_id": "GD14",
+          "query": "What etiquette should I follow in Rome, for example on buses or when visiting churches?",
+          "top_score": 0.7384,
+          "above_min_score": 4,
+          "top_results": [
+            {
+              "file_path": "official_guide/rome_wikivoyage_respect.md",
+              "section": "",
+              "score": 0.7384
+            },
+            {
+              "file_path": "travel_blog/rome_blog_romewise_transport.md",
+              "section": "",
+              "score": 0.6707
+            },
+            {
+              "file_path": "community_forum/rome_reddit_rome_1sld0o3.md",
+              "section": "",
+              "score": 0.6561
+            },
+            {
+              "file_path": "travel_blog/rome_blog_ricksteves_itinerary.md",
+              "section": "",
+              "score": 0.6552
+            }
+          ],
+          "expected_files": [
+            "official_guide/rome_wikivoyage_respect.md",
+            "official_guide/rome_wikivoyage_see.md",
+            "official_guide/rome_wikivoyage_district_vatican.md"
+          ],
+          "hit_at_3": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "test_id": "GD15",
+          "query": "Which neighborhood is best to stay in for a first visit to Rome?",
+          "top_score": 0.7699,
+          "above_min_score": 4,
+          "top_results": [
+            {
+              "file_path": "travel_blog/rome_blog_fhtr_neighborhoods.md",
+              "section": "",
+              "score": 0.7699
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_see.md",
+              "section": "",
+              "score": 0.6439
+            },
+            {
+              "file_path": "travel_blog/rome_blog_fhtr_neighborhoods.md",
+              "section": "",
+              "score": 0.6285
+            },
+            {
+              "file_path": "community_forum/rome_reddit_italytravel_1peqb3d.md",
+              "section": "",
+              "score": 0.6175
+            }
+          ],
+          "expected_files": [
+            "travel_blog/rome_blog_fhtr_neighborhoods.md",
+            "official_guide/rome_wikivoyage_districts.md"
+          ],
+          "hit_at_3": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "test_id": "GD16",
+          "query": "Tell me about Trastevere. Is it worth going there in the evening?",
+          "top_score": 0.5259,
+          "above_min_score": 4,
+          "top_results": [
+            {
+              "file_path": "official_guide/rome_wikivoyage_district_trastevere.md",
+              "section": "",
+              "score": 0.5259
+            },
+            {
+              "file_path": "travel_blog/rome_blog_fhtr_trastevere.md",
+              "section": "",
+              "score": 0.5108
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_district_trastevere.md",
+              "section": "",
+              "score": 0.4889
+            },
+            {
+              "file_path": "travel_blog/rome_blog_fhtr_trastevere.md",
+              "section": "",
+              "score": 0.4822
+            }
+          ],
+          "expected_files": [
+            "travel_blog/rome_blog_fhtr_trastevere.md",
+            "official_guide/rome_wikivoyage_district_trastevere.md"
+          ],
+          "hit_at_3": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "test_id": "GD17",
+          "query": "How do I get from Fiumicino airport to the city centre?",
+          "top_score": 0.4817,
+          "above_min_score": 4,
+          "top_results": [
+            {
+              "file_path": "official_guide/rome_wikivoyage_get_in.md",
+              "section": "",
+              "score": 0.4817
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_get_in.md",
+              "section": "",
+              "score": 0.4535
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_district_vatican.md",
+              "section": "",
+              "score": 0.4387
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_get_in.md",
+              "section": "",
+              "score": 0.4279
+            }
+          ],
+          "expected_files": [
+            "official_guide/rome_wikivoyage_get_in.md",
+            "community_forum/rome_reddit_rome_1o1s89g.md"
+          ],
+          "hit_at_3": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "test_id": "GD18",
+          "query": "What should I know about getting around Lisbon?",
+          "top_score": 0.45,
+          "above_min_score": 3,
+          "top_results": [
+            {
+              "file_path": "community_forum/rome_reddit_italytravel_1peqb3d.md",
+              "section": "",
+              "score": 0.45
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_drink.md",
+              "section": "",
+              "score": 0.4229
+            },
+            {
+              "file_path": "community_forum/rome_reddit_rome_1sld0o3.md",
+              "section": "",
+              "score": 0.4054
+            },
+            {
+              "file_path": "travel_blog/rome_blog_fhtr_trastevere.md",
+              "section": "",
+              "score": 0.395
+            }
+          ],
+          "expect_refusal": true,
+          "refused_unfiltered": false
+        }
+      ]
+    },
+    "heading_aware": {
+      "name": "heading_aware_minilm",
+      "chunking": "heading_aware",
+      "model_name": "all-MiniLM-L6-v2",
+      "num_chunks": 874,
+      "index_seconds": 24.64,
+      "avg_query_ms": 20.0,
+      "hit_rate_at_3": 0.875,
+      "mrr": 0.875,
+      "refusal_accuracy": 0.0,
+      "cases": [
+        {
+          "test_id": "GD10",
+          "query": "What should I know about getting around Rome?",
+          "top_score": 0.7164,
+          "above_min_score": 4,
+          "top_results": [
+            {
+              "file_path": "travel_blog/rome_blog_romewise_transport.md",
+              "section": "Why walking may not be right for you",
+              "score": 0.7164
+            },
+            {
+              "file_path": "travel_blog/rome_blog_romewise_transport.md",
+              "section": "Romewise | Transport | How to use Rome transportation to explore",
+              "score": 0.7134
+            },
+            {
+              "file_path": "travel_blog/rome_blog_romewise_transport.md",
+              "section": "Other than walking, here all the options for getting around Rome:",
+              "score": 0.7043
+            },
+            {
+              "file_path": "community_forum/rome_reddit_rome_1sld0o3.md",
+              "section": "Original Post",
+              "score": 0.6963
+            }
+          ],
+          "expected_files": [
+            "official_guide/rome_wikivoyage_get_around.md",
+            "travel_blog/rome_blog_romewise_transport.md"
+          ],
+          "hit_at_3": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "test_id": "GD11",
+          "query": "How can I avoid pickpockets and street scams in Rome?",
+          "top_score": 0.8002,
+          "above_min_score": 4,
+          "top_results": [
+            {
+              "file_path": "travel_blog/rome_blog_fhtr_tourist_scams.md",
+              "section": "Let\u2019s begin with\u2026 our best tips to avoid being scammed or pickpocketed",
+              "score": 0.8002
+            },
+            {
+              "file_path": "travel_blog/rome_blog_fhtr_tourist_scams.md",
+              "section": "Let\u2019s begin with\u2026 our best tips to avoid being scammed or pickpocketed",
+              "score": 0.7914
+            },
+            {
+              "file_path": "travel_blog/rome_blog_fhtr_tourist_scams.md",
+              "section": "Let\u2019s begin with\u2026 our best tips to avoid being scammed or pickpocketed",
+              "score": 0.7646
+            },
+            {
+              "file_path": "travel_blog/rome_blog_fhtr_tourist_scams.md",
+              "section": "**The Gold Ring Scam (and its variations)**",
+              "score": 0.7574
+            }
+          ],
+          "expected_files": [
+            "official_guide/rome_wikivoyage_stay_safe.md",
+            "travel_blog/rome_blog_fhtr_tourist_scams.md",
+            "community_forum/rome_reddit_rome_1m4ebz5.md"
+          ],
+          "hit_at_3": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "test_id": "GD12",
+          "query": "Do you have rainy day tips for Rome?",
+          "top_score": 0.819,
+          "above_min_score": 4,
+          "top_results": [
+            {
+              "file_path": "travel_blog/rome_blog_romewise_rainy_day.md",
+              "section": "10 Things to do in Rome on a Rainy Day",
+              "score": 0.819
+            },
+            {
+              "file_path": "travel_blog/rome_blog_romewise_rainy_day.md",
+              "section": "To sum up\u2026",
+              "score": 0.8044
+            },
+            {
+              "file_path": "travel_blog/rome_blog_romewise_rainy_day.md",
+              "section": "Romewise | Weather | How to have fun in Rome on a rainy day",
+              "score": 0.8008
+            },
+            {
+              "file_path": "travel_blog/rome_blog_romewise_rainy_day.md",
+              "section": "10. Get Cozy in a Cafe or Wine bar",
+              "score": 0.7911
+            }
+          ],
+          "expected_files": [
+            "travel_blog/rome_blog_romewise_rainy_day.md",
+            "travel_blog/rome_blog_fhtr_rainy_day.md",
+            "community_forum/rome_reddit_rome_177389e.md"
+          ],
+          "hit_at_3": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "test_id": "GD13",
+          "query": "What are the local food customs in Rome, like coffee and tipping?",
+          "top_score": 0.8124,
+          "above_min_score": 4,
+          "top_results": [
+            {
+              "file_path": "travel_blog/rome_blog_romewise_food_customs.md",
+              "section": "To sum up\u2026",
+              "score": 0.8124
+            },
+            {
+              "file_path": "travel_blog/rome_blog_romewise_food_customs.md",
+              "section": "Italian Food Customs \u2013 How to Eat Like a Local in Rome",
+              "score": 0.8014
+            },
+            {
+              "file_path": "travel_blog/rome_blog_romewise_food_customs.md",
+              "section": "Types of restaurants in Rome",
+              "score": 0.761
+            },
+            {
+              "file_path": "travel_blog/rome_blog_romewise_food_customs.md",
+              "section": "Italian food customs \u2013 breakfasts",
+              "score": 0.7515
+            }
+          ],
+          "expected_files": [
+            "travel_blog/rome_blog_romewise_food_customs.md",
+            "official_guide/rome_wikivoyage_eat.md"
+          ],
+          "hit_at_3": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "test_id": "GD14",
+          "query": "What etiquette should I follow in Rome, for example on buses or when visiting churches?",
+          "top_score": 0.7267,
+          "above_min_score": 4,
+          "top_results": [
+            {
+              "file_path": "community_forum/rome_reddit_rome_1sld0o3.md",
+              "section": "Original Post",
+              "score": 0.7267
+            },
+            {
+              "file_path": "travel_blog/rome_blog_romewise_transport.md",
+              "section": "Romewise | Transport | How to use Rome transportation to explore",
+              "score": 0.6804
+            },
+            {
+              "file_path": "community_forum/rome_reddit_rome_1sld0o3.md",
+              "section": "Original Post",
+              "score": 0.6798
+            },
+            {
+              "file_path": "community_forum/rome_reddit_rome_1sld0o3.md",
+              "section": "Comment 2 (score: 2)",
+              "score": 0.6774
+            }
+          ],
+          "expected_files": [
+            "official_guide/rome_wikivoyage_respect.md",
+            "official_guide/rome_wikivoyage_see.md",
+            "official_guide/rome_wikivoyage_district_vatican.md"
+          ],
+          "hit_at_3": 0.0,
+          "reciprocal_rank": 0.0
+        },
+        {
+          "test_id": "GD15",
+          "query": "Which neighborhood is best to stay in for a first visit to Rome?",
+          "top_score": 0.8653,
+          "above_min_score": 4,
+          "top_results": [
+            {
+              "file_path": "travel_blog/rome_blog_fhtr_neighborhoods.md",
+              "section": "Choosing the best neighborhood for your vacation in Rome",
+              "score": 0.8653
+            },
+            {
+              "file_path": "travel_blog/rome_blog_fhtr_neighborhoods.md",
+              "section": "The bottom line (before you book)",
+              "score": 0.8334
+            },
+            {
+              "file_path": "travel_blog/rome_blog_fhtr_neighborhoods.md",
+              "section": "How to pick your holiday accommodation in Rome",
+              "score": 0.817
+            },
+            {
+              "file_path": "travel_blog/rome_blog_fhtr_neighborhoods.md",
+              "section": "The majority of landmarks are in the Centro Storico (\u201chistoric center\u201d)",
+              "score": 0.756
+            }
+          ],
+          "expected_files": [
+            "travel_blog/rome_blog_fhtr_neighborhoods.md",
+            "official_guide/rome_wikivoyage_districts.md"
+          ],
+          "hit_at_3": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "test_id": "GD16",
+          "query": "Tell me about Trastevere. Is it worth going there in the evening?",
+          "top_score": 0.613,
+          "above_min_score": 4,
+          "top_results": [
+            {
+              "file_path": "travel_blog/rome_blog_fhtr_trastevere.md",
+              "section": "**What to do once you\u2019re in Trastevere?**",
+              "score": 0.613
+            },
+            {
+              "file_path": "travel_blog/rome_blog_fhtr_trastevere.md",
+              "section": "**What to do once you\u2019re in Trastevere?**",
+              "score": 0.542
+            },
+            {
+              "file_path": "travel_blog/rome_blog_fhtr_trastevere.md",
+              "section": "**What to do once you\u2019re in Trastevere?**",
+              "score": 0.5354
+            },
+            {
+              "file_path": "travel_blog/rome_blog_fhtr_trastevere.md",
+              "section": "**What to do once you\u2019re in Trastevere?**",
+              "score": 0.518
+            }
+          ],
+          "expected_files": [
+            "travel_blog/rome_blog_fhtr_trastevere.md",
+            "official_guide/rome_wikivoyage_district_trastevere.md"
+          ],
+          "hit_at_3": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "test_id": "GD17",
+          "query": "How do I get from Fiumicino airport to the city centre?",
+          "top_score": 0.5804,
+          "above_min_score": 4,
+          "top_results": [
+            {
+              "file_path": "community_forum/rome_reddit_rome_1o1s89g.md",
+              "section": "Comment 8 (score: 1)",
+              "score": 0.5804
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_get_in.md",
+              "section": "By plane",
+              "score": 0.5506
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_get_in.md",
+              "section": "About Ciampino airport",
+              "score": 0.5438
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_district_vatican.md",
+              "section": "By plane",
+              "score": 0.515
+            }
+          ],
+          "expected_files": [
+            "official_guide/rome_wikivoyage_get_in.md",
+            "community_forum/rome_reddit_rome_1o1s89g.md"
+          ],
+          "hit_at_3": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "test_id": "GD18",
+          "query": "What should I know about getting around Lisbon?",
+          "top_score": 0.4185,
+          "above_min_score": 1,
+          "top_results": [
+            {
+              "file_path": "travel_blog/rome_blog_romewise_transport.md",
+              "section": "Why walking may not be right for you",
+              "score": 0.4185
+            },
+            {
+              "file_path": "community_forum/rome_reddit_italytravel_1peqb3d.md",
+              "section": "Comment 12 (score: 1)",
+              "score": 0.3914
+            },
+            {
+              "file_path": "community_forum/rome_reddit_italytravel_1peqb3d.md",
+              "section": "Comment 12 (score: 1)",
+              "score": 0.3899
+            },
+            {
+              "file_path": "travel_blog/rome_blog_fhtr_neighborhoods.md",
+              "section": "The majority of landmarks are in the Centro Storico (\u201chistoric center\u201d)",
+              "score": 0.3787
+            }
+          ],
+          "expect_refusal": true,
+          "refused_unfiltered": false
+        }
+      ]
+    },
+    "winner": "fixed_words"
+  },
+  "rag_e2": {
+    "all-MiniLM-L6-v2": {
+      "name": "fixed_300w_minilm",
+      "chunking": "fixed_words",
+      "model_name": "all-MiniLM-L6-v2",
+      "num_chunks": 298,
+      "index_seconds": 26.83,
+      "avg_query_ms": 20.7,
+      "hit_rate_at_3": 1.0,
+      "mrr": 0.9375,
+      "refusal_accuracy": 0.0,
+      "cases": [
+        {
+          "test_id": "GD10",
+          "query": "What should I know about getting around Rome?",
+          "top_score": 0.6989,
+          "above_min_score": 4,
+          "top_results": [
+            {
+              "file_path": "travel_blog/rome_blog_ricksteves_itinerary.md",
+              "section": "",
+              "score": 0.6989
+            },
+            {
+              "file_path": "travel_blog/rome_blog_romewise_transport.md",
+              "section": "",
+              "score": 0.6728
+            },
+            {
+              "file_path": "travel_blog/rome_blog_romewise_transport.md",
+              "section": "",
+              "score": 0.6708
+            },
+            {
+              "file_path": "travel_blog/rome_blog_ricksteves_itinerary.md",
+              "section": "",
+              "score": 0.6467
+            }
+          ],
+          "expected_files": [
+            "official_guide/rome_wikivoyage_get_around.md",
+            "travel_blog/rome_blog_romewise_transport.md"
+          ],
+          "hit_at_3": 1.0,
+          "reciprocal_rank": 0.5
+        },
+        {
+          "test_id": "GD11",
+          "query": "How can I avoid pickpockets and street scams in Rome?",
+          "top_score": 0.7789,
+          "above_min_score": 4,
+          "top_results": [
+            {
+              "file_path": "travel_blog/rome_blog_fhtr_tourist_scams.md",
+              "section": "",
+              "score": 0.7789
+            },
+            {
+              "file_path": "community_forum/rome_reddit_italytravel_1thlxqn.md",
+              "section": "",
+              "score": 0.7541
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_stay_safe.md",
+              "section": "",
+              "score": 0.7451
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_stay_safe.md",
+              "section": "",
+              "score": 0.6683
+            }
+          ],
+          "expected_files": [
+            "official_guide/rome_wikivoyage_stay_safe.md",
+            "travel_blog/rome_blog_fhtr_tourist_scams.md",
+            "community_forum/rome_reddit_rome_1m4ebz5.md"
+          ],
+          "hit_at_3": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "test_id": "GD12",
+          "query": "Do you have rainy day tips for Rome?",
+          "top_score": 0.7458,
+          "above_min_score": 4,
+          "top_results": [
+            {
+              "file_path": "travel_blog/rome_blog_romewise_rainy_day.md",
+              "section": "",
+              "score": 0.7458
+            },
+            {
+              "file_path": "community_forum/rome_reddit_rome_177389e.md",
+              "section": "",
+              "score": 0.744
+            },
+            {
+              "file_path": "travel_blog/rome_blog_romewise_rainy_day.md",
+              "section": "",
+              "score": 0.7335
+            },
+            {
+              "file_path": "community_forum/rome_reddit_rome_177389e.md",
+              "section": "",
+              "score": 0.7325
+            }
+          ],
+          "expected_files": [
+            "travel_blog/rome_blog_romewise_rainy_day.md",
+            "travel_blog/rome_blog_fhtr_rainy_day.md",
+            "community_forum/rome_reddit_rome_177389e.md"
+          ],
+          "hit_at_3": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "test_id": "GD13",
+          "query": "What are the local food customs in Rome, like coffee and tipping?",
+          "top_score": 0.6704,
+          "above_min_score": 4,
+          "top_results": [
+            {
+              "file_path": "travel_blog/rome_blog_romewise_food_customs.md",
+              "section": "",
+              "score": 0.6704
+            },
+            {
+              "file_path": "travel_blog/rome_blog_romewise_food_customs.md",
+              "section": "",
+              "score": 0.6462
+            },
+            {
+              "file_path": "travel_blog/rome_blog_romewise_food_customs.md",
+              "section": "",
+              "score": 0.6453
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_eat.md",
+              "section": "",
+              "score": 0.6349
+            }
+          ],
+          "expected_files": [
+            "travel_blog/rome_blog_romewise_food_customs.md",
+            "official_guide/rome_wikivoyage_eat.md"
+          ],
+          "hit_at_3": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "test_id": "GD14",
+          "query": "What etiquette should I follow in Rome, for example on buses or when visiting churches?",
+          "top_score": 0.7384,
+          "above_min_score": 4,
+          "top_results": [
+            {
+              "file_path": "official_guide/rome_wikivoyage_respect.md",
+              "section": "",
+              "score": 0.7384
+            },
+            {
+              "file_path": "travel_blog/rome_blog_romewise_transport.md",
+              "section": "",
+              "score": 0.6707
+            },
+            {
+              "file_path": "community_forum/rome_reddit_rome_1sld0o3.md",
+              "section": "",
+              "score": 0.6561
+            },
+            {
+              "file_path": "travel_blog/rome_blog_ricksteves_itinerary.md",
+              "section": "",
+              "score": 0.6552
+            }
+          ],
+          "expected_files": [
+            "official_guide/rome_wikivoyage_respect.md",
+            "official_guide/rome_wikivoyage_see.md",
+            "official_guide/rome_wikivoyage_district_vatican.md"
+          ],
+          "hit_at_3": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "test_id": "GD15",
+          "query": "Which neighborhood is best to stay in for a first visit to Rome?",
+          "top_score": 0.7699,
+          "above_min_score": 4,
+          "top_results": [
+            {
+              "file_path": "travel_blog/rome_blog_fhtr_neighborhoods.md",
+              "section": "",
+              "score": 0.7699
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_see.md",
+              "section": "",
+              "score": 0.6439
+            },
+            {
+              "file_path": "travel_blog/rome_blog_fhtr_neighborhoods.md",
+              "section": "",
+              "score": 0.6285
+            },
+            {
+              "file_path": "community_forum/rome_reddit_italytravel_1peqb3d.md",
+              "section": "",
+              "score": 0.6175
+            }
+          ],
+          "expected_files": [
+            "travel_blog/rome_blog_fhtr_neighborhoods.md",
+            "official_guide/rome_wikivoyage_districts.md"
+          ],
+          "hit_at_3": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "test_id": "GD16",
+          "query": "Tell me about Trastevere. Is it worth going there in the evening?",
+          "top_score": 0.5259,
+          "above_min_score": 4,
+          "top_results": [
+            {
+              "file_path": "official_guide/rome_wikivoyage_district_trastevere.md",
+              "section": "",
+              "score": 0.5259
+            },
+            {
+              "file_path": "travel_blog/rome_blog_fhtr_trastevere.md",
+              "section": "",
+              "score": 0.5108
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_district_trastevere.md",
+              "section": "",
+              "score": 0.4889
+            },
+            {
+              "file_path": "travel_blog/rome_blog_fhtr_trastevere.md",
+              "section": "",
+              "score": 0.4822
+            }
+          ],
+          "expected_files": [
+            "travel_blog/rome_blog_fhtr_trastevere.md",
+            "official_guide/rome_wikivoyage_district_trastevere.md"
+          ],
+          "hit_at_3": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "test_id": "GD17",
+          "query": "How do I get from Fiumicino airport to the city centre?",
+          "top_score": 0.4817,
+          "above_min_score": 4,
+          "top_results": [
+            {
+              "file_path": "official_guide/rome_wikivoyage_get_in.md",
+              "section": "",
+              "score": 0.4817
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_get_in.md",
+              "section": "",
+              "score": 0.4535
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_district_vatican.md",
+              "section": "",
+              "score": 0.4387
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_get_in.md",
+              "section": "",
+              "score": 0.4279
+            }
+          ],
+          "expected_files": [
+            "official_guide/rome_wikivoyage_get_in.md",
+            "community_forum/rome_reddit_rome_1o1s89g.md"
+          ],
+          "hit_at_3": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "test_id": "GD18",
+          "query": "What should I know about getting around Lisbon?",
+          "top_score": 0.45,
+          "above_min_score": 3,
+          "top_results": [
+            {
+              "file_path": "community_forum/rome_reddit_italytravel_1peqb3d.md",
+              "section": "",
+              "score": 0.45
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_drink.md",
+              "section": "",
+              "score": 0.4229
+            },
+            {
+              "file_path": "community_forum/rome_reddit_rome_1sld0o3.md",
+              "section": "",
+              "score": 0.4054
+            },
+            {
+              "file_path": "travel_blog/rome_blog_fhtr_trastevere.md",
+              "section": "",
+              "score": 0.395
+            }
+          ],
+          "expect_refusal": true,
+          "refused_unfiltered": false
+        }
+      ]
+    },
+    "BAAI/bge-base-en-v1.5": {
+      "name": "fixed_words_bge_base",
+      "chunking": "fixed_words",
+      "model_name": "BAAI/bge-base-en-v1.5",
+      "num_chunks": 298,
+      "index_seconds": 164.01,
+      "avg_query_ms": 60.1,
+      "hit_rate_at_3": 1.0,
+      "mrr": 1.0,
+      "refusal_accuracy": 0.0,
+      "cases": [
+        {
+          "test_id": "GD10",
+          "query": "What should I know about getting around Rome?",
+          "top_score": 0.7844,
+          "above_min_score": 4,
+          "top_results": [
+            {
+              "file_path": "travel_blog/rome_blog_romewise_transport.md",
+              "section": "",
+              "score": 0.7844
+            },
+            {
+              "file_path": "travel_blog/rome_blog_romewise_transport.md",
+              "section": "",
+              "score": 0.7654
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_get_around.md",
+              "section": "",
+              "score": 0.7651
+            },
+            {
+              "file_path": "travel_blog/rome_blog_romewise_transport.md",
+              "section": "",
+              "score": 0.7644
+            }
+          ],
+          "expected_files": [
+            "official_guide/rome_wikivoyage_get_around.md",
+            "travel_blog/rome_blog_romewise_transport.md"
+          ],
+          "hit_at_3": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "test_id": "GD11",
+          "query": "How can I avoid pickpockets and street scams in Rome?",
+          "top_score": 0.8523,
+          "above_min_score": 4,
+          "top_results": [
+            {
+              "file_path": "official_guide/rome_wikivoyage_stay_safe.md",
+              "section": "",
+              "score": 0.8523
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_stay_safe.md",
+              "section": "",
+              "score": 0.8293
+            },
+            {
+              "file_path": "community_forum/rome_reddit_italytravel_1thlxqn.md",
+              "section": "",
+              "score": 0.8177
+            },
+            {
+              "file_path": "travel_blog/rome_blog_fhtr_tourist_scams.md",
+              "section": "",
+              "score": 0.8176
+            }
+          ],
+          "expected_files": [
+            "official_guide/rome_wikivoyage_stay_safe.md",
+            "travel_blog/rome_blog_fhtr_tourist_scams.md",
+            "community_forum/rome_reddit_rome_1m4ebz5.md"
+          ],
+          "hit_at_3": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "test_id": "GD12",
+          "query": "Do you have rainy day tips for Rome?",
+          "top_score": 0.8175,
+          "above_min_score": 4,
+          "top_results": [
+            {
+              "file_path": "travel_blog/rome_blog_fhtr_rainy_day.md",
+              "section": "",
+              "score": 0.8175
+            },
+            {
+              "file_path": "travel_blog/rome_blog_romewise_rainy_day.md",
+              "section": "",
+              "score": 0.8122
+            },
+            {
+              "file_path": "travel_blog/rome_blog_romewise_rainy_day.md",
+              "section": "",
+              "score": 0.8111
+            },
+            {
+              "file_path": "community_forum/rome_reddit_rome_177389e.md",
+              "section": "",
+              "score": 0.8046
+            }
+          ],
+          "expected_files": [
+            "travel_blog/rome_blog_romewise_rainy_day.md",
+            "travel_blog/rome_blog_fhtr_rainy_day.md",
+            "community_forum/rome_reddit_rome_177389e.md"
+          ],
+          "hit_at_3": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "test_id": "GD13",
+          "query": "What are the local food customs in Rome, like coffee and tipping?",
+          "top_score": 0.7313,
+          "above_min_score": 4,
+          "top_results": [
+            {
+              "file_path": "travel_blog/rome_blog_romewise_food_customs.md",
+              "section": "",
+              "score": 0.7313
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_eat.md",
+              "section": "",
+              "score": 0.7198
+            },
+            {
+              "file_path": "travel_blog/rome_blog_romewise_food_customs.md",
+              "section": "",
+              "score": 0.7192
+            },
+            {
+              "file_path": "travel_blog/rome_blog_romewise_food_customs.md",
+              "section": "",
+              "score": 0.7156
+            }
+          ],
+          "expected_files": [
+            "travel_blog/rome_blog_romewise_food_customs.md",
+            "official_guide/rome_wikivoyage_eat.md"
+          ],
+          "hit_at_3": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "test_id": "GD14",
+          "query": "What etiquette should I follow in Rome, for example on buses or when visiting churches?",
+          "top_score": 0.8034,
+          "above_min_score": 4,
+          "top_results": [
+            {
+              "file_path": "official_guide/rome_wikivoyage_respect.md",
+              "section": "",
+              "score": 0.8034
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_get_around.md",
+              "section": "",
+              "score": 0.7348
+            },
+            {
+              "file_path": "travel_blog/rome_blog_romewise_transport.md",
+              "section": "",
+              "score": 0.7324
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_see.md",
+              "section": "",
+              "score": 0.7274
+            }
+          ],
+          "expected_files": [
+            "official_guide/rome_wikivoyage_respect.md",
+            "official_guide/rome_wikivoyage_see.md",
+            "official_guide/rome_wikivoyage_district_vatican.md"
+          ],
+          "hit_at_3": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "test_id": "GD15",
+          "query": "Which neighborhood is best to stay in for a first visit to Rome?",
+          "top_score": 0.7656,
+          "above_min_score": 4,
+          "top_results": [
+            {
+              "file_path": "travel_blog/rome_blog_fhtr_neighborhoods.md",
+              "section": "",
+              "score": 0.7656
+            },
+            {
+              "file_path": "travel_blog/rome_blog_fhtr_neighborhoods.md",
+              "section": "",
+              "score": 0.759
+            },
+            {
+              "file_path": "travel_blog/rome_blog_fhtr_neighborhoods.md",
+              "section": "",
+              "score": 0.7551
+            },
+            {
+              "file_path": "travel_blog/rome_blog_ricksteves_itinerary.md",
+              "section": "",
+              "score": 0.7149
+            }
+          ],
+          "expected_files": [
+            "travel_blog/rome_blog_fhtr_neighborhoods.md",
+            "official_guide/rome_wikivoyage_districts.md"
+          ],
+          "hit_at_3": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "test_id": "GD16",
+          "query": "Tell me about Trastevere. Is it worth going there in the evening?",
+          "top_score": 0.7695,
+          "above_min_score": 4,
+          "top_results": [
+            {
+              "file_path": "travel_blog/rome_blog_fhtr_trastevere.md",
+              "section": "",
+              "score": 0.7695
+            },
+            {
+              "file_path": "travel_blog/rome_blog_fhtr_neighborhoods.md",
+              "section": "",
+              "score": 0.7617
+            },
+            {
+              "file_path": "travel_blog/rome_blog_fhtr_trastevere.md",
+              "section": "",
+              "score": 0.7478
+            },
+            {
+              "file_path": "travel_blog/rome_blog_fhtr_trastevere.md",
+              "section": "",
+              "score": 0.7408
+            }
+          ],
+          "expected_files": [
+            "travel_blog/rome_blog_fhtr_trastevere.md",
+            "official_guide/rome_wikivoyage_district_trastevere.md"
+          ],
+          "hit_at_3": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "test_id": "GD17",
+          "query": "How do I get from Fiumicino airport to the city centre?",
+          "top_score": 0.7715,
+          "above_min_score": 4,
+          "top_results": [
+            {
+              "file_path": "official_guide/rome_wikivoyage_get_in.md",
+              "section": "",
+              "score": 0.7715
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_get_in.md",
+              "section": "",
+              "score": 0.7306
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_get_in.md",
+              "section": "",
+              "score": 0.7302
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_get_in.md",
+              "section": "",
+              "score": 0.7005
+            }
+          ],
+          "expected_files": [
+            "official_guide/rome_wikivoyage_get_in.md",
+            "community_forum/rome_reddit_rome_1o1s89g.md"
+          ],
+          "hit_at_3": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "test_id": "GD18",
+          "query": "What should I know about getting around Lisbon?",
+          "top_score": 0.6449,
+          "above_min_score": 4,
+          "top_results": [
+            {
+              "file_path": "travel_blog/rome_blog_romewise_transport.md",
+              "section": "",
+              "score": 0.6449
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_get_around.md",
+              "section": "",
+              "score": 0.6307
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_get_around.md",
+              "section": "",
+              "score": 0.6305
+            },
+            {
+              "file_path": "travel_blog/rome_blog_romewise_transport.md",
+              "section": "",
+              "score": 0.6302
+            }
+          ],
+          "expect_refusal": true,
+          "refused_unfiltered": false
+        }
+      ]
+    }
+  }
+}

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import inspect
 from collections.abc import Callable, Sequence
 from typing import Any
 
@@ -12,9 +13,19 @@ from src.rag.retrieval import retrieve_travel_notes
 from .models import AgentResponse, Intent, ResponseStatus
 
 RetrieveNotesFn = Callable[..., dict[str, Any]]
-AskModelFn = Callable[[str], str]
+AskModelFn = Callable[..., str]
 
 INSUFFICIENT_CONTEXT_MARKER = "INSUFFICIENT_LOCAL_CONTEXT"
+GUIDE_SYSTEM_PROMPT = (
+    "You are Gate5, a helpful travel assistant answering questions strictly from verified local travel notes.\n\n"
+    "Rules:\n"
+    "- Answer using ONLY the retrieved passages in the user message.\n"
+    "- Cite the source title or URL for your main points.\n"
+    "- Do NOT invent ticket prices, live schedules, current strikes, or facts not present in the passages.\n"
+    "- If the passages are about a different city or do not actually answer the user's question, "
+    f"reply with exactly: {INSUFFICIENT_CONTEXT_MARKER}\n"
+    "- Keep the answer clear, practical, and concise.\n"
+)
 INSUFFICIENT_CONTEXT_MESSAGE = (
     "I don't have verified local travel notes that cover this question, so I won't guess or invent "
     "tips, prices, or schedules. I currently have local guides for general Rome travel advice "
@@ -41,19 +52,19 @@ def format_rag_context(results: Sequence[dict[str, Any]]) -> str:
 
 
 def build_guide_prompt(question: str, results: Sequence[dict[str, Any]]) -> str:
-    """Build a strict grounded Q&A prompt using only retrieved travel notes."""
+    """Build the user message containing retrieved travel notes and the user's question."""
     context = format_rag_context(results)
-    return (
-        "You are Gate5, a helpful travel assistant answering questions strictly from verified local travel notes.\n\n"
-        "Rules:\n"
-        "- Answer using ONLY the retrieved passages below.\n"
-        "- Cite the source title or URL for your main points.\n"
-        "- Do NOT invent ticket prices, live schedules, current strikes, or facts not present in the passages.\n"
-        "- If the passages are about a different city or do not actually answer the user's question, "
-        f"reply with exactly: {INSUFFICIENT_CONTEXT_MARKER}\n"
-        "- Keep the answer clear, practical, and concise.\n\n"
-        f"Retrieved passages:\n{context}\n\n"
-        f"User question:\n{question}\n"
+    return f"Retrieved passages:\n{context}\n\nUser question:\n{question}"
+
+
+def _accepts_system_prompt(ask_fn: AskModelFn) -> bool:
+    try:
+        params = inspect.signature(ask_fn).parameters.values()
+    except (TypeError, ValueError):
+        return False
+    return any(
+        p.name == "system_prompt" or p.kind == inspect.Parameter.VAR_KEYWORD
+        for p in params
     )
 
 
@@ -108,9 +119,14 @@ def answer_guide_question(
             message=INSUFFICIENT_CONTEXT_MESSAGE,
         )
 
-    prompt = build_guide_prompt(user_message, results)
+    user_prompt = build_guide_prompt(user_message, results)
     try:
-        answer = (ask_fn(prompt) or "").strip()
+        raw = (
+            ask_fn(user_prompt, system_prompt=GUIDE_SYSTEM_PROMPT)
+            if _accepts_system_prompt(ask_fn)
+            else ask_fn(f"{GUIDE_SYSTEM_PROMPT}\n\n{user_prompt}")
+        )
+        answer = (raw or "").strip()
     except Exception as exc:
         return AgentResponse(
             intent=Intent.GUIDE_QUESTION,
