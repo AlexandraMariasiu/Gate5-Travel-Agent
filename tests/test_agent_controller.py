@@ -263,3 +263,45 @@ def test_cli_main_mcp_flag_uses_prewarmed_mcp_client_and_closes(monkeypatch):
 
     cli.main(["--mcp"])
     assert events == ["init:prewarm=True", "enter", "chat:mcp=True", "exit"]
+
+
+def test_slm_order_reaches_the_itinerary():
+    from src.places.place_service import search_places
+
+    places = search_places("Rome", ["history"])
+    slm_order = list(reversed(places))
+    controller = TravelAgentController(
+        classify_fn=lambda message, trip: Intent.NEW_TRIP,
+        extract_fn=lambda message: TripRequest(city="Rome", days=1, interests=["history"]),
+        search_fn=lambda *args, **kwargs: places,
+        generate_fn=generate_itinerary,
+        select_places_fn=lambda message, request, found: slm_order,
+    )
+
+    response = controller.handle("1 day in Rome, I love history")
+
+    assert response.trip.days[0].activities[0].name == slm_order[0].name
+
+
+def test_generate_fn_without_keep_order_still_works_with_slm():
+    calls = []
+
+    def old_generate(request, places):
+        calls.append([p.name for p in places])
+        return generate_itinerary(request, places)
+
+    from src.places.place_service import search_places
+
+    places = search_places("Rome", ["history"])
+    controller = TravelAgentController(
+        classify_fn=lambda message, trip: Intent.NEW_TRIP,
+        extract_fn=lambda message: TripRequest(city="Rome", days=1, interests=["history"]),
+        search_fn=lambda *args, **kwargs: places,
+        generate_fn=old_generate,
+        select_places_fn=lambda message, request, found: list(found),
+    )
+
+    response = controller.handle("1 day in Rome")
+
+    assert response.trip is not None
+    assert len(calls) == 1

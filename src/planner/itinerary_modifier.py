@@ -221,6 +221,16 @@ def _similar_places(name: str, places: list[Place], limit: int = 3) -> list[str]
 def _search_candidates(
     search_fn: SearchFn, city: str, edit: EditRequest, near: Optional[Place]
 ) -> list[Place]:
+    found = _search_by_filters(search_fn, city, edit, near)
+    # "near the Pantheon": the landmark itself is never the place to add
+    if near is not None:
+        found = [place for place in found if _key(place) != _key(near)]
+    return found
+
+
+def _search_by_filters(
+    search_fn: SearchFn, city: str, edit: EditRequest, near: Optional[Place]
+) -> list[Place]:
     kwargs = {"indoor": edit.indoor}
     if near is not None:
         kwargs.update(near=near, max_distance_km=NEAR_RADIUS_KM)

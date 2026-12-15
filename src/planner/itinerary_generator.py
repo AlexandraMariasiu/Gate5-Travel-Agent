@@ -41,7 +41,10 @@ def _score(place: Place, interests: list[str]) -> int:
     return score
 
 
-def _rank_places(places: list[Place], request: TripRequest) -> list[Place]:
+def _rank_places(places: list[Place], request: TripRequest, keep_order: bool = False) -> list[Place]:
+    if keep_order:
+        return [place for place in places if place.city.lower() == request.city.lower()]
+
     rows = []
     for index, place in enumerate(places):
         if place.city.lower() == request.city.lower():
@@ -115,7 +118,7 @@ def _build_day(day_number: int, remaining: list[Place], request: TripRequest, ma
     return day, used
 
 
-def generate_itinerary(request: TripRequest, places:list[Place])->Trip:
+def generate_itinerary(request: TripRequest, places:list[Place], keep_order: bool = False)->Trip:
     if not request.city:
         raise ValueError("Missing city: ask the user where they want to go.")
 
@@ -125,7 +128,7 @@ def generate_itinerary(request: TripRequest, places:list[Place])->Trip:
     if not 1<=request.days<=3:
         raise ValueError("Only trips of 1-3 days are supported.")
 
-    ranked = _rank_places(places, request)
+    ranked = _rank_places(places, request, keep_order)
     if not ranked:
         raise ValueError(f"No places available for {request.city}.")
 

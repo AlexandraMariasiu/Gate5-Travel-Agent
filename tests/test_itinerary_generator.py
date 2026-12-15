@@ -252,3 +252,16 @@ def test_name_match_needs_a_whole_word():
     request = TripRequest(city="Rome", days=1, interests=["art"], pace="relaxed")
     trip = generate_itinerary(request, candidates)
     assert trip.days[0].activities[0].name == "Art Gallery"
+
+def test_keep_order_follows_the_given_order():
+    from src.places.place_service import search_places
+
+    request = TripRequest(city="Rome", days=1, interests=["history"])
+    places = search_places("Rome", ["history"])
+    chosen = list(reversed(places))
+
+    default = generate_itinerary(request, chosen)
+    kept = generate_itinerary(request, chosen, keep_order=True)
+
+    assert [a.name for a in kept.days[0].activities][0] == chosen[0].name
+    assert [a.name for a in default.days[0].activities] != [a.name for a in kept.days[0].activities]

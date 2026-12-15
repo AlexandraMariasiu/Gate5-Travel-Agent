@@ -34,6 +34,19 @@ def find_named_place(user_message: str, places: list, trip: Trip) -> str | None:
         named.append(place.name)
     return named[0] if len(named) == 1 else None
 
+def description_as_filters(edit_request: EditRequest, user_message: str, places: list) -> EditRequest:
+    name = edit_request.place_name
+    if not name or name not in user_message or name != name.lower():
+        return edit_request
+    if any(place.name.casefold() == name.casefold() for place in places):
+        return edit_request
+    update = {"place_name": None, "category": edit_request.category or name}
+    if "indoor" in name:
+        update["indoor"] = True
+    elif "outdoor" in name:
+        update["indoor"] = False
+    return edit_request.model_copy(update=update)
+
 
 ExtractEditFn = Callable[[str, Trip | None], EditRequest]
 
@@ -92,12 +105,9 @@ def make_edit_fn(
                 return city_places
             return search_fn(city, interests, **filters)
 
-        if (
-            edit_request.place_name is None
-            and edit_request.action in (EditAction.ADD_ACTIVITY, EditAction.REPLACE_ACTIVITY)
-            and edit_request.category is None
-            and edit_request.indoor is None
-            and edit_request.near_place is None
+        edit_request = description_as_filters(edit_request, user_message, city_places)
+        if edit_request.place_name is None and edit_request.action in (
+            EditAction.ADD_ACTIVITY, EditAction.REPLACE_ACTIVITY
         ):
             named = find_named_place(user_message, city_places, existing_trip)
             if named:
