@@ -94,6 +94,17 @@ def test_ask_model_without_system_prompt(mock_create):
     assert mock_create.call_args.kwargs["messages"] == [
         {"role": "user", "content": "Hello"}
     ]
+    assert "max_tokens" not in mock_create.call_args.kwargs
+
+
+@patch("src.models.slm_client.client.chat.completions.create")
+def test_ask_model_with_max_tokens(mock_create):
+    mock_create.return_value.choices[0].message.content = "Rome"
+
+    result = ask_model("Hello", max_tokens=200)
+
+    assert result == "Rome"
+    assert mock_create.call_args.kwargs["max_tokens"] == 200
 
 @pytest.mark.parametrize(
     "env_value, expected",

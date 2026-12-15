@@ -305,3 +305,43 @@ def test_generate_fn_without_keep_order_still_works_with_slm():
 
     assert response.trip is not None
     assert len(calls) == 1
+
+
+def test_controller_uses_injected_explain_fn_and_attaches_sources():
+    seen = {}
+
+    def fake_explainer(msg, trip, places, *, request=None, issues=()):
+        seen["msg"] = msg
+        seen["city"] = trip.city
+        seen["places_count"] = len(places)
+        seen["request"] = request
+        return (
+            "Day 1 blends ancient history around the Colosseum with nearby highlights.",
+            [{"title": "Wikivoyage Rome: See", "source_type": "official_guide", "source_url": "https://en.wikivoyage.org/wiki/Rome#See"}],
+        )
+
+    res = _ctrl(
+        TripRequest(city="Rome", days=1, pace=Pace.RELAXED, interests=["history"]),
+        explain_fn=fake_explainer,
+    ).handle("1 relaxed history day in Rome")
+
+    assert res.status == ResponseStatus.OK
+    assert res.trip is not None
+    assert res.message == "Day 1 blends ancient history around the Colosseum with nearby highlights."
+    assert len(res.sources) == 1 and res.sources[0]["title"] == "Wikivoyage Rome: See"
+    assert seen["city"] == "Rome" and seen["places_count"] > 0
+
+
+def test_controller_falls_back_when_explain_fn_fails():
+    def broken_explainer(*_args, **_kwargs):
+        raise RuntimeError("explainer crashed")
+
+    res = _ctrl(
+        TripRequest(city="Rome", days=1, pace=Pace.RELAXED),
+        explain_fn=broken_explainer,
+    ).handle("1 relaxed day in Rome")
+
+    assert res.status == ResponseStatus.OK
+    assert res.trip is not None
+    assert "Planned a 1-day relaxed itinerary for Rome" in res.message
+    assert res.sources == []

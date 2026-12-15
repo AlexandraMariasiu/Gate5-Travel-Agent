@@ -15,6 +15,7 @@ from .edge_cases import SearchPlacesFn, check_missing_info, check_unrealistic_re
 from .guardrails import ValidateDayFn, enforce_allow_list, repair_day
 from .guide_qa import AskModelFn, RetrieveNotesFn, answer_guide_question
 from .intents import classify_intent
+from .itinerary_explainer import build_fallback_summary
 from .mcp_client import MCPToolClient, MCPToolError
 from .models import AgentResponse, Intent, ResponseStatus
 
@@ -24,6 +25,7 @@ GenerateFn = Callable[[TripRequest, list[Place]], Trip]
 GuideFn = Callable[[str], AgentResponse]
 EditFn = Callable[[str, Trip | None], AgentResponse]
 SelectPlacesFn = Callable[[str, TripRequest, Sequence[Place]], list[Place]]
+ExplainFn = Callable[..., str | tuple[str, list[dict[str, Any]]]]
 
 OUT_OF_SCOPE_MESSAGE = (
     "I can't check live strikes, protests, real-time schedules, or live prices, and I can't make "
@@ -118,6 +120,7 @@ class TravelAgentController:
         guide_fn: GuideFn | None = None,
         edit_fn: EditFn | None = None,
         select_places_fn: SelectPlacesFn | None = None,
+        explain_fn: ExplainFn | None = None,
         mcp_client: MCPToolClient | None = None,
     ) -> None:
         self.classify_fn = classify_fn
@@ -130,6 +133,7 @@ class TravelAgentController:
         self.guide_fn = guide_fn
         self.edit_fn = edit_fn
         self.select_places_fn = select_places_fn
+        self.explain_fn = explain_fn
         self._mcp_client = mcp_client
 
     @classmethod
@@ -248,14 +252,31 @@ class TravelAgentController:
         history = [*trip.history, "repaired"] if repaired_any else list(trip.history)
         final_trip = trip.model_copy(update={"days": repaired_days, "history": history})
 
-        stops = sum(len(d.activities) for d in final_trip.days)
-        summary = f"Planned a {len(final_trip.days)}-day {final_trip.pace.value} itinerary for {final_trip.city} with {stops} verified stops."
-        if any(i.severity == "error" for i in all_issues):
-            summary += " Some schedule issues could not be automatically resolved; see warnings."
+        summary = build_fallback_summary(final_trip, all_issues)
+        sources: list[dict[str, Any]] = []
+        if self.explain_fn is not None:
+            try:
+                explained = self.explain_fn(
+                    user_message,
+                    final_trip,
+                    places,
+                    request=request,
+                    issues=all_issues,
+                )
+                if isinstance(explained, tuple):
+                    text, explained_sources = explained
+                    if isinstance(text, str) and text.strip():
+                        summary = text.strip()
+                        sources = list(explained_sources or [])
+                elif isinstance(explained, str) and explained.strip():
+                    summary = explained.strip()
+            except Exception:
+                summary = build_fallback_summary(final_trip, all_issues)
+                sources = []
 
         return AgentResponse(
             intent=Intent.NEW_TRIP, status=ResponseStatus.OK, message=summary,
-            trip=final_trip, request=request, issues=all_issues, warnings=warnings,
+            trip=final_trip, request=request, issues=all_issues, warnings=warnings, sources=sources,
         )
 
 

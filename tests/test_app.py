@@ -240,6 +240,7 @@ def test_controller_runs_tools_over_mcp_with_edit_support(app, monkeypatch):
     assert controller.search_fn == controller._mcp_client.search_places
     assert controller.validate_day_fn == controller._mcp_client.validate_day
     assert controller.edit_fn is not None
+    assert controller.explain_fn is not None
 
 
 def test_edit_reply_shows_summary_and_updates_sidebar(app, monkeypatch):
