@@ -25,9 +25,14 @@ def test_search_places_matches_categories_case_insensitively():
 
 def test_search_places_matches_names_case_insensitively():
     vatican_places = search_places("Rome", ["vatican"])
+    vatican_city_places = search_places("Rome", ["Vatican City"])
     pantheon = search_places("Rome", ["PANTHEON"])
 
     assert {place.name for place in vatican_places} == {
+        "Vatican Museums",
+        "Saint Peter's Basilica",
+    }
+    assert {place.name for place in vatican_city_places} == {
         "Vatican Museums",
         "Saint Peter's Basilica",
     }

@@ -3,6 +3,7 @@ import re
 from datetime import timedelta
 
 from src.places.geo import haversine_distance_km, walking_time_minutes
+from src.places.place_service import interest_matches_place
 from src.schemas import Activity, Day, HoursStatus, Pace, Place, Trip, TripRequest, ValidationIssue
 
 STOPS_PER_DAY = {
@@ -26,17 +27,9 @@ def _to_hhmm(minutes: int) -> str:
 
 
 def _score(place: Place, interests: list[str]) -> int:
-    place_tags = [tag.lower() for tag in place.interest_tags]
-    place_tags.append(place.category.lower())
-    name = place.name.lower()
-
     score = 0
     for interest in interests:
-        interest = interest.lower().strip()
-        if not interest:
-            continue
-        in_name = re.search(rf"\b{re.escape(interest)}\b", name) is not None
-        if interest in place_tags or in_name:
+        if interest and interest.strip() and interest_matches_place(interest, place):
             score += 1
     return score
 

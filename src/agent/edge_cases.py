@@ -3,7 +3,8 @@ import re
 from collections.abc import Callable, Iterable, Sequence
 
 from src.config import PROTOTYPE_CITY
-from src.places.place_service import search_places
+from src.places.place_service import interest_matches_place, search_places
+from src.planner.itinerary_generator import STOPS_PER_DAY
 from src.schemas import Place, TripRequest
 
 from .models import AgentResponse, Intent, ResponseStatus
@@ -140,9 +141,31 @@ def search_places_with_fallback(
     places = list(search_fn(city, interests or None))
 
     if places:
-        tags = {t.casefold() for p in places for t in (*p.interest_tags, p.category)}
-        unmatched = [i for i in interests if i.casefold() not in tags]
+        unmatched = [
+            interest
+            for interest in interests
+            if not any(interest_matches_place(interest, place) for place in places)
+        ]
         warnings = [f"No verified places in {city} matched {', '.join(unmatched)}, so no unverified venues were added."] if unmatched else []
+
+        if interests:
+            broad_tags = {t.casefold() for p in places for t in (*p.interest_tags, p.category)}
+            has_broad_interest = any(i.casefold() in broad_tags for i in interests)
+            target_stops = (request.days or 1) * STOPS_PER_DAY[request.pace]
+            too_few_for_days = request.days is not None and len(places) < request.days
+            too_few_specific = not has_broad_interest and len(places) < target_stops
+            if too_few_for_days or too_few_specific:
+                all_city = list(search_fn(city, None))
+                existing_keys = {(p.provider, p.provider_id) for p in places}
+                extras = [p for p in all_city if (p.provider, p.provider_id) not in existing_keys]
+                if extras:
+                    matched_count = len(places)
+                    places = [*places, *extras]
+                    warnings.append(
+                        f"Only {matched_count} verified place(s) in {city} specifically matched "
+                        f"{', '.join(interests)}; added other verified {city} places to complete the itinerary."
+                    )
+
         return places, warnings, None
 
     if interests:

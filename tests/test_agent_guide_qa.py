@@ -138,6 +138,7 @@ def test_answer_guide_question_handles_errors_gracefully():
 
 def test_controller_routes_guide_question_to_rag_and_tripstate_keeps_sources():
     ctrl = TravelAgentController(
+        classify_fn=lambda _m, _t=None: Intent.GUIDE_QUESTION,
         retrieve_notes_fn=lambda q, **_: {"status": "ok", "results": SAMPLE_CHUNKS[:1]},
         ask_model_fn=lambda _prompt: "Validate your ticket on ATAC buses (Rome Wikivoyage).",
     )

@@ -213,3 +213,20 @@ def test_explain_itinerary_appends_unresolved_issue_caveat_and_supports_one_arg_
     )
     assert seen_prompts and ITINERARY_EXPLAINER_SYSTEM_PROMPT in seen_prompts[0]
     assert "could not be automatically resolved" in text
+
+
+def test_build_prompt_explicitly_marks_empty_days_and_forbids_hallucinated_notes():
+    trip, req, places = _sample_trip_and_places()
+    trip_with_empty = trip.model_copy(
+        update={"days": [*trip.days, Day(day_number=2, activities=[])]}
+    )
+    prompt = build_itinerary_explanation_prompt(
+        "2 days in Rome",
+        trip_with_empty,
+        places,
+        request=req,
+    )
+    assert "Day 2:\n- (no stops scheduled for this day)" in prompt
+    lower_sys = ITINERARY_EXPLAINER_SYSTEM_PROMPT.lower()
+    assert "no stops scheduled" in lower_sys
+    assert "skip" in lower_sys

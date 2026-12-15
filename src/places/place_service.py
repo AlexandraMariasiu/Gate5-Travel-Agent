@@ -1,5 +1,6 @@
 import json
 import math
+import re
 from pathlib import Path
 from typing import Iterable
 
@@ -9,6 +10,33 @@ from src.schemas import Place, PlaceDataset, Provider
 
 ROOT = Path(__file__).resolve().parents[2]
 DATASET_PATH = ROOT / "data" / "places.json"
+
+_INTEREST_STOPWORDS = frozenset({
+    "city", "town", "area", "district", "quarter", "neighborhood", "neighbourhood",
+    "trip", "tour", "visit", "place", "places", "local", "good", "best", "nice",
+    "the", "and", "for", "with", "near", "around", "about", "rome",
+})
+_WORD_RE = re.compile(r"[a-z0-9']+")
+
+
+def interest_matches_place(interest: str, place: Place) -> bool:
+    """Return True if an interest matches a place by category, tag, name, or meaningful word token."""
+    cleaned = interest.strip().casefold()
+    if not cleaned:
+        return False
+    tags = {tag.casefold() for tag in place.interest_tags}
+    category = place.category.casefold()
+    name = place.name.casefold()
+    if cleaned == category or cleaned in tags or re.search(rf"\b{re.escape(cleaned)}\b", name) is not None:
+        return True
+
+    tokens = _WORD_RE.findall(cleaned)
+    if len(tokens) < 2:
+        return False
+
+    name_words = set(_WORD_RE.findall(name))
+    meaningful = [tok for tok in tokens if len(tok) >= 4 and tok not in _INTEREST_STOPWORDS]
+    return any(tok in tags or tok in name_words for tok in meaningful)
 
 
 def load_place_dataset(path: Path = DATASET_PATH) -> PlaceDataset:
@@ -70,11 +98,10 @@ def search_places(
         place
         for place in dataset.places
         if (
-            (not requested_interests or (
-                place.category.casefold() in requested_interests
-                or any(tag.casefold() in requested_interests for tag in place.interest_tags)
-                or any(interest in place.name.casefold() for interest in requested_interests)
-            ))
+            (
+                not requested_interests
+                or any(interest_matches_place(interest, place) for interest in requested_interests)
+            )
             and (
                 not requested_categories
                 or place.category.casefold() in requested_categories

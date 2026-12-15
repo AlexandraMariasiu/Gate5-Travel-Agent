@@ -1,79 +1,125 @@
-import json
-from pathlib import Path
-
 import pytest
 from pydantic import ValidationError
 
 from src.agent import AgentResponse, Intent, ResponseStatus, classify_intent
-from src.schemas import Activity, Day, Trip
+from src.agent.intents import (
+    INTENT_MAX_TOKENS,
+    INTENT_RESPONSE_FORMAT,
+    INTENT_SYSTEM_PROMPT,
+    build_intent_user_prompt,
+    parse_intent_response,
+)
+from src.schemas import Activity, Day, Trip, TripRequest
 
 
 @pytest.fixture
 def existing_trip():
-    act = Activity(provider="openstreetmap", provider_id="relation/1834818", name="Colosseum", start="09:00", end="11:00")
+    act = Activity(
+        provider="openstreetmap",
+        provider_id="relation/1834818",
+        name="Colosseum",
+        start="09:00",
+        end="11:00",
+    )
     return Trip(city="Rome", days=[Day(day_number=1, activities=[act])])
 
 
-@pytest.mark.parametrize(
-    ("message", "expected"),
-    [
-        # new_trip
-        ("Plan a two-day trip to Rome. I like history and local food, and I prefer a balanced pace.", Intent.NEW_TRIP),
-        ("I have four hours in Rome and want a relaxed, inexpensive afternoon.", Intent.NEW_TRIP),
-        ("Can you fit six museums into two hours: the Vatican Museums, Galleria Borghese, Museo Nazionale Romano, Palazzo Doria Pamphilj, Galleria Spada and Museo di Roma?", Intent.NEW_TRIP),
-        ("I want to visit Galleria Borghese on Monday morning.", Intent.NEW_TRIP),
-        ("Can you plan a trip for me?", Intent.NEW_TRIP),
-        ("Cheap one-day itinerary for Rome please, I'm a student on a tight budget.", Intent.NEW_TRIP),
-        ("Plan a 2-day trip to Rome for a rainy weekend.", Intent.NEW_TRIP),
-        ("   ", Intent.NEW_TRIP),
-        # guide_question
-        ("What should I know about getting around Rome?", Intent.GUIDE_QUESTION),
-        ("What are common tourist scams in Rome?", Intent.GUIDE_QUESTION),
-        ("Any tips for staying safe around Termini station?", Intent.GUIDE_QUESTION),
-        ("Tell me about the best neighborhoods in Rome.", Intent.GUIDE_QUESTION),
-        ("What food customs and tipping rules should I know in Rome?", Intent.GUIDE_QUESTION),
-        ("What to do on a rainy day in Rome?", Intent.GUIDE_QUESTION),
-        ("How do I buy a metro ticket in Rome?", Intent.GUIDE_QUESTION),
-        ("What etiquette should I follow in Rome, for example on buses or when visiting churches?", Intent.GUIDE_QUESTION),
-        # edit_trip
-        ("Replace my afternoon outdoor activity on Day 2 with something indoors. Keep the morning unchanged.", Intent.EDIT_TRIP),
-        ("Day 2 is too busy. Make it more relaxed without changing Day 1.", Intent.EDIT_TRIP),
-        ("Add the Museo dei Gladiatori Sommersi to Day 1 of my itinerary.", Intent.EDIT_TRIP),
-        ("Remove the Pantheon from Day 1.", Intent.EDIT_TRIP),
-        ("Make Day 2 more relaxed.", Intent.EDIT_TRIP),
-        # out_of_scope
-        ("Is there a metro strike in Rome today?", Intent.OUT_OF_SCOPE),
-        ("Are there any protests near the Colosseum right now?", Intent.OUT_OF_SCOPE),
-        ("How much does a Colosseum ticket cost right now?", Intent.OUT_OF_SCOPE),
-        ("What are today's flight prices to Rome?", Intent.OUT_OF_SCOPE),
-        ("Are there tickets available for Galleria Borghese tomorrow?", Intent.OUT_OF_SCOPE),
-        ("Book me a hotel in Rome.", Intent.OUT_OF_SCOPE),
-        ("Can you reserve a table at a restaurant in Trastevere?", Intent.OUT_OF_SCOPE),
-        ("Buy tickets for the Vatican Museums.", Intent.OUT_OF_SCOPE),
-        ("What is the weather in Rome right now?", Intent.OUT_OF_SCOPE),
-        ("What time is the next train to Florence?", Intent.OUT_OF_SCOPE),
-    ],
-)
-def test_classify_intent(message, expected):
-    assert classify_intent(message) == expected
+def test_blank_message_short_circuits_without_calling_slm():
+    called = False
+
+    def spy(*_args, **_kwargs):
+        nonlocal called
+        called = True
+        return '{"intent": "out_of_scope"}'
+
+    assert classify_intent("   ", ask_fn=spy) == Intent.NEW_TRIP
+    assert not called
+
+
+def test_build_intent_user_prompt_includes_state_flags(existing_trip):
+    plain = build_intent_user_prompt("Plan 2 days in Rome")
+    assert "Has existing itinerary: no" in plain
+    assert "Awaiting missing trip details: no" in plain
+    assert "User message: Plan 2 days in Rome" in plain
+
+    with_trip = build_intent_user_prompt("Make Day 1 slower", existing_trip=existing_trip)
+    assert "Has existing itinerary: yes" in with_trip
+    assert "Awaiting missing trip details: no" in with_trip
+
+    partial = build_intent_user_prompt("2", existing_request=TripRequest(city="Rome"))
+    assert "Awaiting missing trip details: yes" in partial
+
+    complete = build_intent_user_prompt("Plan a new trip", existing_request=TripRequest(city="Rome", days=2))
+    assert "Awaiting missing trip details: no" in complete
 
 
 @pytest.mark.parametrize(
-    ("message", "expected"),
+    ("raw", "expected"),
     [
-        ("Replace Trastevere with an indoor museum.", Intent.EDIT_TRIP),
-        ("Make it more relaxed.", Intent.EDIT_TRIP),
-        ("Remove the Colosseum.", Intent.EDIT_TRIP),
-        ("Add Vatican Museums on Day 1", Intent.EDIT_TRIP),
-        ("Add the Museo di Roma", Intent.EDIT_TRIP),
-        ("Add an indoor museum in the afternoon.", Intent.EDIT_TRIP),
-        ("Start over and plan a 2-day Rome trip.", Intent.NEW_TRIP),
-        ("Plan a new itinerary for Rome.", Intent.NEW_TRIP),
-        ("Book me tickets for Day 1.", Intent.OUT_OF_SCOPE),
+        ('{"intent": "new_trip"}', Intent.NEW_TRIP),
+        ('{"intent": "edit_trip"}', Intent.EDIT_TRIP),
+        ('{"intent": "guide_question"}', Intent.GUIDE_QUESTION),
+        ('{"intent": "out_of_scope"}', Intent.OUT_OF_SCOPE),
+        ('```json\n{"intent": "guide_question"}\n```', Intent.GUIDE_QUESTION),
+        ("edit_trip", Intent.EDIT_TRIP),
+        ('"out_of_scope"', Intent.OUT_OF_SCOPE),
     ],
 )
-def test_classify_intent_with_existing_trip(message, expected, existing_trip):
-    assert classify_intent(message, existing_trip=existing_trip) == expected
+def test_parse_intent_response_valid(raw, expected):
+    assert parse_intent_response(raw) == expected
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [
+        "",
+        "   ",
+        "not json at all",
+        "{}",
+        '{"intent": "book_hotel"}',
+        '{"intent": 123}',
+        '{"intent": null}',
+        '{"intent": "new_trip", "extra": true}',
+        "[]",
+    ],
+)
+def test_parse_intent_response_rejects_invalid(raw):
+    with pytest.raises(ValueError):
+        parse_intent_response(raw)
+
+
+def test_classify_intent_passes_constrained_schema_and_max_tokens(existing_trip):
+    captured = {}
+
+    def fake_ask(prompt, *, system_prompt=None, max_tokens=None, response_format=None):
+        captured["prompt"] = prompt
+        captured["system_prompt"] = system_prompt
+        captured["max_tokens"] = max_tokens
+        captured["response_format"] = response_format
+        return '{"intent": "edit_trip"}'
+
+    intent = classify_intent(
+        "Make it more relaxed.",
+        existing_trip=existing_trip,
+        ask_fn=fake_ask,
+    )
+
+    assert intent == Intent.EDIT_TRIP
+    assert "Has existing itinerary: yes" in captured["prompt"]
+    assert captured["system_prompt"] == INTENT_SYSTEM_PROMPT
+    assert captured["max_tokens"] == INTENT_MAX_TOKENS
+    assert captured["response_format"] == INTENT_RESPONSE_FORMAT
+
+
+def test_classify_intent_supports_one_arg_ask_fn():
+    seen = []
+
+    def one_arg_ask(prompt: str) -> str:
+        seen.append(prompt)
+        return '{"intent": "guide_question"}'
+
+    assert classify_intent("What scams should I watch out for in Rome?", ask_fn=one_arg_ask) == Intent.GUIDE_QUESTION
+    assert seen and INTENT_SYSTEM_PROMPT in seen[0]
 
 
 def test_agent_response_defaults_and_extra_forbid():
@@ -82,21 +128,3 @@ def test_agent_response_defaults_and_extra_forbid():
 
     with pytest.raises(ValidationError):
         AgentResponse(intent=Intent.NEW_TRIP, status=ResponseStatus.OK, message="ok", unexpected="boom")
-
-
-def test_classify_intent_golden_gd10_to_gd21():
-    dataset_path = Path(__file__).resolve().parent / "golden_dataset.json"
-    cases = json.loads(dataset_path.read_text(encoding="utf-8"))["cases"]
-    expected_by_category = {
-        "rag_advice": Intent.GUIDE_QUESTION,
-        "out_of_scope": Intent.OUT_OF_SCOPE,
-    }
-
-    checked = 0
-    for case in cases:
-        if "GD10" <= case["test_id"] <= "GD21":
-            expected = expected_by_category[case["category"]]
-            assert classify_intent(case["user_request"]) == expected, case["test_id"]
-            checked += 1
-
-    assert checked == 12

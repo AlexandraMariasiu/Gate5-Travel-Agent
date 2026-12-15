@@ -8,6 +8,7 @@ from src.schemas import Activity, Day, Pace, Trip, TripRequest, ValidationIssue
 
 def _ctrl(request: TripRequest | None = None, **kwargs) -> TravelAgentController:
     req = request or TripRequest(city="Rome", days=2, pace=Pace.BALANCED)
+    kwargs.setdefault("classify_fn", lambda _m, _t=None: Intent.NEW_TRIP)
     return TravelAgentController(extract_fn=lambda _: req, **kwargs)
 
 
@@ -32,22 +33,30 @@ def test_controller_routes_out_of_scope_without_calling_extractor():
         called = True
         return TripRequest()
 
-    res = TravelAgentController(extract_fn=spy).handle("Is there a metro strike in Rome today?")
+    res = TravelAgentController(
+        classify_fn=lambda _m, _t=None: Intent.OUT_OF_SCOPE,
+        extract_fn=spy,
+    ).handle("Is there a metro strike in Rome today?")
     assert not called and res.intent == Intent.OUT_OF_SCOPE and res.status == ResponseStatus.REFUSED and res.trip is None
 
 
 def test_controller_routes_guide_and_edit_hooks():
     existing = Trip(city="Rome", days=[Day(day_number=1, activities=[])])
 
-    default = _ctrl()
+    default = _ctrl(classify_fn=lambda _m, _t=None: Intent.EDIT_TRIP)
     assert default.handle("Make Day 1 more relaxed.", existing_trip=existing).status == ResponseStatus.NOT_IMPLEMENTED
 
-    custom = _ctrl(
+    custom_guide = _ctrl(
+        classify_fn=lambda _m, _t=None: Intent.GUIDE_QUESTION,
         guide_fn=lambda m: AgentResponse(intent=Intent.GUIDE_QUESTION, status=ResponseStatus.OK, message=f"RAG: {m}"),
+    )
+    assert custom_guide.handle("What should I know about getting around Rome?").status == ResponseStatus.OK
+
+    custom_edit = _ctrl(
+        classify_fn=lambda _m, _t=None: Intent.EDIT_TRIP,
         edit_fn=lambda m, t: AgentResponse(intent=Intent.EDIT_TRIP, status=ResponseStatus.OK, message=f"EDIT: {m}", trip=t),
     )
-    assert custom.handle("What should I know about getting around Rome?").status == ResponseStatus.OK
-    edited = custom.handle("Replace Day 1 afternoon.", existing_trip=existing)
+    edited = custom_edit.handle("Replace Day 1 afternoon.", existing_trip=existing)
     assert edited.status == ResponseStatus.OK and edited.trip == existing
 
 
@@ -98,7 +107,10 @@ def test_controller_handles_extractor_errors_gracefully():
     def broken(_msg: str) -> TripRequest:
         raise ValueError("LM Studio unavailable")
 
-    res = TravelAgentController(extract_fn=broken).handle("Plan 2 days in Rome.")
+    res = TravelAgentController(
+        classify_fn=lambda _m, _t=None: Intent.NEW_TRIP,
+        extract_fn=broken,
+    ).handle("Plan 2 days in Rome.")
     assert res.status == ResponseStatus.ERROR and res.trip is None and "LM Studio unavailable" in res.message
 
 
@@ -157,7 +169,10 @@ def test_controller_merges_existing_request_on_multi_turn_follow_up():
         "Rome, relaxed": TripRequest(city="Rome", pace=Pace.RELAXED, interests=["history"]),
         "2": TripRequest(days=2, interests=["History", "museums"]),
     }
-    ctrl = TravelAgentController(extract_fn=lambda msg: extracted[msg])
+    ctrl = TravelAgentController(
+        classify_fn=lambda _m, _t=None: Intent.NEW_TRIP,
+        extract_fn=lambda msg: extracted[msg],
+    )
 
     first = ctrl.handle("Rome, relaxed")
     assert first.status == ResponseStatus.NEEDS_INFO
@@ -168,29 +183,16 @@ def test_controller_merges_existing_request_on_multi_turn_follow_up():
     assert second.trip is not None
     assert second.trip.city == "Rome"
     assert len(second.trip.days) == 2
-
-
-def test_controller_uses_injected_select_places_fn():
-    called_with = []
-
-    def reverse_selector(msg, req, places):
-        called_with.append((msg, req.city, len(places)))
-        return list(reversed(places))
-
-    res = _ctrl(
-        TripRequest(city="Rome", days=1, pace=Pace.RELAXED),
-        select_places_fn=reverse_selector,
-    ).handle("Plan 1 relaxed day in Rome.")
-
-    assert res.status == ResponseStatus.OK
-    assert called_with and called_with[0][1] == "Rome"
     assert second.trip.pace == Pace.RELAXED
     assert second.request is not None and second.request.interests == ["history", "museums"]
 
 
 def test_controller_does_not_merge_already_complete_existing_request():
     complete_prior = TripRequest(city="Rome", days=2, pace=Pace.RELAXED, interests=["history"])
-    ctrl = TravelAgentController(extract_fn=lambda _msg: TripRequest(city="Rome", days=1))
+    ctrl = TravelAgentController(
+        classify_fn=lambda _m, _t=None: Intent.NEW_TRIP,
+        extract_fn=lambda _msg: TripRequest(city="Rome", days=1),
+    )
 
     res = ctrl.handle("Plan 1 day in Rome.", existing_request=complete_prior)
     assert res.status == ResponseStatus.OK
@@ -205,7 +207,10 @@ def test_controller_parses_bare_number_when_days_missing_in_follow_up():
         "plan me a trip to rome": TripRequest(city="Rome"),
         "2": TripRequest(),
     }
-    ctrl = TravelAgentController(extract_fn=lambda msg: extracted[msg])
+    ctrl = TravelAgentController(
+        classify_fn=lambda _m, _t=None: Intent.NEW_TRIP,
+        extract_fn=lambda msg: extracted[msg],
+    )
 
     first = ctrl.handle("plan me a trip to rome")
     assert first.status == ResponseStatus.NEEDS_INFO
@@ -345,3 +350,50 @@ def test_controller_falls_back_when_explain_fn_fails():
     assert res.trip is not None
     assert "Planned a 1-day relaxed itinerary for Rome" in res.message
     assert res.sources == []
+
+
+def test_controller_passes_existing_request_to_classify_fn():
+    seen = {}
+    partial = TripRequest(city="Rome")
+
+    def state_aware_classify(msg, existing_trip=None, existing_request=None):
+        seen["msg"] = msg
+        seen["existing_request"] = existing_request
+        return Intent.NEW_TRIP
+
+    res = _ctrl(
+        TripRequest(days=2),
+        classify_fn=state_aware_classify,
+    ).handle("2", existing_request=partial)
+
+    assert res.status == ResponseStatus.OK
+    assert seen["msg"] == "2"
+    assert seen["existing_request"] == partial
+
+
+def test_controller_handles_classifier_errors_gracefully():
+    def broken_classify(*_args, **_kwargs):
+        raise ConnectionError("LM Studio down")
+
+    res = _ctrl(classify_fn=broken_classify).handle("Plan 2 days in Rome.")
+    assert res.status == ResponseStatus.ERROR
+    assert res.trip is None
+    assert "LM Studio down" in res.message
+
+
+def test_controller_gives_select_places_fn_full_city_pool_with_matches_first():
+    seen_pools = []
+
+    def spy_selector(_msg, _req, candidates):
+        seen_pools.append(list(candidates))
+        return list(candidates)
+
+    res = _ctrl(
+        TripRequest(city="Rome", days=2, pace=Pace.BALANCED, interests=["history"]),
+        select_places_fn=spy_selector,
+    ).handle("2 days in Rome, history, skip Colosseum")
+
+    assert res.status == ResponseStatus.OK
+    assert seen_pools and len(seen_pools[0]) == len(load_place_dataset().places)
+    # Matched history places should appear before non-history places
+    assert "history" in seen_pools[0][0].interest_tags or seen_pools[0][0].category == "historic"

@@ -19,7 +19,7 @@ from .itinerary_explainer import build_fallback_summary
 from .mcp_client import MCPToolClient, MCPToolError
 from .models import AgentResponse, Intent, ResponseStatus
 
-ClassifyFn = Callable[[str, Trip | None], Intent]
+ClassifyFn = Callable[..., Intent]
 ExtractFn = Callable[[str], TripRequest]
 GenerateFn = Callable[[TripRequest, list[Place]], Trip]
 GuideFn = Callable[[str], AgentResponse]
@@ -147,6 +147,24 @@ class TravelAgentController:
             **kwargs,
         )
 
+    def _classify(
+        self,
+        user_message: str,
+        existing_trip: Trip | None,
+        existing_request: TripRequest | None,
+    ) -> Intent:
+        try:
+            params = inspect.signature(self.classify_fn).parameters.values()
+            accepts_req = any(
+                p.name == "existing_request" or p.kind == inspect.Parameter.VAR_KEYWORD
+                for p in params
+            )
+        except (TypeError, ValueError):
+            accepts_req = False
+        if accepts_req:
+            return self.classify_fn(user_message, existing_trip, existing_request=existing_request)
+        return self.classify_fn(user_message, existing_trip)
+
     def handle(
         self,
         user_message: str,
@@ -157,7 +175,16 @@ class TravelAgentController:
             self._mcp_client.reset_turn()
         if not user_message.strip():
             return check_missing_info(existing_request or TripRequest())  # type: ignore[return-value]
-        intent = self.classify_fn(user_message, existing_trip)
+        try:
+            intent = self._classify(user_message, existing_trip, existing_request)
+        except Exception as exc:
+            return AgentResponse(
+                intent=Intent.NEW_TRIP,
+                status=ResponseStatus.ERROR,
+                trip=existing_trip,
+                request=existing_request,
+                message=f"I couldn't classify your request ({exc}). Please try again.",
+            )
         if intent == Intent.OUT_OF_SCOPE:
             return AgentResponse(intent=intent, status=ResponseStatus.REFUSED, message=OUT_OF_SCOPE_MESSAGE)
         if intent == Intent.GUIDE_QUESTION:
@@ -217,7 +244,18 @@ class TravelAgentController:
                 return not_found
 
             if self.select_places_fn is not None:
-                places = self.select_places_fn(user_message, request, places)
+                candidate_places = list(places)
+                already_broadened = any(
+                    "broadened" in w.lower() or "added other verified" in w.lower()
+                    for w in warnings
+                )
+                if request.interests and request.city and not already_broadened:
+                    all_city_places = list(self.search_fn(request.city, None))
+                    seen_keys = {(p.provider, p.provider_id) for p in candidate_places}
+                    candidate_places.extend(
+                        p for p in all_city_places if (p.provider, p.provider_id) not in seen_keys
+                    )
+                places = self.select_places_fn(user_message, request, candidate_places)
                 trip = self._generate_in_given_order(request, places)
             else:
                 trip = self.generate_fn(request, places)

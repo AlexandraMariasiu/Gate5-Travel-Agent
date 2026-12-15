@@ -23,10 +23,12 @@ ITINERARY_EXPLAINER_SYSTEM_PROMPT = (
     "Write a friendly, well-structured overview of the planned itinerary:\n"
     "- Start with one sentence explaining how the route fits the traveler's interests and pace.\n"
     "- Cover every planned day and mention every stop listed in the itinerary in order, with a brief 1-sentence highlight explaining what makes each place worth visiting or how it fits the route.\n"
-    "- If local travel notes are provided, weave in 1 practical tip and mention the source title.\n"
+    "- If a day says '(no stops scheduled for this day)', state honestly that no stops are scheduled for that day — NEVER invent stops to fill it.\n"
+    "- If local travel notes are provided, weave in at most 1 general practical tip (walking, dress code, transit, timing) and mention the source title.\n"
     "- If any stop is marked 'hours not verified', briefly remind the traveler to double-check its opening hours.\n\n"
     "Strict rules:\n"
     "- Mention ONLY the verified places listed in the itinerary below — do not skip stops and do not add new ones.\n"
+    "- NEVER copy or recommend specific attractions from the local travel notes that are not in the validated itinerary, and strictly respect any places the traveler asked to skip.\n"
     "- Do NOT invent extra venues, restaurants, cafes, ticket prices, or unverified opening hours.\n"
     "- Keep each stop description concise and easy to skim (use light Markdown headings or bullets per day).\n"
 )
@@ -131,6 +133,9 @@ def build_itinerary_explanation_prompt(
         if day.date:
             header += f" ({day.date.isoformat()})"
         lines.append(header + ":")
+        if not day.activities:
+            lines.append("- (no stops scheduled for this day)")
+            continue
         for act in day.activities:
             place = place_by_key.get((act.provider.value, act.provider_id))
             details: list[str] = []

@@ -27,7 +27,14 @@ client = OpenAI(
 
 
 # Send a prompt to the selected model and return its response
-def ask_model(prompt, model=DEFAULT_MODEL, *, system_prompt=None, max_tokens=None):
+def ask_model(
+    prompt,
+    model=DEFAULT_MODEL,
+    *,
+    system_prompt=None,
+    max_tokens=None,
+    response_format=None,
+):
     if model not in MODELS:
         raise ValueError(f"Unknown model: {model}")
 
@@ -51,6 +58,8 @@ def ask_model(prompt, model=DEFAULT_MODEL, *, system_prompt=None, max_tokens=Non
     }
     if max_tokens is not None:
         kwargs["max_tokens"] = max_tokens
+    if response_format is not None:
+        kwargs["response_format"] = response_format
 
     response = client.chat.completions.create(**kwargs)
 
