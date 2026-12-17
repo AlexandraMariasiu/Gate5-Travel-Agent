@@ -7,7 +7,16 @@ from pathlib import Path
 
 import pytest
 
-from src.agent.guide_qa import INSUFFICIENT_CONTEXT_MARKER
+from scripts.check_training_overlap import (
+    is_overlap,
+    is_paraphrase,
+    load_evaluation_prompts,
+    load_training_examples,
+    user_prompt as training_prompt,
+)
+from src.agent.guide_qa import GUIDE_SYSTEM_PROMPT, INSUFFICIENT_CONTEXT_MARKER
+from src.agent.intents import INTENT_SYSTEM_PROMPT, parse_intent_response
+from src.agent.models import Intent
 from src.mcp_server import mcp
 from src.models.edit_extractor import EDIT_SYSTEM_PROMPT
 from src.models.request_extractor import EXTRACTION_SYSTEM_PROMPT
@@ -18,12 +27,14 @@ from src.schemas import EditAction, EditRequest, GoldenDataset, TripRequest
 ROOT = Path(__file__).resolve().parents[1]
 SFT_PATH = ROOT / "data" / "sft" / "sft_part1.jsonl"
 SFT_PART2_PATH = ROOT / "data" / "sft" / "sft_part2.jsonl"
+SFT_PART3_PATH = ROOT / "data" / "sft" / "sft_part3.jsonl"
 GOLDEN_PATH = Path(__file__).with_name("golden_dataset.json")
 EVAL_CASES_PATH = Path(__file__).with_name("extraction_eval_cases.json")
 TOOL_CASES_PATH = Path(__file__).with_name("tool_selection_eval_cases.json")
 
 TASK_TYPES = {"extraction", "rag_qa"}
 PART2_TASK_TYPES = {"edit_extraction", "tool_selection", "extraction"}
+ALL_TASK_TYPES = {"extraction", "rag_qa", "edit_extraction", "tool_selection", "intent_classification"}
 ROLES = ["system", "user", "assistant"]
 CONTEXT_LABELS = ["[Source Type]:", "[Section]:", "[Source URL]:", "[Passage Text]:"]
 TOOLS = ["search_places", "get_place_details", "validate_day", "search_travel_notes", None]
@@ -72,6 +83,11 @@ def part2_examples():
 
 
 @pytest.fixture(scope="module")
+def part3_examples():
+    return load_jsonl(SFT_PART3_PATH)
+
+
+@pytest.fixture(scope="module")
 def all_examples(sft_examples, part2_examples):
     return sft_examples + part2_examples
 
@@ -117,7 +133,9 @@ def test_sft_part2_size_and_task_mix(sft_examples, part2_examples):
     assert 5 <= counts["extraction"] <= 10
 
 
-@pytest.mark.parametrize("path, task_types", [(SFT_PATH, TASK_TYPES), (SFT_PART2_PATH, PART2_TASK_TYPES)])
+@pytest.mark.parametrize("path, task_types", [
+    (SFT_PATH, TASK_TYPES), (SFT_PART2_PATH, PART2_TASK_TYPES), (SFT_PART3_PATH, ALL_TASK_TYPES),
+])
 def test_sft_lines_match_chat_template(path, task_types):
     for index, example in enumerate(load_jsonl(path)):
         assert set(example) == {"messages", "task_type", "city"}, f"{path.name} line {index + 1}"
@@ -323,3 +341,140 @@ def test_sft_part2_prompts_are_not_paraphrases_of_evaluation_sets(part2_examples
         for eval_prompt in eval_prompts:
             similarity = SequenceMatcher(None, sft_prompt, eval_prompt).ratio()
             assert similarity < 0.7, (similarity, sft_prompt, eval_prompt)
+
+
+# --- Part 3: intent classification and fixes for the dev-set failures ---
+
+INTENT_USER_PROMPT = re.compile(
+    r"Has existing itinerary: (?P<trip>yes|no)\nAwaiting missing trip details: (?P<awaiting>yes|no)\nUser message: (?P<message>\S.*)"
+)
+
+
+def intent_examples(examples):
+    rows = []
+    for example in by_task(examples, "intent_classification"):
+        match = INTENT_USER_PROMPT.fullmatch(example["messages"][1]["content"])
+        assert match, example["messages"][1]["content"]
+        rows.append((match, parse_intent_response(example["messages"][2]["content"])))
+    return rows
+
+
+def test_sft_part3_size_and_task_mix(part3_examples):
+    counts = Counter(example["task_type"] for example in part3_examples)
+
+    assert 30 <= len(part3_examples) <= 45
+    assert 20 <= counts["intent_classification"] <= 25
+    assert 10 <= len(part3_examples) - counts["intent_classification"] <= 20
+
+
+# The model is trained on exactly the system prompts the app sends, for all 5 task types
+def test_sft_system_prompts_match_the_app(mcp_tool_prompt):
+    prompts = {
+        "extraction": EXTRACTION_SYSTEM_PROMPT,
+        "rag_qa": GUIDE_SYSTEM_PROMPT,
+        "edit_extraction": EDIT_SYSTEM_PROMPT,
+        "tool_selection": mcp_tool_prompt,
+        "intent_classification": INTENT_SYSTEM_PROMPT,
+    }
+    examples = load_training_examples()
+
+    assert {example["task_type"] for example in examples} == set(prompts)
+    for example in examples:
+        assert example["messages"][0]["content"] == prompts[example["task_type"]], user_prompt(example)[:80]
+
+
+def test_sft_part3_intent_examples_match_app_format(part3_examples):
+    for example in by_task(part3_examples, "intent_classification"):
+        answer = example["messages"][2]["content"]
+        assert answer == json.dumps({"intent": parse_intent_response(answer).value})
+    for match, intent in intent_examples(part3_examples):
+        # There is nothing to edit without an itinerary
+        if intent == Intent.EDIT_TRIP:
+            assert match["trip"] == "yes", match["message"]
+
+
+def test_sft_part3_intent_examples_cover_boundary_cases(part3_examples):
+    rows = intent_examples(part3_examples)
+    counts = Counter(intent for _, intent in rows)
+
+    assert all(counts[intent] >= 4 for intent in Intent), counts
+    # Short follow-ups, start over with an existing trip, and a guide question while details are missing
+    followups = [m for m, intent in rows if m["awaiting"] == "yes" and intent == Intent.NEW_TRIP]
+    assert len(followups) >= 3 and any(m["message"].isdigit() for m in followups)
+    assert any(m["trip"] == "yes" and intent == Intent.NEW_TRIP for m, intent in rows)
+    assert any(m["awaiting"] == "yes" and intent == Intent.GUIDE_QUESTION for m, intent in rows)
+    # "How do I buy" is advice, "buy for me" is a booking, opening hours of one place are a schedule check
+    by_message = {m["message"].casefold(): intent for m, intent in rows}
+    assert any("how do i pay" in text and intent == Intent.GUIDE_QUESTION for text, intent in by_message.items())
+    assert any("buy our" in text and intent == Intent.OUT_OF_SCOPE for text, intent in by_message.items())
+    assert any("open on" in text and intent == Intent.NEW_TRIP for text, intent in by_message.items())
+
+
+def test_sft_part3_fix_outputs_are_valid(part3_examples):
+    for example in by_task(part3_examples, "extraction"):
+        output = json.loads(example["messages"][2]["content"])
+        assert set(output) == set(TripRequest.model_fields)
+        assert TripRequest.model_validate(output).city == example["city"]
+
+    for example in by_task(part3_examples, "edit_extraction"):
+        _, user, answer = (message["content"] for message in example["messages"])
+        edit = EditRequest.model_validate_json(answer)
+        assert list(json.loads(answer)) == list(EditRequest.model_fields) and edit.keep_pinned is True
+        if edit.target_place is not None:
+            assert re.search(rf": {re.escape(edit.target_place)}$", user, re.MULTILINE), answer
+        # "a church" or "an indoor museum" is a category, not the name of a place
+        assert edit.place_name is None, answer
+
+    for example in by_task(part3_examples, "tool_selection"):
+        answer = example["messages"][2]["content"]
+        assert answer == json.dumps({"tool": parse_tool_selection(answer)})
+
+    for example in by_task(part3_examples, "rag_qa"):
+        _, user, answer = (message["content"] for message in example["messages"])
+        assert any(url in answer for url in re.findall(r"\[Source URL\]: (\S+)", user)), answer
+        assert not re.search(r"\bpassage\s*\d", answer, re.IGNORECASE), answer
+
+
+# Part 2 always lists candidate places for get_place_details, but the app and the eval cases do not
+def test_sft_part3_teaches_place_details_without_candidates(part3_examples):
+    details = [
+        example["messages"][1]["content"]
+        for example in by_task(part3_examples, "tool_selection")
+        if parse_tool_selection(example["messages"][2]["content"]) == "get_place_details"
+    ]
+    assert len(details) >= 3
+    assert not any(text.startswith("Candidate places:") for text in details)
+
+
+def test_sft_part3_covers_several_cities(part3_examples):
+    for examples in (part3_examples, by_task(part3_examples, "intent_classification")):
+        cities = Counter(example["city"] for example in examples if example["city"])
+        assert len(cities) >= 6
+        assert cities.most_common(1)[0][1] < len(examples) / 3
+
+
+def test_sft_parts_have_no_prompt_overlap_with_evaluation_sets(part3_examples):
+    evaluation = load_evaluation_prompts()
+    assert {"GD01", "GD18", "EX01", "TS01"} <= set(evaluation)
+
+    training = [training_prompt(example) for example in load_training_examples()]
+    assert len({normalize_prompt(text) for text in training}) == len(training)
+    for text in training:
+        for case_id, prompt in evaluation.items():
+            assert not is_overlap(text, prompt), (case_id, text)
+    for text in map(training_prompt, part3_examples):
+        for case_id, prompt in evaluation.items():
+            assert not is_paraphrase(text, prompt), (case_id, text)
+
+
+@pytest.mark.parametrize(
+    "training, evaluation, expected",
+    [
+        ("Plan a two-day trip to Rome!", "plan a two day trip to rome", True),
+        ("Please plan a trip to Rome with my family", "plan a trip to Rome", True),
+        ("3", "Plan a 3 day trip to Rome", False),
+        ("Two slow days in Vienna", "Can you plan a trip for me?", False),
+    ],
+)
+def test_overlap_rule(training, evaluation, expected):
+    assert is_overlap(training, evaluation) is expected

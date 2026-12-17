@@ -5,17 +5,24 @@ from __future__ import annotations
 import argparse
 import json
 import statistics
+import sys
 import time
 from collections import defaultdict
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 from src.agent.intents import classify_intent
 from src.agent.models import Intent
 from src.models.slm_client import DEFAULT_MODEL, ask_model
 from src.schemas import Activity, Day, Trip, TripRequest
 
-GOLDEN_PATH = Path(__file__).resolve().parents[1] / "tests" / "golden_dataset.json"
+GOLDEN_PATH = ROOT / "tests" / "golden_dataset.json"
+RESULTS_DIR = ROOT / "results" / "golden"
 
 CATEGORY_TO_INTENT = {
     "itinerary_generation": Intent.NEW_TRIP,
@@ -38,15 +45,20 @@ def _sample_trip() -> Trip:
     return Trip(city="Rome", days=[Day(day_number=1, activities=[act])])
 
 
-def load_eval_cases() -> list[dict[str, Any]]:
-    """Combine Golden Dataset cases with key boundary edge cases."""
+def load_eval_cases(split: str = "dev") -> list[dict[str, Any]]:
+    """Combine one Golden Dataset split with key boundary edge cases (held_out stays frozen until Week 13)."""
     cases: list[dict[str, Any]] = []
     golden = json.loads(GOLDEN_PATH.read_text(encoding="utf-8"))["cases"]
     sample_trip = _sample_trip()
 
     for item in golden:
+        if split != "all" and item.get("split", "dev") != split:
+            continue
         expected = CATEGORY_TO_INTENT[item["category"]]
         has_trip = bool((item.get("context") or {}).get("existing_trip")) or expected == Intent.EDIT_TRIP
+        # Missing information about a stop of an existing trip is still an edit, not a new trip
+        if has_trip and item["category"] == "missing_information":
+            expected = Intent.EDIT_TRIP
         cases.append(
             {
                 "id": item["test_id"],
@@ -84,7 +96,12 @@ def load_eval_cases() -> list[dict[str, Any]]:
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="Evaluate SLM intent classification on LM Studio.")
     parser.add_argument("--model", default=DEFAULT_MODEL, help=f"SLM model ID (default: {DEFAULT_MODEL})")
+    parser.add_argument("--split", choices=["dev", "held_out", "all"], default="dev")
+    parser.add_argument("--allow-held-out", action="store_true", help="Needed for held_out/all (frozen until Week 13)")
+    parser.add_argument("--output-dir", type=Path, default=None, help="Default: results/golden/<split>")
     args = parser.parse_args(argv)
+    if args.split != "dev" and not args.allow_held_out:
+        parser.error("held_out cases are frozen until Week 13. Add --allow-held-out to run them on purpose.")
 
     def ask_with_model(prompt, *, system_prompt=None, max_tokens=None, response_format=None):
         return ask_model(
@@ -95,7 +112,7 @@ def main(argv: list[str] | None = None) -> None:
             response_format=response_format,
         )
 
-    cases = load_eval_cases()
+    cases = load_eval_cases(args.split)
     print(f"Evaluating model: {args.model} ({len(cases)} cases)")
     print("Running 1 warmup call...")
     classify_intent("Plan 2 days in Rome.", ask_fn=ask_with_model)
@@ -104,6 +121,7 @@ def main(argv: list[str] | None = None) -> None:
     per_intent_total: dict[str, int] = defaultdict(int)
     per_intent_correct: dict[str, int] = defaultdict(int)
     failures: list[tuple[str, str, str, str]] = []
+    results: list[dict[str, Any]] = []
 
     for case in cases:
         t0 = time.perf_counter()
@@ -130,6 +148,18 @@ def main(argv: list[str] | None = None) -> None:
             pred_label = predicted.value if predicted else f"ERROR({error})"
             failures.append((case["id"], expected.value, pred_label, case["message"]))
 
+        results.append(
+            {
+                "case_id": case["id"],
+                "user_message": case["message"],
+                "expected_intent": expected.value,
+                "predicted_intent": predicted.value if predicted else None,
+                "correct": ok,
+                "error": error,
+                "latency_seconds": round(dt, 2),
+            }
+        )
+
         status = "PASS" if ok else "FAIL"
         pred_text = predicted.value if predicted else f"ERROR: {error}"
         print(f"{case['id']:<16} {status} | expected={expected.value:<14} | predicted={pred_text:<14} | {dt:.2f}s")
@@ -150,6 +180,20 @@ def main(argv: list[str] | None = None) -> None:
         print("\nMisclassifications:")
         for cid, exp, pred, msg in failures:
             print(f"  - {cid}: expected={exp}, got={pred} | {msg!r}")
+
+    output = {
+        "model": args.model,
+        "split": args.split,
+        "run_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "correct": correct,
+        "total": total,
+        "per_intent": {i.value: [per_intent_correct[i.value], per_intent_total[i.value]] for i in Intent},
+        "results": results,
+    }
+    path = (args.output_dir or RESULTS_DIR / args.split) / f"intent_{args.model}.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(output, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"\nSaved {path}")
 
 
 if __name__ == "__main__":
