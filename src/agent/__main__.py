@@ -1,8 +1,12 @@
 import argparse
 from collections.abc import Sequence
+from functools import partial
+
+from src.rag.retrieval import retrieve_travel_notes
 
 from .controller import TravelAgentController
 from .edit_handler import make_edit_fn
+from .itinerary_explainer import explain_itinerary
 from .mcp_client import MCPToolClient
 from .models import ResponseStatus
 
@@ -63,11 +67,17 @@ def main(argv: Sequence[str] | None = None) -> None:
                     search_fn=client.search_places,
                     validate_day_fn=client.validate_day,
                 ),
+                explain_fn=partial(explain_itinerary, retrieve_fn=client.search_travel_notes),
             )
             _run_chat(ctrl)
         return
 
-    _run_chat(TravelAgentController(edit_fn=make_edit_fn()))
+    _run_chat(
+        TravelAgentController(
+            edit_fn=make_edit_fn(),
+            explain_fn=partial(explain_itinerary, retrieve_fn=retrieve_travel_notes),
+        )
+    )
 
 
 if __name__ == "__main__":

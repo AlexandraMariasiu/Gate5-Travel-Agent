@@ -184,6 +184,7 @@ def test_controller_from_mcp_client_runs_new_trip_and_guide_question():
     client = MCPToolClient(session_factory=_make_factory(session))
     ctrl = TravelAgentController.from_mcp_client(
         client,
+        classify_fn=lambda msg, _t=None: Intent.GUIDE_QUESTION if "getting around" in msg.lower() else Intent.NEW_TRIP,
         extract_fn=lambda _: TripRequest(city="Rome", days=1, interests=["history"], pace=Pace.RELAXED),
         ask_model_fn=lambda _: "Use Rome metro lines A, B, and C (Rome Wikivoyage).",
     )
@@ -204,6 +205,7 @@ def test_controller_from_mcp_client_handles_timeout_gracefully():
     client = MCPToolClient(session_factory=_make_factory(session), timeout_seconds=0.05)
     ctrl = TravelAgentController.from_mcp_client(
         client,
+        classify_fn=lambda _m, _t=None: Intent.NEW_TRIP,
         extract_fn=lambda _: TripRequest(city="Rome", days=1, pace=Pace.RELAXED),
     )
 

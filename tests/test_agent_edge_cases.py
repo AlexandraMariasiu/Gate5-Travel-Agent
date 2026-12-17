@@ -98,3 +98,32 @@ def test_search_places_with_fallback_reports_unsupported_city_and_empty_results(
     assert calls == [("Rome", ["food"]), ("Rome", None)]
     assert places2 == [] and warnings2 == [] and err2 is not None and err2.status == ResponseStatus.NOT_FOUND
     assert "couldn't find any verified places" in err2.message.lower()
+
+
+def test_search_places_with_fallback_pads_specific_landmark_matches_without_false_unmatched_warning():
+    places, warnings, err = search_places_with_fallback(
+        TripRequest(city="Rome", days=3, interests=["Vatican City", "Trastevere"])
+    )
+    assert err is None
+    assert len(places) == 35
+    top_names = {p.name for p in places[:3]}
+    assert top_names == {"Vatican Museums", "Saint Peter's Basilica", "Trastevere"}
+    assert not any("no verified places in rome matched" in w.lower() for w in warnings)
+    assert any("added other verified rome places" in w.lower() for w in warnings)
+
+
+def test_search_places_with_fallback_pads_when_matches_fewer_than_days():
+    dataset = load_place_dataset().places
+    trastevere = next(p for p in dataset if p.name == "Trastevere")
+
+    def fake_search(city, interests=None):
+        return [trastevere] if interests else list(dataset)
+
+    places, warnings, err = search_places_with_fallback(
+        TripRequest(city="Rome", days=3, interests=["Trastevere"]),
+        search_fn=fake_search,
+    )
+    assert err is None
+    assert len(places) == len(dataset)
+    assert places[0].name == "Trastevere"
+    assert any("added other verified" in w.lower() for w in warnings)

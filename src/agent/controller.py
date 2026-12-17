@@ -15,15 +15,17 @@ from .edge_cases import SearchPlacesFn, check_missing_info, check_unrealistic_re
 from .guardrails import ValidateDayFn, enforce_allow_list, repair_day
 from .guide_qa import AskModelFn, RetrieveNotesFn, answer_guide_question
 from .intents import classify_intent
+from .itinerary_explainer import build_fallback_summary
 from .mcp_client import MCPToolClient, MCPToolError
 from .models import AgentResponse, Intent, ResponseStatus
 
-ClassifyFn = Callable[[str, Trip | None], Intent]
+ClassifyFn = Callable[..., Intent]
 ExtractFn = Callable[[str], TripRequest]
 GenerateFn = Callable[[TripRequest, list[Place]], Trip]
 GuideFn = Callable[[str], AgentResponse]
 EditFn = Callable[[str, Trip | None], AgentResponse]
 SelectPlacesFn = Callable[[str, TripRequest, Sequence[Place]], list[Place]]
+ExplainFn = Callable[..., str | tuple[str, list[dict[str, Any]]]]
 
 OUT_OF_SCOPE_MESSAGE = (
     "I can't check live strikes, protests, real-time schedules, or live prices, and I can't make "
@@ -118,6 +120,7 @@ class TravelAgentController:
         guide_fn: GuideFn | None = None,
         edit_fn: EditFn | None = None,
         select_places_fn: SelectPlacesFn | None = None,
+        explain_fn: ExplainFn | None = None,
         mcp_client: MCPToolClient | None = None,
     ) -> None:
         self.classify_fn = classify_fn
@@ -130,6 +133,7 @@ class TravelAgentController:
         self.guide_fn = guide_fn
         self.edit_fn = edit_fn
         self.select_places_fn = select_places_fn
+        self.explain_fn = explain_fn
         self._mcp_client = mcp_client
 
     @classmethod
@@ -143,6 +147,24 @@ class TravelAgentController:
             **kwargs,
         )
 
+    def _classify(
+        self,
+        user_message: str,
+        existing_trip: Trip | None,
+        existing_request: TripRequest | None,
+    ) -> Intent:
+        try:
+            params = inspect.signature(self.classify_fn).parameters.values()
+            accepts_req = any(
+                p.name == "existing_request" or p.kind == inspect.Parameter.VAR_KEYWORD
+                for p in params
+            )
+        except (TypeError, ValueError):
+            accepts_req = False
+        if accepts_req:
+            return self.classify_fn(user_message, existing_trip, existing_request=existing_request)
+        return self.classify_fn(user_message, existing_trip)
+
     def handle(
         self,
         user_message: str,
@@ -153,7 +175,16 @@ class TravelAgentController:
             self._mcp_client.reset_turn()
         if not user_message.strip():
             return check_missing_info(existing_request or TripRequest())  # type: ignore[return-value]
-        intent = self.classify_fn(user_message, existing_trip)
+        try:
+            intent = self._classify(user_message, existing_trip, existing_request)
+        except Exception as exc:
+            return AgentResponse(
+                intent=Intent.NEW_TRIP,
+                status=ResponseStatus.ERROR,
+                trip=existing_trip,
+                request=existing_request,
+                message=f"I couldn't classify your request ({exc}). Please try again.",
+            )
         if intent == Intent.OUT_OF_SCOPE:
             return AgentResponse(intent=intent, status=ResponseStatus.REFUSED, message=OUT_OF_SCOPE_MESSAGE)
         if intent == Intent.GUIDE_QUESTION:
@@ -213,7 +244,18 @@ class TravelAgentController:
                 return not_found
 
             if self.select_places_fn is not None:
-                places = self.select_places_fn(user_message, request, places)
+                candidate_places = list(places)
+                already_broadened = any(
+                    "broadened" in w.lower() or "added other verified" in w.lower()
+                    for w in warnings
+                )
+                if request.interests and request.city and not already_broadened:
+                    all_city_places = list(self.search_fn(request.city, None))
+                    seen_keys = {(p.provider, p.provider_id) for p in candidate_places}
+                    candidate_places.extend(
+                        p for p in all_city_places if (p.provider, p.provider_id) not in seen_keys
+                    )
+                places = self.select_places_fn(user_message, request, candidate_places)
                 trip = self._generate_in_given_order(request, places)
             else:
                 trip = self.generate_fn(request, places)
@@ -248,14 +290,31 @@ class TravelAgentController:
         history = [*trip.history, "repaired"] if repaired_any else list(trip.history)
         final_trip = trip.model_copy(update={"days": repaired_days, "history": history})
 
-        stops = sum(len(d.activities) for d in final_trip.days)
-        summary = f"Planned a {len(final_trip.days)}-day {final_trip.pace.value} itinerary for {final_trip.city} with {stops} verified stops."
-        if any(i.severity == "error" for i in all_issues):
-            summary += " Some schedule issues could not be automatically resolved; see warnings."
+        summary = build_fallback_summary(final_trip, all_issues)
+        sources: list[dict[str, Any]] = []
+        if self.explain_fn is not None:
+            try:
+                explained = self.explain_fn(
+                    user_message,
+                    final_trip,
+                    places,
+                    request=request,
+                    issues=all_issues,
+                )
+                if isinstance(explained, tuple):
+                    text, explained_sources = explained
+                    if isinstance(text, str) and text.strip():
+                        summary = text.strip()
+                        sources = list(explained_sources or [])
+                elif isinstance(explained, str) and explained.strip():
+                    summary = explained.strip()
+            except Exception:
+                summary = build_fallback_summary(final_trip, all_issues)
+                sources = []
 
         return AgentResponse(
             intent=Intent.NEW_TRIP, status=ResponseStatus.OK, message=summary,
-            trip=final_trip, request=request, issues=all_issues, warnings=warnings,
+            trip=final_trip, request=request, issues=all_issues, warnings=warnings, sources=sources,
         )
 
 

@@ -94,6 +94,29 @@ def test_ask_model_without_system_prompt(mock_create):
     assert mock_create.call_args.kwargs["messages"] == [
         {"role": "user", "content": "Hello"}
     ]
+    assert "max_tokens" not in mock_create.call_args.kwargs
+    assert "response_format" not in mock_create.call_args.kwargs
+
+
+@patch("src.models.slm_client.client.chat.completions.create")
+def test_ask_model_with_max_tokens(mock_create):
+    mock_create.return_value.choices[0].message.content = "Rome"
+
+    result = ask_model("Hello", max_tokens=200)
+
+    assert result == "Rome"
+    assert mock_create.call_args.kwargs["max_tokens"] == 200
+
+
+@patch("src.models.slm_client.client.chat.completions.create")
+def test_ask_model_with_response_format(mock_create):
+    mock_create.return_value.choices[0].message.content = '{"intent": "new_trip"}'
+    schema = {"type": "json_schema", "json_schema": {"name": "intent", "schema": {"type": "object"}}}
+
+    result = ask_model("Hello", response_format=schema)
+
+    assert result == '{"intent": "new_trip"}'
+    assert mock_create.call_args.kwargs["response_format"] == schema
 
 @pytest.mark.parametrize(
     "env_value, expected",
