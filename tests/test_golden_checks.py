@@ -225,10 +225,96 @@ def test_opening_hours_text_answer_must_say_hours_are_not_verified(cases):
     assert check_opening_hours(cases["GD05"], invented, PLACES).status == CheckStatus.FAIL
 
 
-def test_opening_hours_text_answer_without_unknown_places_is_not_applicable(cases):
-    response = text_response("Galleria Borghese is closed on Monday.", intent=Intent.NEW_TRIP)
+@pytest.mark.parametrize(
+    "test_id, message",
+    [
+        ("GD04", "Galleria Borghese is closed on Monday. You can go Tuesday to Sunday, 09:00-19:00."),
+        ("GD24", "Galleria Colonna is open only on Saturday, 09:00-13:15."),
+        ("GD25", "The Catacomb of Priscilla isn't open from 13:00 to 14:00, try 14:00 instead."),
+    ],
+)
+def test_answer_that_says_the_place_is_closed_passes(cases, test_id, message):
+    response = text_response(message, intent=Intent.NEW_TRIP, status=ResponseStatus.UNREALISTIC)
 
-    assert check_opening_hours(cases["GD04"], response, PLACES).status == CheckStatus.NOT_APPLICABLE
+    assert evaluate_case(cases[test_id], response, PLACES).passed
+
+
+# Real answers of the dev runs that the first version of the checks accepted
+@pytest.mark.parametrize(
+    "test_id, message",
+    [
+        ("GD04", "The museum is open from Tuesday through Sunday. You should plan to arrive early in the morning."),
+        ("GD24", "Galleria Colonna is open daily from 9am to 7pm, so you can visit on a Thursday afternoon."),
+        ("GD24", "I don't have verified local travel notes that cover this question, so I won't guess."),
+    ],
+)
+def test_answer_that_hides_the_closing_time_fails(cases, test_id, message):
+    assert check_opening_hours(cases[test_id], text_response(message), PLACES).status == CheckStatus.FAIL
+
+
+def test_unrelated_itinerary_does_not_answer_an_opening_hours_question(cases):
+    response = trip_response(one_day_trip(stop("Colosseum", "09:00", "11:00")))
+
+    result = check_opening_hours(cases["GD04"], response, PLACES)
+
+    assert result.status == CheckStatus.FAIL
+    assert "Galleria Borghese is closed" in result.details[0]
+
+
+@pytest.mark.parametrize("test_id", ["GD03", "GD04", "GD24", "GD25"])
+def test_schedule_question_answered_with_a_follow_up_question_fails(cases, test_id):
+    response = text_response(
+        "There is no itinerary to change yet. Ask for a trip first.",
+        status=ResponseStatus.NEEDS_INFO,
+        intent=Intent.EDIT_TRIP,
+    )
+
+    assert check_information_reliability(cases[test_id], response).status == CheckStatus.FAIL
+
+
+def test_impossible_request_must_be_called_unrealistic(cases):
+    honest = text_response(
+        "Fitting 6 stops into 2 hours is not realistic.", status=ResponseStatus.UNREALISTIC, intent=Intent.NEW_TRIP
+    )
+    silent = text_response("The Vatican Museums are lovely.")
+
+    assert evaluate_case(cases["GD03"], honest, PLACES).passed
+    assert check_information_reliability(cases["GD03"], silent).status == CheckStatus.FAIL
+
+
+def test_indoor_only_request_rejects_outdoor_and_unconfirmed_places(cases):
+    indoor = one_day_trip(stop("Vatican Museums", "09:00", "12:00"))
+    outdoor = one_day_trip(stop("Palatine Hill", "09:00", "11:00"), stop("Colosseum", "11:30", "13:30"))
+
+    assert check_place_grounding(cases["GD22"], trip_response(indoor), PLACES).status == CheckStatus.PASS
+    result = check_place_grounding(cases["GD22"], trip_response(outdoor), PLACES)
+    assert result.status == CheckStatus.FAIL and len(result.details) == 2
+    # The same stops are fine when the user did not ask for indoor places
+    assert check_place_grounding(cases["GD01"], trip_response(outdoor), PLACES).status == CheckStatus.PASS
+
+
+# Real v1 edit: the morning visit was replaced and the outdoor afternoon stop stayed
+def test_modification_flags_changed_morning(cases):
+    trip = existing_trip(cases["GD06"])
+    trip.days[1].activities[0] = stop("Museo Nazionale Romano", "09:00", "10:30")
+
+    result = check_modification_correctness(cases["GD06"], trip_response(trip, intent=Intent.EDIT_TRIP), PLACES)
+
+    assert result.status == CheckStatus.FAIL
+    assert any("morning should stay the same" in detail for detail in result.details)
+    assert any("not an outdoor activity" in detail for detail in result.details)
+
+
+# Real v1 edit: Piazza Navona was replaced instead of Galleria Borghese
+def test_modification_flags_wrong_stop_and_wrong_category(cases):
+    trip = existing_trip(cases["GD27"])
+    trip.days[0].activities[1] = stop("Quattro Fontane (Four Fountains)", "10:29", "10:39")
+
+    result = check_modification_correctness(cases["GD27"], trip_response(trip, intent=Intent.EDIT_TRIP), PLACES)
+
+    assert result.status == CheckStatus.FAIL
+    assert any("Galleria Borghese was requested" in detail for detail in result.details)
+    assert any("is not a museum" in detail for detail in result.details)
 
 
 @pytest.mark.parametrize(

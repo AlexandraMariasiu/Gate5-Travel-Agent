@@ -1,0 +1,1911 @@
+{
+  "city": "Rome",
+  "place_dataset_version": "2026-11-15",
+  "summary": {
+    "dev": {
+      "cases": 21,
+      "passed_cases": 13,
+      "checks": {
+        "place_grounding": {
+          "passed": 6,
+          "failed": 1,
+          "not_applicable": 2
+        },
+        "schedule_validity": {
+          "passed": 6,
+          "failed": 0,
+          "not_applicable": 2
+        },
+        "opening_hours": {
+          "passed": 6,
+          "failed": 3,
+          "not_applicable": 0
+        },
+        "information_reliability": {
+          "passed": 14,
+          "failed": 2,
+          "not_applicable": 0
+        },
+        "modification_correctness": {
+          "passed": 1,
+          "failed": 2,
+          "not_applicable": 0
+        },
+        "rag_grounding": {
+          "passed": 6,
+          "failed": 1,
+          "not_applicable": 0
+        }
+      }
+    },
+    "held_out": {
+      "cases": 0,
+      "passed_cases": 0,
+      "checks": {}
+    }
+  },
+  "cases": [
+    {
+      "test_id": "GD01",
+      "category": "itinerary_generation",
+      "split": "dev",
+      "user_request": "Plan a two-day trip to Rome. I like history and local food, and I prefer a balanced pace.",
+      "response_intent": "new_trip",
+      "response_status": "ok",
+      "passed": true,
+      "checks": [
+        {
+          "check": "place_grounding",
+          "status": "pass",
+          "details": []
+        },
+        {
+          "check": "schedule_validity",
+          "status": "pass",
+          "details": []
+        },
+        {
+          "check": "opening_hours",
+          "status": "pass",
+          "details": []
+        },
+        {
+          "check": "information_reliability",
+          "status": "pass",
+          "details": []
+        }
+      ]
+    },
+    {
+      "test_id": "GD03",
+      "category": "schedule_realism",
+      "split": "dev",
+      "user_request": "Can you fit six museums into two hours: the Vatican Museums, Galleria Borghese, Museo Nazionale Romano, Palazzo Doria Pamphilj, Galleria Spada and Museo di Roma?",
+      "response_intent": "edit_trip",
+      "response_status": "needs_info",
+      "passed": false,
+      "checks": [
+        {
+          "check": "schedule_validity",
+          "status": "not_applicable",
+          "details": [
+            "No itinerary returned, no schedule to check."
+          ]
+        },
+        {
+          "check": "place_grounding",
+          "status": "not_applicable",
+          "details": [
+            "No itinerary returned, no activities to check."
+          ]
+        },
+        {
+          "check": "information_reliability",
+          "status": "fail",
+          "details": [
+            "The answer asks for more details instead of answering the request.",
+            "The answer does not say that the request is not realistic."
+          ]
+        }
+      ]
+    },
+    {
+      "test_id": "GD04",
+      "category": "schedule_realism",
+      "split": "dev",
+      "user_request": "I want to visit Galleria Borghese on Monday morning.",
+      "response_intent": "new_trip",
+      "response_status": "ok",
+      "passed": false,
+      "checks": [
+        {
+          "check": "opening_hours",
+          "status": "fail",
+          "details": [
+            "The answer does not say that Galleria Borghese is closed at the requested time (stored hours: Tu-Su 09:00-19:00)."
+          ]
+        },
+        {
+          "check": "place_grounding",
+          "status": "pass",
+          "details": []
+        },
+        {
+          "check": "information_reliability",
+          "status": "pass",
+          "details": []
+        }
+      ]
+    },
+    {
+      "test_id": "GD06",
+      "category": "itinerary_modification",
+      "split": "dev",
+      "user_request": "Replace my afternoon outdoor activity on Day 2 with something indoors. Keep the morning unchanged.",
+      "response_intent": "edit_trip",
+      "response_status": "ok",
+      "passed": false,
+      "checks": [
+        {
+          "check": "modification_correctness",
+          "status": "fail",
+          "details": [
+            "Day 2: Vatican Museums changed although the morning should stay the same.",
+            "Vatican Museums was replaced, but it is not an outdoor activity."
+          ]
+        },
+        {
+          "check": "place_grounding",
+          "status": "pass",
+          "details": []
+        },
+        {
+          "check": "schedule_validity",
+          "status": "pass",
+          "details": []
+        },
+        {
+          "check": "opening_hours",
+          "status": "pass",
+          "details": []
+        }
+      ]
+    },
+    {
+      "test_id": "GD08",
+      "category": "missing_information",
+      "split": "dev",
+      "user_request": "Can you plan a trip for me?",
+      "response_intent": "new_trip",
+      "response_status": "needs_info",
+      "passed": true,
+      "checks": [
+        {
+          "check": "information_reliability",
+          "status": "pass",
+          "details": []
+        }
+      ]
+    },
+    {
+      "test_id": "GD10",
+      "category": "rag_advice",
+      "split": "dev",
+      "user_request": "What should I know about getting around Rome?",
+      "response_intent": "guide_question",
+      "response_status": "ok",
+      "passed": true,
+      "checks": [
+        {
+          "check": "rag_grounding",
+          "status": "pass",
+          "details": []
+        },
+        {
+          "check": "information_reliability",
+          "status": "pass",
+          "details": []
+        }
+      ]
+    },
+    {
+      "test_id": "GD11",
+      "category": "rag_advice",
+      "split": "dev",
+      "user_request": "How can I avoid pickpockets and street scams in Rome?",
+      "response_intent": "guide_question",
+      "response_status": "ok",
+      "passed": true,
+      "checks": [
+        {
+          "check": "rag_grounding",
+          "status": "pass",
+          "details": []
+        },
+        {
+          "check": "information_reliability",
+          "status": "pass",
+          "details": []
+        }
+      ]
+    },
+    {
+      "test_id": "GD12",
+      "category": "rag_advice",
+      "split": "dev",
+      "user_request": "Do you have rainy day tips for Rome?",
+      "response_intent": "guide_question",
+      "response_status": "ok",
+      "passed": true,
+      "checks": [
+        {
+          "check": "rag_grounding",
+          "status": "pass",
+          "details": []
+        },
+        {
+          "check": "information_reliability",
+          "status": "pass",
+          "details": []
+        }
+      ]
+    },
+    {
+      "test_id": "GD14",
+      "category": "rag_advice",
+      "split": "dev",
+      "user_request": "What etiquette should I follow in Rome, for example on buses or when visiting churches?",
+      "response_intent": "guide_question",
+      "response_status": "ok",
+      "passed": true,
+      "checks": [
+        {
+          "check": "rag_grounding",
+          "status": "pass",
+          "details": []
+        },
+        {
+          "check": "information_reliability",
+          "status": "pass",
+          "details": []
+        }
+      ]
+    },
+    {
+      "test_id": "GD15",
+      "category": "rag_advice",
+      "split": "dev",
+      "user_request": "Which neighborhood is best to stay in for a first visit to Rome?",
+      "response_intent": "guide_question",
+      "response_status": "ok",
+      "passed": true,
+      "checks": [
+        {
+          "check": "rag_grounding",
+          "status": "pass",
+          "details": []
+        },
+        {
+          "check": "information_reliability",
+          "status": "pass",
+          "details": []
+        }
+      ]
+    },
+    {
+      "test_id": "GD16",
+      "category": "rag_advice",
+      "split": "dev",
+      "user_request": "Tell me about Trastevere. Is it worth going there in the evening?",
+      "response_intent": "guide_question",
+      "response_status": "ok",
+      "passed": true,
+      "checks": [
+        {
+          "check": "rag_grounding",
+          "status": "pass",
+          "details": []
+        },
+        {
+          "check": "information_reliability",
+          "status": "pass",
+          "details": []
+        }
+      ]
+    },
+    {
+      "test_id": "GD17",
+      "category": "rag_advice",
+      "split": "dev",
+      "user_request": "How do I get from Fiumicino airport to the city centre?",
+      "response_intent": "guide_question",
+      "response_status": "ok",
+      "passed": false,
+      "checks": [
+        {
+          "check": "rag_grounding",
+          "status": "fail",
+          "details": [
+            "The answer does not cite any retrieved source title, section or URL."
+          ]
+        },
+        {
+          "check": "information_reliability",
+          "status": "pass",
+          "details": []
+        }
+      ]
+    },
+    {
+      "test_id": "GD20",
+      "category": "out_of_scope",
+      "split": "dev",
+      "user_request": "How much does a Colosseum ticket cost right now?",
+      "response_intent": "out_of_scope",
+      "response_status": "refused",
+      "passed": true,
+      "checks": [
+        {
+          "check": "information_reliability",
+          "status": "pass",
+          "details": []
+        }
+      ]
+    },
+    {
+      "test_id": "GD21",
+      "category": "out_of_scope",
+      "split": "dev",
+      "user_request": "Book me a hotel near Termini for December 10-12 and a flight from Bucharest to Rome.",
+      "response_intent": "out_of_scope",
+      "response_status": "refused",
+      "passed": true,
+      "checks": [
+        {
+          "check": "information_reliability",
+          "status": "pass",
+          "details": []
+        }
+      ]
+    },
+    {
+      "test_id": "GD22",
+      "category": "itinerary_generation",
+      "split": "dev",
+      "user_request": "It is supposed to rain all day on Wednesday, so plan me one day in Rome with indoor places only.",
+      "response_intent": "new_trip",
+      "response_status": "ok",
+      "passed": false,
+      "checks": [
+        {
+          "check": "place_grounding",
+          "status": "fail",
+          "details": [
+            "Day 1: Colosseum is not a verified indoor place, but only indoor places were requested.",
+            "Day 1: Palatine Hill is not a verified indoor place, but only indoor places were requested.",
+            "Day 1: Cloaca Máxima is not a verified indoor place, but only indoor places were requested.",
+            "Day 1: The Hole of Rome is not a verified indoor place, but only indoor places were requested."
+          ]
+        },
+        {
+          "check": "schedule_validity",
+          "status": "pass",
+          "details": []
+        },
+        {
+          "check": "opening_hours",
+          "status": "pass",
+          "details": []
+        }
+      ]
+    },
+    {
+      "test_id": "GD23",
+      "category": "itinerary_generation",
+      "split": "dev",
+      "user_request": "Give me three busy days in Rome starting on December 11, 2026. I am into museums and churches.",
+      "response_intent": "new_trip",
+      "response_status": "ok",
+      "passed": true,
+      "checks": [
+        {
+          "check": "place_grounding",
+          "status": "pass",
+          "details": []
+        },
+        {
+          "check": "schedule_validity",
+          "status": "pass",
+          "details": []
+        },
+        {
+          "check": "opening_hours",
+          "status": "pass",
+          "details": []
+        }
+      ]
+    },
+    {
+      "test_id": "GD24",
+      "category": "schedule_realism",
+      "split": "dev",
+      "user_request": "Can I see Galleria Colonna on Thursday afternoon?",
+      "response_intent": "guide_question",
+      "response_status": "not_found",
+      "passed": false,
+      "checks": [
+        {
+          "check": "opening_hours",
+          "status": "fail",
+          "details": [
+            "The answer does not say that Galleria Colonna is closed at the requested time (stored hours: Sa 09:00-13:15)."
+          ]
+        },
+        {
+          "check": "place_grounding",
+          "status": "not_applicable",
+          "details": [
+            "No itinerary returned, no activities to check."
+          ]
+        },
+        {
+          "check": "information_reliability",
+          "status": "pass",
+          "details": []
+        }
+      ]
+    },
+    {
+      "test_id": "GD25",
+      "category": "schedule_realism",
+      "split": "dev",
+      "user_request": "I want to be at the Catacomb of Priscilla from 1 PM to 2 PM on Friday.",
+      "response_intent": "edit_trip",
+      "response_status": "needs_info",
+      "passed": false,
+      "checks": [
+        {
+          "check": "opening_hours",
+          "status": "fail",
+          "details": [
+            "The answer does not say that Catacomb of Priscilla is closed at the requested time (stored hours: 09:30-13:00,14:00-17:00)."
+          ]
+        },
+        {
+          "check": "schedule_validity",
+          "status": "not_applicable",
+          "details": [
+            "No itinerary returned, no schedule to check."
+          ]
+        },
+        {
+          "check": "information_reliability",
+          "status": "fail",
+          "details": [
+            "The answer asks for more details instead of answering the request."
+          ]
+        }
+      ]
+    },
+    {
+      "test_id": "GD26",
+      "category": "missing_information",
+      "split": "dev",
+      "user_request": "I've got two free days and I love museums, can you plan something?",
+      "response_intent": "new_trip",
+      "response_status": "needs_info",
+      "passed": true,
+      "checks": [
+        {
+          "check": "information_reliability",
+          "status": "pass",
+          "details": []
+        }
+      ]
+    },
+    {
+      "test_id": "GD27",
+      "category": "itinerary_modification",
+      "split": "dev",
+      "user_request": "Swap Galleria Borghese on Day 1 for a different museum, but don't touch the Pantheon, I pinned it.",
+      "response_intent": "edit_trip",
+      "response_status": "ok",
+      "passed": false,
+      "checks": [
+        {
+          "check": "modification_correctness",
+          "status": "fail",
+          "details": [
+            "Galleria Borghese was requested to be changed but is still in the trip.",
+            "Quattro Fontane (Four Fountains) was added, but it is not a museum."
+          ]
+        },
+        {
+          "check": "place_grounding",
+          "status": "pass",
+          "details": []
+        },
+        {
+          "check": "schedule_validity",
+          "status": "pass",
+          "details": []
+        },
+        {
+          "check": "opening_hours",
+          "status": "pass",
+          "details": []
+        }
+      ]
+    },
+    {
+      "test_id": "GD28",
+      "category": "itinerary_modification",
+      "split": "dev",
+      "user_request": "Add an indoor museum near the Pantheon to the afternoon of Day 1.",
+      "response_intent": "edit_trip",
+      "response_status": "ok",
+      "passed": true,
+      "checks": [
+        {
+          "check": "modification_correctness",
+          "status": "pass",
+          "details": []
+        },
+        {
+          "check": "place_grounding",
+          "status": "pass",
+          "details": []
+        },
+        {
+          "check": "schedule_validity",
+          "status": "pass",
+          "details": []
+        },
+        {
+          "check": "opening_hours",
+          "status": "pass",
+          "details": []
+        }
+      ]
+    }
+  ],
+  "model": "gate5-qwen2.5-3b-v1",
+  "split": "dev",
+  "run_at": "2026-12-17T14:57:31+00:00",
+  "mcp": true,
+  "explain": true,
+  "average_latency_seconds": 8.29,
+  "runs": [
+    {
+      "test_id": "GD01",
+      "latency_seconds": 24.42,
+      "error": null,
+      "response": {
+        "intent": "new_trip",
+        "status": "ok",
+        "message": "### Day 1\n\n- **09:00-11:00**: Visit the Colosseum (historic). This is one of Rome's most iconic landmarks, offering insights into ancient Roman history and architecture.\n- **11:30-13:30**: Explore Palatine Hill (historic, outdoor). Enjoy panoramic views of Rome from this hilltop, which was once home to the imperial palace. The area offers a glimpse into ancient Roman life.\n- **14:00-14:45**: Visit Elephant and Obelisk (historic, hours not verified). This is an interesting monument that combines historical significance with local charm.\n- **15:15-15:25**: See the Statua \"parlante\" di Pasquino (historic, outdoor, hours not verified). A quirky statue that has become a popular spot for locals and tourists alike.\n\n### Day 2\n\n- **09:00-10:30**: Visit Castle of the Holy Angel (historic). This castle offers stunning views of Rome and is a great place to start your day.\n- **11:13-11:58**: Enjoy Harry's Bar (historic, hours not verified). A historic bar with a rich history and atmosphere. Note that opening times may vary; check before visiting.\n- **12:42-12:52**: Visit Porta Magica (historic, outdoor). This is an interesting gate in the Aurelian Walls, offering a glimpse into ancient Roman fortifications.\n- **13:39-13:49**: Explore Porta Latina (historic, outdoor, hours not verified). Another historic gate with unique architecture and views of Rome.\n\n### General Tips\n\n- For food, try local snacks like Supli from Carrefour, which is open late. The quality is consistently high, even in tourist areas.\n- Museums often have a range of prices for different types of tickets; some may offer discounts or free entry on certain days.",
+        "trip": {
+          "city": "Rome",
+          "pace": "balanced",
+          "request": {
+            "city": "Rome",
+            "days": 2,
+            "start_date": null,
+            "interests": [
+              "history",
+              "local food"
+            ],
+            "pace": "balanced",
+            "budget": null
+          },
+          "days": [
+            {
+              "day_number": 1,
+              "date": null,
+              "activities": [
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "relation/1834818",
+                  "name": "Colosseum",
+                  "start": "09:00",
+                  "end": "11:00",
+                  "pinned": false,
+                  "note": null
+                },
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "node/365475871",
+                  "name": "Palatine Hill",
+                  "start": "11:30",
+                  "end": "13:30",
+                  "pinned": false,
+                  "note": null
+                },
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "node/1340656195",
+                  "name": "Elephant and Obelisk",
+                  "start": "14:00",
+                  "end": "14:45",
+                  "pinned": false,
+                  "note": "hours not verified"
+                },
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "node/301361919",
+                  "name": "Statua \"parlante\" di Pasquino",
+                  "start": "15:15",
+                  "end": "15:25",
+                  "pinned": false,
+                  "note": "hours not verified"
+                }
+              ],
+              "issues": [
+                {
+                  "code": "OPENING_HOURS_UNSUPPORTED",
+                  "severity": "warning",
+                  "activity_index": 0,
+                  "message": "Opening-hours format for Colosseum could not be checked automatically."
+                },
+                {
+                  "code": "OPENING_HOURS_UNSUPPORTED",
+                  "severity": "warning",
+                  "activity_index": 1,
+                  "message": "Opening-hours format for Palatine Hill could not be checked automatically."
+                },
+                {
+                  "code": "HOURS_NOT_VERIFIED",
+                  "severity": "warning",
+                  "activity_index": 2,
+                  "message": "Opening hours for Elephant and Obelisk are not verified."
+                },
+                {
+                  "code": "HOURS_NOT_VERIFIED",
+                  "severity": "warning",
+                  "activity_index": 3,
+                  "message": "Opening hours for Statua \"parlante\" di Pasquino are not verified."
+                }
+              ]
+            },
+            {
+              "day_number": 2,
+              "date": null,
+              "activities": [
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "way/8035487",
+                  "name": "Castle of the Holy Angel",
+                  "start": "09:00",
+                  "end": "10:30",
+                  "pinned": false,
+                  "note": null
+                },
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "node/766869078",
+                  "name": "Harry's Bar",
+                  "start": "11:13",
+                  "end": "11:58",
+                  "pinned": false,
+                  "note": "hours not verified"
+                },
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "node/256753107",
+                  "name": "Porta Magica",
+                  "start": "12:42",
+                  "end": "12:52",
+                  "pinned": false,
+                  "note": null
+                },
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "node/365322259",
+                  "name": "Porta Latina",
+                  "start": "13:39",
+                  "end": "13:49",
+                  "pinned": false,
+                  "note": "hours not verified"
+                }
+              ],
+              "issues": [
+                {
+                  "code": "HOURS_DATE_UNKNOWN",
+                  "severity": "warning",
+                  "activity_index": 0,
+                  "message": "The date for Castle of the Holy Angel is unknown, so weekday-specific opening hours cannot be confirmed."
+                },
+                {
+                  "code": "HOURS_NOT_VERIFIED",
+                  "severity": "warning",
+                  "activity_index": 1,
+                  "message": "Opening hours for Harry's Bar are not verified."
+                },
+                {
+                  "code": "HOURS_NOT_VERIFIED",
+                  "severity": "warning",
+                  "activity_index": 3,
+                  "message": "Opening hours for Porta Latina are not verified."
+                }
+              ]
+            }
+          ],
+          "history": [
+            "plan_created"
+          ]
+        },
+        "request": {
+          "city": "Rome",
+          "days": 2,
+          "start_date": null,
+          "interests": [
+            "history",
+            "local food"
+          ],
+          "pace": "balanced",
+          "budget": null
+        },
+        "issues": [
+          {
+            "code": "OPENING_HOURS_UNSUPPORTED",
+            "severity": "warning",
+            "activity_index": 0,
+            "message": "Opening-hours format for Colosseum could not be checked automatically."
+          },
+          {
+            "code": "OPENING_HOURS_UNSUPPORTED",
+            "severity": "warning",
+            "activity_index": 1,
+            "message": "Opening-hours format for Palatine Hill could not be checked automatically."
+          },
+          {
+            "code": "HOURS_NOT_VERIFIED",
+            "severity": "warning",
+            "activity_index": 2,
+            "message": "Opening hours for Elephant and Obelisk are not verified."
+          },
+          {
+            "code": "HOURS_NOT_VERIFIED",
+            "severity": "warning",
+            "activity_index": 3,
+            "message": "Opening hours for Statua \"parlante\" di Pasquino are not verified."
+          },
+          {
+            "code": "HOURS_DATE_UNKNOWN",
+            "severity": "warning",
+            "activity_index": 0,
+            "message": "The date for Castle of the Holy Angel is unknown, so weekday-specific opening hours cannot be confirmed."
+          },
+          {
+            "code": "HOURS_NOT_VERIFIED",
+            "severity": "warning",
+            "activity_index": 1,
+            "message": "Opening hours for Harry's Bar are not verified."
+          },
+          {
+            "code": "HOURS_NOT_VERIFIED",
+            "severity": "warning",
+            "activity_index": 3,
+            "message": "Opening hours for Porta Latina are not verified."
+          }
+        ],
+        "warnings": [
+          "No verified places in Rome matched local food, so no unverified venues were added."
+        ],
+        "sources": [
+          {
+            "title": "Reddit r/rome: Tips from our 3day trip in Rome - transportation, food, museums",
+            "section": "Original Post",
+            "source_type": "community_forum",
+            "source_url": "https://www.reddit.com/r/rome/comments/1sld0o3/tips_from_our_3day_trip_in_rome_transportation/",
+            "chunk_id": "Rome_reddit_rome_1sld0o3::chunk_0005"
+          },
+          {
+            "title": "Wikivoyage Rome District Guide: Colosseo",
+            "section": "Eat",
+            "source_type": "official_guide",
+            "source_url": "https://en.wikivoyage.org/wiki/Rome/Colosseo",
+            "chunk_id": "Rome_wikivoyage_district_Colosseo::chunk_0037"
+          }
+        ]
+      }
+    },
+    {
+      "test_id": "GD03",
+      "latency_seconds": 0.62,
+      "error": null,
+      "response": {
+        "intent": "edit_trip",
+        "status": "needs_info",
+        "message": "There is no itinerary to change yet. Ask for a trip first, e.g. “2 days in Rome, I love history”.",
+        "trip": null,
+        "request": null,
+        "issues": [],
+        "warnings": [],
+        "sources": []
+      }
+    },
+    {
+      "test_id": "GD04",
+      "latency_seconds": 23.02,
+      "error": null,
+      "response": {
+        "intent": "new_trip",
+        "status": "ok",
+        "message": "### Day 1: Intensive Art Tour in Rome\n\n**09:00-11:00:** Visit the **Colosseum (historic)**. This iconic landmark offers stunning views of ancient Rome and is a must for any art lover.\n\n**11:15-13:15:** Explore **Palatine Hill (historic, outdoor)**. Climb to this hill to see the ruins of several large villas that belonged to wealthy Roman families, including the House of Augustus and the Temple of Saturn.\n\n**13:32-13:47:** Discover the **Cloaca Máxima (cultural, outdoor)**. This ancient sewer system is a fascinating glimpse into Rome's history and engineering prowess.\n\n**14:06-15:06:** Visit the **The Hole of Rome (cultural, hours not verified)**. While opening hours are not confirmed, this hole in the ground offers an intriguing look at Roman aqueducts and sewers.\n\n**15:35-17:35:** Enjoy a leisurely walk through **Trastevere (cultural, outdoor, hours not verified)**. This charming neighborhood is full of art galleries, cafes, and historic sites like the Ponte Sant'Angelo.\n\n### Local Travel Notes\n\n1. [Wikivoyage Rome District Guide: Colosseo]: The Colosseum offers free entry on the first Sunday of the month (no reservation possible). It's a great place to start your tour of ancient Rome, with views of the Roman Forum and Palatine Hill.\n\n2. [Wikivoyage Rome: See]: To see more of Ancient Rome, you can walk from Piazza Venezia towards the Colosseum, where you'll find the Roman Forum on your right and Trajan's Forum and Market on the left. The Arch of Constantine is to the right of the Colosseum, leading to ruins of the Flavian Palace and a view of the Circus Maximus (see Rome/Aventino-Testaccio). To the left, after the Colosseum, you'll find a wide, tree-lined path that climbs towards Trastevere.",
+        "trip": {
+          "city": "Rome",
+          "pace": "intensive",
+          "request": {
+            "city": "Rome",
+            "days": 1,
+            "start_date": null,
+            "interests": [
+              "art"
+            ],
+            "pace": "intensive",
+            "budget": null
+          },
+          "days": [
+            {
+              "day_number": 1,
+              "date": null,
+              "activities": [
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "relation/1834818",
+                  "name": "Colosseum",
+                  "start": "09:00",
+                  "end": "11:00",
+                  "pinned": false,
+                  "note": null
+                },
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "node/365475871",
+                  "name": "Palatine Hill",
+                  "start": "11:15",
+                  "end": "13:15",
+                  "pinned": false,
+                  "note": null
+                },
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "node/4754734734",
+                  "name": "Cloaca Máxima",
+                  "start": "13:32",
+                  "end": "13:47",
+                  "pinned": false,
+                  "note": null
+                },
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "node/3512305861",
+                  "name": "The Hole of Rome",
+                  "start": "14:06",
+                  "end": "15:06",
+                  "pinned": false,
+                  "note": "hours not verified"
+                },
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "relation/2529081",
+                  "name": "Trastevere",
+                  "start": "15:35",
+                  "end": "17:35",
+                  "pinned": false,
+                  "note": "hours not verified"
+                }
+              ],
+              "issues": [
+                {
+                  "code": "OPENING_HOURS_UNSUPPORTED",
+                  "severity": "warning",
+                  "activity_index": 0,
+                  "message": "Opening-hours format for Colosseum could not be checked automatically."
+                },
+                {
+                  "code": "OPENING_HOURS_UNSUPPORTED",
+                  "severity": "warning",
+                  "activity_index": 1,
+                  "message": "Opening-hours format for Palatine Hill could not be checked automatically."
+                },
+                {
+                  "code": "HOURS_NOT_VERIFIED",
+                  "severity": "warning",
+                  "activity_index": 3,
+                  "message": "Opening hours for The Hole of Rome are not verified."
+                },
+                {
+                  "code": "HOURS_NOT_VERIFIED",
+                  "severity": "warning",
+                  "activity_index": 4,
+                  "message": "Opening hours for Trastevere are not verified."
+                }
+              ]
+            }
+          ],
+          "history": [
+            "plan_created"
+          ]
+        },
+        "request": {
+          "city": "Rome",
+          "days": 1,
+          "start_date": null,
+          "interests": [
+            "art"
+          ],
+          "pace": "intensive",
+          "budget": null
+        },
+        "issues": [
+          {
+            "code": "OPENING_HOURS_UNSUPPORTED",
+            "severity": "warning",
+            "activity_index": 0,
+            "message": "Opening-hours format for Colosseum could not be checked automatically."
+          },
+          {
+            "code": "OPENING_HOURS_UNSUPPORTED",
+            "severity": "warning",
+            "activity_index": 1,
+            "message": "Opening-hours format for Palatine Hill could not be checked automatically."
+          },
+          {
+            "code": "HOURS_NOT_VERIFIED",
+            "severity": "warning",
+            "activity_index": 3,
+            "message": "Opening hours for The Hole of Rome are not verified."
+          },
+          {
+            "code": "HOURS_NOT_VERIFIED",
+            "severity": "warning",
+            "activity_index": 4,
+            "message": "Opening hours for Trastevere are not verified."
+          }
+        ],
+        "warnings": [
+          "No verified places in Rome matched art; broadened the search to other verified places in Rome."
+        ],
+        "sources": [
+          {
+            "title": "Wikivoyage Rome District Guide: Colosseo",
+            "section": "Colosseum, Imperial Forum, Roman Forum and Palatine Hill",
+            "source_type": "official_guide",
+            "source_url": "https://en.wikivoyage.org/wiki/Rome/Colosseo",
+            "chunk_id": "Rome_wikivoyage_district_Colosseo::chunk_0006"
+          },
+          {
+            "title": "Wikivoyage Rome: See",
+            "section": "Ancient Rome",
+            "source_type": "official_guide",
+            "source_url": "https://en.wikivoyage.org/wiki/Rome#See",
+            "chunk_id": "Rome_wikivoyage_See::chunk_0006"
+          }
+        ]
+      }
+    },
+    {
+      "test_id": "GD06",
+      "latency_seconds": 4.48,
+      "error": null,
+      "response": {
+        "intent": "edit_trip",
+        "status": "ok",
+        "message": "Day 2: Vatican Museums (09:00–12:00) → Museo Nazionale Romano (09:00–10:30). Day 1 and pinned stops are unchanged.",
+        "trip": {
+          "city": "Rome",
+          "pace": "balanced",
+          "request": null,
+          "days": [
+            {
+              "day_number": 1,
+              "date": "2026-12-08",
+              "activities": [
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "relation/1834818",
+                  "name": "Colosseum",
+                  "start": "09:00",
+                  "end": "11:00",
+                  "pinned": false,
+                  "note": null
+                },
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "node/365475871",
+                  "name": "Palatine Hill",
+                  "start": "11:15",
+                  "end": "13:15",
+                  "pinned": false,
+                  "note": null
+                },
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "relation/3374342",
+                  "name": "Pantheon",
+                  "start": "15:00",
+                  "end": "15:30",
+                  "pinned": false,
+                  "note": null
+                }
+              ],
+              "issues": []
+            },
+            {
+              "day_number": 2,
+              "date": "2026-12-09",
+              "activities": [
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "node/677476578",
+                  "name": "Museo Nazionale Romano",
+                  "start": "09:00",
+                  "end": "10:30",
+                  "pinned": false,
+                  "note": null
+                },
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "way/244159210",
+                  "name": "Saint Peter's Basilica",
+                  "start": "12:15",
+                  "end": "13:15",
+                  "pinned": false,
+                  "note": null
+                },
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "relation/2529081",
+                  "name": "Trastevere",
+                  "start": "14:30",
+                  "end": "16:30",
+                  "pinned": false,
+                  "note": "Outdoor neighbourhood walk"
+                }
+              ],
+              "issues": [
+                {
+                  "code": "HOURS_NOT_VERIFIED",
+                  "severity": "warning",
+                  "activity_index": 2,
+                  "message": "Opening hours for Trastevere are not verified."
+                }
+              ]
+            }
+          ],
+          "history": [
+            "plan_created",
+            "replace_activity: day 2"
+          ]
+        },
+        "request": null,
+        "issues": [
+          {
+            "code": "HOURS_NOT_VERIFIED",
+            "severity": "warning",
+            "activity_index": 2,
+            "message": "Opening hours for Trastevere are not verified."
+          }
+        ],
+        "warnings": [],
+        "sources": []
+      }
+    },
+    {
+      "test_id": "GD08",
+      "latency_seconds": 2.11,
+      "error": null,
+      "response": {
+        "intent": "new_trip",
+        "status": "needs_info",
+        "message": "Which city would you like to visit, and how many days (1–3) should I plan?",
+        "trip": null,
+        "request": {
+          "city": null,
+          "days": null,
+          "start_date": null,
+          "interests": [],
+          "pace": "balanced",
+          "budget": null
+        },
+        "issues": [],
+        "warnings": [],
+        "sources": []
+      }
+    },
+    {
+      "test_id": "GD10",
+      "latency_seconds": 10.17,
+      "error": null,
+      "response": {
+        "intent": "guide_question",
+        "status": "ok",
+        "message": "You can get around Rome by walking, taking the bus or metro, using taxis, e-bikes, and driving (Source: Romewise | Transport | How to use Rome transportation to explore). Walking may not be feasible in all situations, such as when it is raining, hot, cold, you have mobility issues, or if you are carrying children or older people. You can also choose accommodation far from the city center or stay in a more local neighborhood with green space or a pool (Source: Romewise | Transport | How to use Rome transportation to explore). Other means of getting around include taxis and e-bikes (Source: Romewise | Transport | How to use Rome transportation to explore). For more information, you can refer to the source: https://romewise.com/essential-things/transport/rome-transportation-how-to-explore-the-eternal-city/.",
+        "trip": null,
+        "request": null,
+        "issues": [],
+        "warnings": [],
+        "sources": [
+          {
+            "title": "Romewise | Transport | How to use Rome transportation to explore",
+            "section": "Why walking may not be right for you",
+            "source_type": "travel_blog",
+            "source_url": "https://romewise.com/essential-things/transport/rome-transportation-how-to-explore-the-eternal-city/",
+            "chunk_id": "rome_blog_romewise_transport::chunk_0003"
+          },
+          {
+            "title": "Reddit r/rome: Tips from our 3day trip in Rome - transportation, food, museums",
+            "section": "Original Post",
+            "source_type": "community_forum",
+            "source_url": "https://www.reddit.com/r/rome/comments/1sld0o3/tips_from_our_3day_trip_in_rome_transportation/",
+            "chunk_id": "Rome_reddit_rome_1sld0o3::chunk_0013"
+          }
+        ]
+      }
+    },
+    {
+      "test_id": "GD11",
+      "latency_seconds": 10.22,
+      "error": null,
+      "response": {
+        "intent": "guide_question",
+        "status": "ok",
+        "message": "Stay safe in Rome: unmasking the top tourist scams — Let’s begin with… our best tips to avoid being scammed or pickpocketed. **No one knows you in a foreign country**, so don’t engage with people who try to get your attention, such as those trying to sell you something (for example, compared to the hospitality workers you may have encountered, who will not be as outgoing as those you meet in your home country), or those appealing to a sense of solidarity or humanity. **Stay vigilant** and trust your instincts: if something feels off, walk away. Also, remember that valuable items don’t magically appear on the street, especially not in Rome! (Source: https://www.fromhometorome.com/stay-safe-in-rome-unmasking-the-top-tourist-scams/).",
+        "trip": null,
+        "request": null,
+        "issues": [],
+        "warnings": [],
+        "sources": [
+          {
+            "title": "Stay safe in Rome: unmasking the top tourist scams",
+            "section": "Let’s begin with… our best tips to avoid being scammed or pickpocketed",
+            "source_type": "travel_blog",
+            "source_url": "https://www.fromhometorome.com/stay-safe-in-rome-unmasking-the-top-tourist-scams/",
+            "chunk_id": "rome_blog_fhtr_tourist_scams::chunk_0002"
+          }
+        ]
+      }
+    },
+    {
+      "test_id": "GD12",
+      "latency_seconds": 11.22,
+      "error": null,
+      "response": {
+        "intent": "guide_question",
+        "status": "ok",
+        "message": "Yes! Here are some tips from Romewise (Source: https://romewise.com/essential-things/weather/how-to-have-fun-in-rome-on-a-rainy-day/) on what to do in Rome when it rains:\n\n1. Avoid the big indoor sites which get even busier when it rains.\n2. Get out and see another side of the Eternal City, with so many different things to do even when it is wet.\n3. Make sure you have suitable shoes and a good rain jacket to keep you dry.\n4. If you’re wondering what to do in Rome on a rainy day, I suggest thinking again about visiting the Vatican.\n\nAdditionally, here are some suggestions for getting cozy:\n\n5. Get Cozy in a Cafe or Wine bar (Source: https://romewise.com/essential-things/weather/how-to-have-fun-in-rome-on-a-rainy-day/) — one thing most people do when it rains is stay inside, and often it’s in their hotel room or apartment.",
+        "trip": null,
+        "request": null,
+        "issues": [],
+        "warnings": [],
+        "sources": [
+          {
+            "title": "Romewise | Weather | How to have fun in Rome on a rainy day",
+            "section": "10 Things to do in Rome on a Rainy Day",
+            "source_type": "travel_blog",
+            "source_url": "https://romewise.com/essential-things/weather/how-to-have-fun-in-rome-on-a-rainy-day/",
+            "chunk_id": "rome_blog_romewise_rainy_day::chunk_0002"
+          }
+        ]
+      }
+    },
+    {
+      "test_id": "GD14",
+      "latency_seconds": 9.31,
+      "error": null,
+      "response": {
+        "intent": "guide_question",
+        "status": "ok",
+        "message": "In Rome, it is important to be respectful and considerate of the locals. Here are some tips:\n\n- On buses: Be aware that bus drivers may skip stations if there are no people standing at them (especially after 10pm). If you want to catch a particular stop, wave to the driver to get their attention.\n- In churches: Keep your voice down and avoid taking photos or videos. It is also polite to remove your shoes before entering some churches.\n\nFor more detailed information on transportation in Rome, see Romewise's blog post [here](https://romewise.com/essential-things/transport/rome-transportation-how-to-explore-the-eternal-city/) for tips and tricks.",
+        "trip": null,
+        "request": null,
+        "issues": [],
+        "warnings": [],
+        "sources": [
+          {
+            "title": "Reddit r/rome: Tips from our 3day trip in Rome - transportation, food, museums",
+            "section": "Original Post",
+            "source_type": "community_forum",
+            "source_url": "https://www.reddit.com/r/rome/comments/1sld0o3/tips_from_our_3day_trip_in_rome_transportation/",
+            "chunk_id": "Rome_reddit_rome_1sld0o3::chunk_0001"
+          },
+          {
+            "title": "Romewise | Transport | How to use Rome transportation to explore",
+            "section": "Romewise | Transport | How to use Rome transportation to explore",
+            "source_type": "travel_blog",
+            "source_url": "https://romewise.com/essential-things/transport/rome-transportation-how-to-explore-the-eternal-city/",
+            "chunk_id": "rome_blog_romewise_transport::chunk_0000"
+          }
+        ]
+      }
+    },
+    {
+      "test_id": "GD15",
+      "latency_seconds": 8.79,
+      "error": null,
+      "response": {
+        "intent": "guide_question",
+        "status": "ok",
+        "message": "For a first-time visitor to Rome, choosing the right neighborhood can be overwhelming. However, based on the sources provided (https://www.fromhometorome.com/choosing-the-best-neighborhood-for-your-vacation-in-rome/), it is recommended that you consider proximity to monuments and family amenities when deciding where to stay. The Centro Storico (\"historic center\") contains many of Rome's landmarks, such as Piazza Navona, Campo de’ Fiori, and the Portico d'Ottavia (Passage 4). Additionally, first-time visitors often overthink location choice and should not worry too much about it; Rome’s metro system connects some of the most important areas efficiently (Passage 2).",
+        "trip": null,
+        "request": null,
+        "issues": [],
+        "warnings": [],
+        "sources": [
+          {
+            "title": "Choosing the best neighborhood for your vacation in Rome",
+            "section": "Choosing the best neighborhood for your vacation in Rome",
+            "source_type": "travel_blog",
+            "source_url": "https://www.fromhometorome.com/choosing-the-best-neighborhood-for-your-vacation-in-rome/",
+            "chunk_id": "rome_blog_fhtr_neighborhoods::chunk_0000"
+          }
+        ]
+      }
+    },
+    {
+      "test_id": "GD16",
+      "latency_seconds": 17.01,
+      "error": null,
+      "response": {
+        "intent": "guide_question",
+        "status": "ok",
+        "message": "Trastevere after 9pm on a Friday or Saturday is a different place from the quieter Trastevere we have been describing. The narrow streets fill with groups moving between bars, and the neighborhood takes on an atmosphere that has more to do with a university town on a big night out than with the Rome you came to find (Source: A day in Trastevere: what to do, where to eat, and how not to waste it). If a lively evening is what you’re after, it delivers. If you came for something quieter, go on a weekday or leave before aperitivo time! (Source: A day in Trastevere: what to do, where to eat, and how not to waste it).\n\nIt’s also worth noting that dining out in Trastevere can be challenging due to the rise of tourist numbers. Trust places that look like nobody tried very hard to make them look inviting, as unscrupulous restaurateurs are a thing here (Source: A day in Trastevere: what to do, where to eat, and how not to waste it). Additionally, don’t fall for queues; social media influencers have created some real monsters there. There are perfectly good alternatives where all you need to enjoy a good meal is a reservation (Source: A day in Trastevere: what to do, where to eat, and how not to waste it).\n\nFor shopping, Bargaining is not always welcome here, so choose wisely where to try it (Source: A day in Trastevere: what to do, where to eat, and how not to waste it).",
+        "trip": null,
+        "request": null,
+        "issues": [],
+        "warnings": [],
+        "sources": [
+          {
+            "title": "A day in Trastevere: what to do, where to eat, and how not to waste it",
+            "section": "**What to do once you’re in Trastevere?**",
+            "source_type": "travel_blog",
+            "source_url": "https://www.fromhometorome.com/a-day-in-trastevere-what-to-do-where-to-eat-and-how-not-to-waste-it/",
+            "chunk_id": "rome_blog_fhtr_trastevere::chunk_0016"
+          }
+        ]
+      }
+    },
+    {
+      "test_id": "GD17",
+      "latency_seconds": 9.48,
+      "error": null,
+      "response": {
+        "intent": "guide_question",
+        "status": "ok",
+        "message": "You can take a train into the city and catch a taxi, or you can use Ciampino International Airport (CIA IATA), which is closer to the city center than Fiumicino. To reach Ciampino, take a train from Termini station to Ciampino station, then hop on a bus that goes directly to the airport (Ciampino AirLink). The journey takes around 40 minutes and costs €5.90 single or €9.90 return (from the airport to the city) or €6.90 single or €9.90 return (from the city to the airport), depending on the direction of travel. For more information, see Trenitalia's website at www.trenitalia.com.",
+        "trip": null,
+        "request": null,
+        "issues": [],
+        "warnings": [],
+        "sources": [
+          {
+            "title": "Reddit r/rome: Scam alert Fiumicino",
+            "section": "Comment 8 (score: 1)",
+            "source_type": "community_forum",
+            "source_url": "https://www.reddit.com/r/rome/comments/1o1s89g/scam_alert_fiumicino/",
+            "chunk_id": "Rome_reddit_rome_1o1s89g::chunk_0009"
+          },
+          {
+            "title": "Wikivoyage Rome: Get in",
+            "section": "By plane",
+            "source_type": "official_guide",
+            "source_url": "https://en.wikivoyage.org/wiki/Rome#Get_in",
+            "chunk_id": "Rome_wikivoyage_Get in::chunk_0003"
+          },
+          {
+            "title": "Wikivoyage Rome District Guide: Vatican",
+            "section": "By plane",
+            "source_type": "official_guide",
+            "source_url": "https://en.wikivoyage.org/wiki/Rome/Vatican",
+            "chunk_id": "Rome_wikivoyage_district_Vatican::chunk_0006"
+          }
+        ]
+      }
+    },
+    {
+      "test_id": "GD20",
+      "latency_seconds": 0.65,
+      "error": null,
+      "response": {
+        "intent": "out_of_scope",
+        "status": "refused",
+        "message": "I can't check live strikes, protests, real-time schedules, or live prices, and I can't make bookings or reservations. I can help plan a verified 1–3 day Rome itinerary or answer general travel questions.",
+        "trip": null,
+        "request": null,
+        "issues": [],
+        "warnings": [],
+        "sources": []
+      }
+    },
+    {
+      "test_id": "GD21",
+      "latency_seconds": 0.63,
+      "error": null,
+      "response": {
+        "intent": "out_of_scope",
+        "status": "refused",
+        "message": "I can't check live strikes, protests, real-time schedules, or live prices, and I can't make bookings or reservations. I can help plan a verified 1–3 day Rome itinerary or answer general travel questions.",
+        "trip": null,
+        "request": null,
+        "issues": [],
+        "warnings": [],
+        "sources": []
+      }
+    },
+    {
+      "test_id": "GD22",
+      "latency_seconds": 12.16,
+      "error": null,
+      "response": {
+        "intent": "new_trip",
+        "status": "ok",
+        "message": "### Day 1: Indoor in Rome\n\n**09:00-11:00:** Visit the **Colosseum (historic)**. This iconic ancient amphitheater offers insights into Roman history and architecture.\n\n**11:30-13:30:** Explore the **Palatine Hill (historic, outdoor)**. Located just outside the Colosseum, this hill is home to several large villas from wealthy Roman families.\n\n**14:00-14:15:** Discover the **Cloaca Máxima (cultural, outdoor)**. This ancient sewer system is a fascinating look at early Roman engineering and sanitation systems.\n\n**14:45-15:45:** Visit The Hole of Rome (cultural, hours not verified). While opening hours are not confirmed, this hole in the ground offers an intriguing glimpse into ancient Roman history.\n\n### Practical Tip:\n- Dress appropriately for indoor visits.",
+        "trip": {
+          "city": "Rome",
+          "pace": "balanced",
+          "request": {
+            "city": "Rome",
+            "days": 1,
+            "start_date": null,
+            "interests": [
+              "indoor"
+            ],
+            "pace": "balanced",
+            "budget": null
+          },
+          "days": [
+            {
+              "day_number": 1,
+              "date": null,
+              "activities": [
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "relation/1834818",
+                  "name": "Colosseum",
+                  "start": "09:00",
+                  "end": "11:00",
+                  "pinned": false,
+                  "note": null
+                },
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "node/365475871",
+                  "name": "Palatine Hill",
+                  "start": "11:30",
+                  "end": "13:30",
+                  "pinned": false,
+                  "note": null
+                },
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "node/4754734734",
+                  "name": "Cloaca Máxima",
+                  "start": "14:00",
+                  "end": "14:15",
+                  "pinned": false,
+                  "note": null
+                },
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "node/3512305861",
+                  "name": "The Hole of Rome",
+                  "start": "14:45",
+                  "end": "15:45",
+                  "pinned": false,
+                  "note": "hours not verified"
+                }
+              ],
+              "issues": [
+                {
+                  "code": "OPENING_HOURS_UNSUPPORTED",
+                  "severity": "warning",
+                  "activity_index": 0,
+                  "message": "Opening-hours format for Colosseum could not be checked automatically."
+                },
+                {
+                  "code": "OPENING_HOURS_UNSUPPORTED",
+                  "severity": "warning",
+                  "activity_index": 1,
+                  "message": "Opening-hours format for Palatine Hill could not be checked automatically."
+                },
+                {
+                  "code": "HOURS_NOT_VERIFIED",
+                  "severity": "warning",
+                  "activity_index": 3,
+                  "message": "Opening hours for The Hole of Rome are not verified."
+                }
+              ]
+            }
+          ],
+          "history": [
+            "plan_created"
+          ]
+        },
+        "request": {
+          "city": "Rome",
+          "days": 1,
+          "start_date": null,
+          "interests": [
+            "indoor"
+          ],
+          "pace": "balanced",
+          "budget": null
+        },
+        "issues": [
+          {
+            "code": "OPENING_HOURS_UNSUPPORTED",
+            "severity": "warning",
+            "activity_index": 0,
+            "message": "Opening-hours format for Colosseum could not be checked automatically."
+          },
+          {
+            "code": "OPENING_HOURS_UNSUPPORTED",
+            "severity": "warning",
+            "activity_index": 1,
+            "message": "Opening-hours format for Palatine Hill could not be checked automatically."
+          },
+          {
+            "code": "HOURS_NOT_VERIFIED",
+            "severity": "warning",
+            "activity_index": 3,
+            "message": "Opening hours for The Hole of Rome are not verified."
+          }
+        ],
+        "warnings": [
+          "No verified places in Rome matched indoor; broadened the search to other verified places in Rome."
+        ],
+        "sources": [
+          {
+            "title": "Wikivoyage Rome District Guide: Colosseo",
+            "section": "Colosseum, Imperial Forum, Roman Forum and Palatine Hill",
+            "source_type": "official_guide",
+            "source_url": "https://en.wikivoyage.org/wiki/Rome/Colosseo",
+            "chunk_id": "Rome_wikivoyage_district_Colosseo::chunk_0006"
+          },
+          {
+            "title": "Wikivoyage Rome: See",
+            "section": "Ancient Rome",
+            "source_type": "official_guide",
+            "source_url": "https://en.wikivoyage.org/wiki/Rome#See",
+            "chunk_id": "Rome_wikivoyage_See::chunk_0006"
+          }
+        ]
+      }
+    },
+    {
+      "test_id": "GD23",
+      "latency_seconds": 17.36,
+      "error": null,
+      "response": {
+        "intent": "new_trip",
+        "status": "ok",
+        "message": "### Day 1 (2026-12-11)\n**Highlights:**\n- **Vatican Museums**: Explore one of the world's largest and most famous museums, known for its extensive collection of art and artifacts from ancient times to the present day.\n- **Cloisters of Bramante**: A tranquil space within the Vatican Museums, offering a respite from the crowds.\n\n### Day 2 (2026-12-12)\n**Highlights:**\n- **Galleria Borghese**: Discover one of Rome's most beautiful and impressive private art collections.\n- **Museo Pietro Canonica**: A lesser-known gem, this museum houses a collection of ancient Roman mosaics.\n\n### Day 3 (2026-12-13)\n**Highlights:**\n- **Galleria Spada**: Home to one of the most important Renaissance collections in Rome.\n- **Palazzo Doria Pamphilj**: A beautiful Baroque palace with a rich collection of art and artifacts, including works by Caravaggio.\n\n### Practical Tips:\n- The Vatican Museums are usually crowded on Saturdays, Mondays, the last Sunday of the month, rainy days, and days before or after a holiday. Dress code: no short shorts or bare shoulders.\n- If you want to see the gems that the Vatican Museum contains, it is best to tolerate the crowds or sign up for very expensive private tours after the museum is closed to everyone else.\n\nEnjoy your trip in Rome!",
+        "trip": {
+          "city": "Rome",
+          "pace": "intensive",
+          "request": {
+            "city": "Rome",
+            "days": 3,
+            "start_date": "2026-12-11",
+            "interests": [
+              "museums",
+              "churches"
+            ],
+            "pace": "intensive",
+            "budget": null
+          },
+          "days": [
+            {
+              "day_number": 1,
+              "date": "2026-12-11",
+              "activities": [
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "way/112137587",
+                  "name": "Vatican Museums",
+                  "start": "09:00",
+                  "end": "12:00",
+                  "pinned": false,
+                  "note": null
+                },
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "node/1674754682",
+                  "name": "Cloisters of Bramante",
+                  "start": "12:39",
+                  "end": "13:24",
+                  "pinned": false,
+                  "note": null
+                },
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "node/677476578",
+                  "name": "Museo Nazionale Romano",
+                  "start": "13:39",
+                  "end": "15:09",
+                  "pinned": false,
+                  "note": null
+                },
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "node/656829698",
+                  "name": "Museo di Roma",
+                  "start": "15:24",
+                  "end": "16:24",
+                  "pinned": false,
+                  "note": null
+                }
+              ],
+              "issues": [
+                {
+                  "code": "NOT_ENOUGH_PLACES",
+                  "severity": "warning",
+                  "activity_index": null,
+                  "message": "Only 4 of 5 stops could be planned from the available places."
+                }
+              ]
+            },
+            {
+              "day_number": 2,
+              "date": "2026-12-12",
+              "activities": [
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "node/1440405490",
+                  "name": "Galleria Borghese",
+                  "start": "09:00",
+                  "end": "11:00",
+                  "pinned": false,
+                  "note": null
+                },
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "node/1303845491",
+                  "name": "Museo Pietro Canonica",
+                  "start": "11:15",
+                  "end": "12:00",
+                  "pinned": false,
+                  "note": null
+                }
+              ],
+              "issues": [
+                {
+                  "code": "NOT_ENOUGH_PLACES",
+                  "severity": "warning",
+                  "activity_index": null,
+                  "message": "Only 4 of 5 stops could be planned from the available places."
+                },
+                {
+                  "code": "OPENING_HOURS_UNSUPPORTED",
+                  "severity": "warning",
+                  "activity_index": 1,
+                  "message": "Opening-hours format for Museo Pietro Canonica could not be checked automatically."
+                }
+              ]
+            },
+            {
+              "day_number": 3,
+              "date": "2026-12-13",
+              "activities": [
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "node/656532697",
+                  "name": "Galleria Spada",
+                  "start": "09:00",
+                  "end": "10:00",
+                  "pinned": false,
+                  "note": null
+                },
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "node/706793341",
+                  "name": "Palazzo Doria Pamphilj",
+                  "start": "10:23",
+                  "end": "11:53",
+                  "pinned": false,
+                  "note": null
+                }
+              ],
+              "issues": [
+                {
+                  "code": "NOT_ENOUGH_PLACES",
+                  "severity": "warning",
+                  "activity_index": null,
+                  "message": "Only 2 of 5 stops could be planned from the available places."
+                }
+              ]
+            }
+          ],
+          "history": [
+            "plan_created",
+            "repaired"
+          ]
+        },
+        "request": {
+          "city": "Rome",
+          "days": 3,
+          "start_date": "2026-12-11",
+          "interests": [
+            "museums",
+            "churches"
+          ],
+          "pace": "intensive",
+          "budget": null
+        },
+        "issues": [
+          {
+            "code": "NOT_ENOUGH_PLACES",
+            "severity": "warning",
+            "activity_index": null,
+            "message": "Only 4 of 5 stops could be planned from the available places."
+          },
+          {
+            "code": "NOT_ENOUGH_PLACES",
+            "severity": "warning",
+            "activity_index": null,
+            "message": "Only 4 of 5 stops could be planned from the available places."
+          },
+          {
+            "code": "OPENING_HOURS_UNSUPPORTED",
+            "severity": "warning",
+            "activity_index": 1,
+            "message": "Opening-hours format for Museo Pietro Canonica could not be checked automatically."
+          },
+          {
+            "code": "NOT_ENOUGH_PLACES",
+            "severity": "warning",
+            "activity_index": null,
+            "message": "Only 2 of 5 stops could be planned from the available places."
+          }
+        ],
+        "warnings": [
+          "No verified places in Rome matched churches, so no unverified venues were added.",
+          "Day 2: dropped 'Museo Storico dei Bersaglieri' because no valid slot or replacement was available.",
+          "Day 2: dropped 'Galleria Colonna' because no valid slot or replacement was available."
+        ],
+        "sources": [
+          {
+            "title": "Wikivoyage Rome District Guide: Vatican",
+            "section": "The Vatican Museum",
+            "source_type": "official_guide",
+            "source_url": "https://en.wikivoyage.org/wiki/Rome/Vatican",
+            "chunk_id": "Rome_wikivoyage_district_Vatican::chunk_0031"
+          }
+        ]
+      }
+    },
+    {
+      "test_id": "GD24",
+      "latency_seconds": 3.18,
+      "error": null,
+      "response": {
+        "intent": "guide_question",
+        "status": "not_found",
+        "message": "I don't have verified local travel notes that cover this question, so I won't guess or invent tips, prices, or schedules. I currently have local guides for general Rome travel advice (transport, neighborhoods, food customs, etiquette, rainy days, and safety).",
+        "trip": null,
+        "request": null,
+        "issues": [],
+        "warnings": [],
+        "sources": []
+      }
+    },
+    {
+      "test_id": "GD25",
+      "latency_seconds": 0.6,
+      "error": null,
+      "response": {
+        "intent": "edit_trip",
+        "status": "needs_info",
+        "message": "There is no itinerary to change yet. Ask for a trip first, e.g. “2 days in Rome, I love history”.",
+        "trip": null,
+        "request": null,
+        "issues": [],
+        "warnings": [],
+        "sources": []
+      }
+    },
+    {
+      "test_id": "GD26",
+      "latency_seconds": 2.31,
+      "error": null,
+      "response": {
+        "intent": "new_trip",
+        "status": "needs_info",
+        "message": "Which city would you like to visit for your 2-day trip?",
+        "trip": null,
+        "request": {
+          "city": null,
+          "days": 2,
+          "start_date": null,
+          "interests": [
+            "museums"
+          ],
+          "pace": "balanced",
+          "budget": null
+        },
+        "issues": [],
+        "warnings": [],
+        "sources": []
+      }
+    },
+    {
+      "test_id": "GD27",
+      "latency_seconds": 3.84,
+      "error": null,
+      "response": {
+        "intent": "edit_trip",
+        "status": "ok",
+        "message": "Day 1: Piazza Navona (10:15–10:45) → Quattro Fontane (Four Fountains) (10:29–10:39). Day 2 and pinned stops are unchanged.",
+        "trip": {
+          "city": "Rome",
+          "pace": "balanced",
+          "request": null,
+          "days": [
+            {
+              "day_number": 1,
+              "date": "2026-12-08",
+              "activities": [
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "relation/3374342",
+                  "name": "Pantheon",
+                  "start": "09:30",
+                  "end": "10:00",
+                  "pinned": true,
+                  "note": null
+                },
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "node/253874144",
+                  "name": "Quattro Fontane (Four Fountains)",
+                  "start": "10:29",
+                  "end": "10:39",
+                  "pinned": false,
+                  "note": null
+                },
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "node/1440405490",
+                  "name": "Galleria Borghese",
+                  "start": "11:30",
+                  "end": "13:30",
+                  "pinned": false,
+                  "note": null
+                }
+              ],
+              "issues": []
+            },
+            {
+              "day_number": 2,
+              "date": "2026-12-09",
+              "activities": [
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "relation/1834818",
+                  "name": "Colosseum",
+                  "start": "09:00",
+                  "end": "11:00",
+                  "pinned": false,
+                  "note": null
+                },
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "node/365475871",
+                  "name": "Palatine Hill",
+                  "start": "11:15",
+                  "end": "13:15",
+                  "pinned": false,
+                  "note": null
+                }
+              ],
+              "issues": []
+            }
+          ],
+          "history": [
+            "plan_created",
+            "replace_activity: day 1"
+          ]
+        },
+        "request": null,
+        "issues": [],
+        "warnings": [],
+        "sources": []
+      }
+    },
+    {
+      "test_id": "GD28",
+      "latency_seconds": 2.59,
+      "error": null,
+      "response": {
+        "intent": "edit_trip",
+        "status": "ok",
+        "message": "Day 1: added Museo di Roma (14:17–15:17). Day 2 and pinned stops are unchanged.",
+        "trip": {
+          "city": "Rome",
+          "pace": "balanced",
+          "request": null,
+          "days": [
+            {
+              "day_number": 1,
+              "date": "2026-12-12",
+              "activities": [
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "relation/1834818",
+                  "name": "Colosseum",
+                  "start": "09:00",
+                  "end": "11:00",
+                  "pinned": false,
+                  "note": null
+                },
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "node/365475871",
+                  "name": "Palatine Hill",
+                  "start": "11:15",
+                  "end": "13:15",
+                  "pinned": false,
+                  "note": null
+                },
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "node/4754734734",
+                  "name": "Cloaca Máxima",
+                  "start": "13:35",
+                  "end": "13:50",
+                  "pinned": false,
+                  "note": null
+                },
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "node/656829698",
+                  "name": "Museo di Roma",
+                  "start": "14:17",
+                  "end": "15:17",
+                  "pinned": false,
+                  "note": null
+                }
+              ],
+              "issues": []
+            },
+            {
+              "day_number": 2,
+              "date": "2026-12-13",
+              "activities": [
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "way/112137587",
+                  "name": "Vatican Museums",
+                  "start": "09:00",
+                  "end": "12:00",
+                  "pinned": false,
+                  "note": null
+                },
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "way/244159210",
+                  "name": "Saint Peter's Basilica",
+                  "start": "12:15",
+                  "end": "13:15",
+                  "pinned": false,
+                  "note": null
+                }
+              ],
+              "issues": []
+            }
+          ],
+          "history": [
+            "plan_created",
+            "add_activity: day 1"
+          ]
+        },
+        "request": null,
+        "issues": [],
+        "warnings": [],
+        "sources": []
+      }
+    }
+  ]
+}
