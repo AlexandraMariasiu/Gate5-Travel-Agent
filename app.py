@@ -237,7 +237,7 @@ def on_reset() -> None:
 @st.fragment
 def show_itinerary_days(state: TripState) -> None:
     if state.trip is None:
-        st.caption("No trip yet. Ask for one in the chat, e.g. “2 days in Rome, I love history”.")
+        st.caption("No trip yet. Ask for one in the chat, e.g. “Plan 2 days in Rome, I love history”.")
         return
 
     st.caption(f"{state.trip.city} · {state.trip.pace.value} pace · {len(state.trip.days)} day(s)")

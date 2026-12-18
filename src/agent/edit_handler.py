@@ -89,7 +89,7 @@ STATUS_BY_RESULT = {
     "rejected": ResponseStatus.UNREALISTIC,
 }
 
-NO_TRIP_MESSAGE = "There is no itinerary to change yet. Ask for a trip first, e.g. “2 days in Rome, I love history”."
+NO_TRIP_MESSAGE = "There is no itinerary to change yet. Ask for a trip first, e.g. “Plan 2 days in Rome, I love history”."
 NOT_UNDERSTOOD_MESSAGE = (
     "I couldn't understand which change you want. Try for example: "
     "“Replace Galleria Borghese on Day 1 with another museum” or “Make Day 2 more relaxed”."

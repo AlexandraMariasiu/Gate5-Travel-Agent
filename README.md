@@ -248,6 +248,7 @@ The tests never need LM Studio: the model and the MCP server are replaced by fak
 
 - [Shared data structures](docs/data_structures.md). Do not change a shared format without telling the team.
 - [Local SLM setup](docs/model_setup.md)
+- [Week 12 Progress Review demo script](docs/progress_review_demo.md)
 - Agent workflow diagram (`docs/architecture_workflow.md`, Week 12)
 
 ### Experiments and evaluation
