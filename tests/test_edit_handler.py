@@ -266,3 +266,43 @@ def test_unknown_proper_name_is_still_not_found():
     response = edit_fn("Add Museo dei Gladiatori Sommersi to Day 1", trip)
 
     assert response.status.value == "not_found"
+
+
+# Week 12 audit, bugs 3 and 4: the model returned category null and indoor false
+@pytest.mark.parametrize("message, fields, expected", [
+    ("Replace Palatine Hill with an indoor museum",
+     dict(action="replace_activity", target_place="Palatine Hill", indoor=False),
+     {"category": "museums", "indoor": True}),
+    ("Swap Castle of the Holy Angel for a church",
+     dict(action="replace_activity", target_place="Castle of the Holy Angel"),
+     {"category": "religion", "indoor": None}),
+    ("Replace my outdoor stop with an indoor gallery",
+     dict(action="replace_activity", target_slot="afternoon"),
+     {"category": "museums", "indoor": True}),
+    ("Add a museum to Day 1",
+     dict(action="add_activity", target_day=1, category="historic"),
+     {"category": "historic", "indoor": None}),
+])
+def test_kind_of_place_is_read_from_the_message(message, fields, expected):
+    from src.agent.edit_handler import filters_from_message
+
+    edit = filters_from_message(EditRequest(**fields), message)
+
+    assert {"category": edit.category, "indoor": edit.indoor} == expected
+
+
+def test_replace_with_indoor_museum_adds_an_indoor_museum():
+    trip = golden_trip("GD06")
+    old_day = trip.days[0]
+    edit_fn = make_edit_fn(extract_fn=extractor_returning(
+        action="replace_activity", target_place="Palatine Hill", indoor=False,
+    ))
+
+    response = edit_fn("Replace Palatine Hill with an indoor museum", trip)
+
+    from src.places.place_service import search_places
+    by_name = {p.name: p for p in search_places("Rome")}
+    old_names = {a.name for a in old_day.activities}
+    added = [a.name for a in response.trip.days[0].activities if a.name not in old_names]
+    assert response.status.value == "ok"
+    assert added and all(by_name[n].category == "museums" and by_name[n].indoor for n in added)
