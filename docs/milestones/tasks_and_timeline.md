@@ -44,13 +44,21 @@
 
 | Task | Assigned to | Description | Status    | PR |
 |---|---|---|-----------|---|
-| 1 | Amalia | Improve seasonal and holiday opening-hours parsing, implement edit validation and pinned-stop protection checks, extend place-name matching, and expand MCP integration tests. | In Progress | - |
-| 2 | Nati | Run RAG-E1 and RAG-E2 experiments, fix intent routing and multi-turn request handling, align RAG prompts with the training format, implement SLM-based candidate ranking, and extend MCP integration. | Completed | - |
+| 1 | Amalia | Improve seasonal and holiday opening-hours parsing, implement edit validation and pinned-stop protection checks, extend place-name matching, and expand MCP integration tests. | Completed | [#31](https://github.com/AlexandraMariasiu/Gate5-Travel-Agent/pull/31) |
+| 2 | Nati | Run RAG-E1 and RAG-E2 experiments, fix intent routing and multi-turn request handling, align RAG prompts with the training format, implement SLM-based candidate ranking, and extend MCP integration. | Completed | [#32](https://github.com/AlexandraMariasiu/Gate5-Travel-Agent/pull/32), [#33](https://github.com/AlexandraMariasiu/Gate5-Travel-Agent/pull/33) |
 | 3 | Alexia | Complete SFT Dataset Part 2 for edit extraction and tool selection, enforce anti-leakage checks, and implement the automated six-check Golden Dataset evaluator. | Completed | [#29](https://github.com/AlexandraMariasiu/Gate5-Travel-Agent/pull/29) |
 | 4 | Alexandra | Align training and inference prompts, fix request extraction issues, fine-tune Qwen 2.5 3B on SFT Part 1, publish the V1 GGUF model on Hugging Face, implement structured edit extraction, and evaluate model extraction and MCP tool-selection performance. | Completed | [#27](https://github.com/AlexandraMariasiu/Gate5-Travel-Agent/pull/27) |
 | 5 | Denisa | Implement targeted itinerary modifications with edit-locality and pinned-stop protection, improve itinerary ranking, integrate persistent MCP into Streamlit, and fix UI and state-management issues. | Completed | [#28](https://github.com/AlexandraMariasiu/Gate5-Travel-Agent/pull/28) |
 
 ## Week 12 (Progress Review) - Test the application, fix major issues, and prepare a reproducible demo.
+
+| Task | Assigned to | Description | Status | PR |
+|---|---|---|---|---|
+| 1 | Amalia | Remove false opening-hours warnings on trips without a date, add a single-place opening-hours check, and harden validation edge cases with tests. | In Progress | - |
+| 2 | Nati | Add multi-city support with 1–2 new verified cities and travel guides, answer single-place opening-hours questions over MCP, filter rainy-day trips to indoor places, upgrade the live RAG index with city filtering, harden orchestration guardrails, and create the agent workflow diagram with failure paths. | In Progress | - |
+| 3 | Alexia | Build the dev-set Golden evaluation runner, audit Base Qwen and Fine-Tune v1 on the dev split, and create SFT Dataset Part 3 for intent classification and dev-set error fixes. | Completed | [#35](https://github.com/AlexandraMariasiu/Gate5-Travel-Agent/pull/35) |
+| 4 | Alexandra | Stabilize the SLM client, fine-tune Qwen 2.5 3B v2 on the complete SFT dataset, publish the V2 GGUF model on Hugging Face, and compare Base, V1 and V2 on the dev and evaluation sets. | In Progress | - |
+| 5 | Denisa | Polish the Streamlit UI for the demo (collapsible notes, active model badge, supported cities), fix edit and LM Studio error bugs from the dev audit, update the README for reproducibility, update the timeline, and prepare the Progress Review demo script. | In Progress | - |
 
 ## Week 13 - Complete evaluation experiments, analyze failures, and compare the base and fine-tuned models.
 

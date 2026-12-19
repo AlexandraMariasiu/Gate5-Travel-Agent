@@ -48,6 +48,38 @@ def description_as_filters(edit_request: EditRequest, user_message: str, places:
     return edit_request.model_copy(update=update)
 
 
+# Words users write for the kind of place, mapped to the dataset categories
+KIND_WORDS = {
+    "museum": "museums", "gallery": "museums",
+    "church": "religion", "basilica": "religion", "cathedral": "religion",
+    "ruins": "historic", "monument": "historic",
+}
+NEW_PLACE_PART = re.compile(r"\b(?:with|for)\b(?!.*\b(?:with|for)\b)(.*)", re.IGNORECASE | re.DOTALL)
+
+
+# The model sometimes drops "indoor" or the kind of place ("an indoor museum", "a church").
+# Read them from the part of the message that describes the new place
+def filters_from_message(edit_request: EditRequest, user_message: str) -> EditRequest:
+    if edit_request.place_name or edit_request.action not in (EditAction.ADD_ACTIVITY, EditAction.REPLACE_ACTIVITY):
+        return edit_request
+    text = user_message
+    if edit_request.action == EditAction.REPLACE_ACTIVITY:
+        match = NEW_PLACE_PART.search(user_message)
+        if match:
+            text = match.group(1)
+    text = text.casefold()
+
+    update = {}
+    if edit_request.category is None:
+        for word, category in KIND_WORDS.items():
+            if re.search(rf"\b{word}(e?s)?\b", text):
+                update["category"] = category
+                break
+    if edit_request.indoor is not True and re.search(r"\bindoors?\b", text) and "outdoor" not in text:
+        update["indoor"] = True
+    return edit_request.model_copy(update=update) if update else edit_request
+
+
 ExtractEditFn = Callable[[str, Trip | None], EditRequest]
 
 STATUS_BY_RESULT = {
@@ -57,7 +89,7 @@ STATUS_BY_RESULT = {
     "rejected": ResponseStatus.UNREALISTIC,
 }
 
-NO_TRIP_MESSAGE = "There is no itinerary to change yet. Ask for a trip first, e.g. “2 days in Rome, I love history”."
+NO_TRIP_MESSAGE = "There is no itinerary to change yet. Ask for a trip first, e.g. “Plan 2 days in Rome, I love history”."
 NOT_UNDERSTOOD_MESSAGE = (
     "I couldn't understand which change you want. Try for example: "
     "“Replace Galleria Borghese on Day 1 with another museum” or “Make Day 2 more relaxed”."
@@ -106,6 +138,7 @@ def make_edit_fn(
             return search_fn(city, interests, **filters)
 
         edit_request = description_as_filters(edit_request, user_message, city_places)
+        edit_request = filters_from_message(edit_request, user_message)
         if edit_request.place_name is None and edit_request.action in (
             EditAction.ADD_ACTIVITY, EditAction.REPLACE_ACTIVITY
         ):

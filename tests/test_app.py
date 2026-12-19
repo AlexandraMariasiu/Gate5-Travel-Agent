@@ -137,10 +137,11 @@ def test_notes_are_blue_and_errors_are_red(app):
     app.session_state["trip_state"] = state
     app.run()
 
-    assert len(app.info) == 1
-    assert "Notes about this plan" in app.info[0].value
-    assert "shifted 'Harry's Bar'" in app.info[0].value
-    assert "**HOURS_NOT_VERIFIED**: Hours unknown" in app.info[0].value
+    assert len(app.expander) == 1
+    assert app.expander[0].label == "Notes about this plan (2)"
+    notes = app.expander[0].markdown[0].value
+    assert "shifted 'Harry's Bar'" in notes
+    assert "**HOURS_NOT_VERIFIED**: Hours unknown" in notes
     assert len(app.error) == 1
     assert "**OVERLAP**: Stops overlap" in app.error[0].value
     assert len(app.warning) == 0
@@ -296,3 +297,50 @@ def test_hours_not_verified_label_comes_from_the_place(app):
 
     captions = [caption.value for caption in app.sidebar.caption]
     assert "estimated duration & walking time · hours not verified" in captions
+
+
+def test_no_notes_box_when_there_are_no_notes(app):
+    state = TripState()
+    state.messages.append({
+        "role": "assistant", "content": "Here is your plan.", "intent": "new_trip", "status": "ok",
+        "warnings": [], "issues": [], "sources": [],
+    })
+    app.session_state["trip_state"] = state
+    app.run()
+
+    assert len(app.expander) == 0
+
+
+@pytest.mark.parametrize("model, expected", [
+    ("qwen2.5-3b-instruct", "qwen2.5-3b-instruct · base"),
+    ("gate5-qwen2.5-3b-v1", "gate5-qwen2.5-3b-v1 · fine-tuned"),
+])
+def test_sidebar_shows_the_active_model(app, monkeypatch, model, expected):
+    monkeypatch.setattr(slm_client, "DEFAULT_MODEL", model)
+    app.run()
+
+    assert any(expected in md.value for md in app.sidebar.markdown)
+
+
+def test_caption_lists_the_supported_cities(app, monkeypatch):
+    from src.places import place_service
+
+    monkeypatch.setattr(place_service, "get_supported_cities", lambda: ["Rome", "Paris", "Barcelona"], raising=False)
+    app.run()
+
+    assert any("trip to Rome, Paris or Barcelona." in caption.value for caption in app.caption)
+
+
+def test_message_while_lm_studio_is_off_shows_banner_at_once(app, monkeypatch):
+    calls = []
+    monkeypatch.setattr(TravelAgentController, "handle", lambda self, *a, **k: calls.append(a))
+    app.run()
+    monkeypatch.setattr(slm_client, "client", FakeClient(running=False))
+
+    app.chat_input[0].set_value("2 days in Rome").run()
+
+    assert not app.exception
+    assert calls == []
+    errors = [error.value for error in app.error]
+    assert any("LM Studio isn't running." in text for text in errors)
+    assert any("can't answer yet" in text for text in errors)

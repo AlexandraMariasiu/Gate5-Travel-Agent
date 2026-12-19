@@ -10,7 +10,8 @@ from src.agent.itinerary_explainer import explain_itinerary
 from src.agent.mcp_client import MCPToolClient
 from src.agent.place_selector import select_candidate_places
 from src.models import slm_client
-from src.places.place_service import get_place_details
+from src.places import place_service
+from src.places.place_service import get_place_details, load_place_dataset
 from src.schemas import Activity, Day, HoursStatus, Place, TripState
 
 STATUS_COLORS = {
@@ -64,6 +65,31 @@ def ask_agent(state: TripState, user_text: str):
     return controller.handle(user_text, **kwargs)
 
 
+# Cities with verified places. Uses get_supported_cities() once multi-city support is on main
+@st.cache_data(show_spinner=False)
+def supported_cities() -> list[str]:
+    get_cities = getattr(place_service, "get_supported_cities", None)
+    if get_cities is not None:
+        return list(get_cities())
+    return [load_place_dataset().city]
+
+
+# "Rome", "Rome or Paris", "Rome, Paris or Barcelona"
+def cities_text(cities: list[str]) -> str:
+    if len(cities) <= 1:
+        return "".join(cities)
+    return ", ".join(cities[:-1]) + " or " + cities[-1]
+
+
+# Which SLM answers, so switching Base and Fine-Tuned models is visible during the demo
+def show_model_badge() -> None:
+    model = slm_client.DEFAULT_MODEL
+    if model in slm_client.FINETUNED_MODELS:
+        st.markdown(f":violet-badge[:material/model_training: {model} · fine-tuned]")
+    else:
+        st.markdown(f":gray-badge[:material/memory: {model} · base]")
+
+
 # Quick check that LM Studio's local server answers (re-checked at most every 10 seconds)
 @st.cache_data(ttl=10, show_spinner=False)
 def lm_studio_is_running() -> bool:
@@ -104,8 +130,9 @@ def show_badge(message: dict) -> None:
     st.markdown(badge)
 
 
-# Warnings and validation issues are always shown, never hidden:
-# real errors in a red box, normal notes (hours not verified, shifted times) in a calm blue box
+# Warnings and validation issues are always shown, never dropped:
+# real errors in a red box, normal notes (hours not verified, shifted times) in a collapsible box
+# whose title says how many notes there are
 def show_notes(message: dict) -> None:
     errors = []
     warnings = list(message.get("warnings", []))
@@ -119,7 +146,8 @@ def show_notes(message: dict) -> None:
     if errors:
         st.error("**Problems with this plan**\n" + "\n".join(f"- {text}" for text in errors), icon=":material/error:")
     if warnings:
-        st.info("**Notes about this plan**\n" + "\n".join(f"- {text}" for text in warnings), icon=":material/info:")
+        with st.expander(f"Notes about this plan ({len(warnings)})", icon=":material/info:"):
+            st.markdown("\n".join(f"- {text}" for text in warnings))
 
 
 # Travel-guide sources (title, type, link) when the reply has any
@@ -209,7 +237,7 @@ def on_reset() -> None:
 @st.fragment
 def show_itinerary_days(state: TripState) -> None:
     if state.trip is None:
-        st.caption("No trip yet. Ask for one in the chat, e.g. “2 days in Rome, I love history”.")
+        st.caption("No trip yet. Ask for one in the chat, e.g. “Plan 2 days in Rome, I love history”.")
         return
 
     st.caption(f"{state.trip.city} · {state.trip.pace.value} pace · {len(state.trip.days)} day(s)")
@@ -227,6 +255,7 @@ def show_itinerary_days(state: TripState) -> None:
 # The itinerary sidebar. Reset stays outside the fragment because it must also clear the chat
 def show_itinerary(state: TripState) -> None:
     with st.sidebar:
+        show_model_badge()
         st.button("New Trip / Reset", icon=":material/restart_alt:", on_click=on_reset)
         st.toggle(
             "Smart place ranking (SLM)",
@@ -241,6 +270,10 @@ def show_itinerary(state: TripState) -> None:
 def handle_user_text(state: TripState, user_text: str) -> None:
     state.add_user_message(user_text)
     show_message(state.messages[-1])
+    lm_studio_is_running.clear()
+    if not lm_studio_is_running():
+        state.add_error_message("LM Studio isn't running, so I can't answer yet. Start it and send your message again.")
+        st.rerun()  # draws the red banner at the top right away
     try:
         with st.spinner("Planning..."):
             response = ask_agent(state, user_text)
@@ -252,12 +285,19 @@ def handle_user_text(state: TripState, user_text: str) -> None:
         return
     state.apply_response(response)
     show_message(state.messages[-1])
+    # LM Studio stopped while answering: show the banner now, not after the next refresh
+    if getattr(response.status, "value", response.status) == "error":
+        lm_studio_is_running.clear()
+        if not lm_studio_is_running():
+            st.rerun()
 
 
 def main() -> None:
     st.set_page_config(page_title="Gate5 Travel Agent", page_icon=":material/location_on:")
     st.title("Gate5 Travel Agent")
-    st.caption("Plan a 1–3 day trip to Rome. Every place comes from our verified dataset.")
+    st.caption(
+        f"Plan a 1–3 day trip to {cities_text(supported_cities())}. Every place comes from our verified dataset."
+    )
     show_lm_studio_banner()
     get_controller()  # starts the MCP server early, so it is ready by the first message
 
