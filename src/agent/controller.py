@@ -11,7 +11,18 @@ from src.rag.retrieval import retrieve_travel_notes
 from src.schemas import Day, Pace, Place, Trip, TripRequest, ValidationIssue
 from src.validation.day_validator import validate_day
 
-from .edge_cases import SearchPlacesFn, check_missing_info, check_unrealistic_request, search_places_with_fallback
+from .edge_cases import (
+    SearchPlacesFn,
+    _call_search,
+    check_missing_info,
+    check_unrealistic_request,
+    extract_subday_window,
+    fit_day_to_window,
+    infer_implicit_days,
+    is_indoor_only_request,
+    resolve_weekday_date,
+    search_places_with_fallback,
+)
 from .guardrails import ValidateDayFn, enforce_allow_list, repair_day
 from .guide_qa import AskModelFn, RetrieveNotesFn, answer_guide_question
 from .intents import classify_intent
@@ -239,14 +250,35 @@ class TravelAgentController:
         request = _merge_requests(existing_request, request, user_message=user_message)
 
         try:
-            early_reply = (
-                check_unrealistic_request(user_message, request, search_fn=self.search_fn)
-                or check_missing_info(request)
-            )
+            early_reply = check_unrealistic_request(user_message, request, search_fn=self.search_fn)
             if early_reply is not None:
                 return early_reply
 
-            places, warnings, not_found = search_places_with_fallback(request, search_fn=self.search_fn)
+            updates: dict[str, Any] = {}
+            if request.city and request.days is None:
+                inferred_days = infer_implicit_days(user_message)
+                if inferred_days is not None:
+                    updates["days"] = inferred_days
+            if request.start_date is None:
+                weekday_date = resolve_weekday_date(user_message)
+                if weekday_date is not None:
+                    updates["start_date"] = weekday_date
+            if updates:
+                request = request.model_copy(update=updates)
+
+            missing_reply = check_missing_info(request)
+            if missing_reply is not None:
+                return missing_reply
+
+            indoor_only = is_indoor_only_request(user_message)
+            indoor_filter = True if indoor_only else None
+            subday_window = extract_subday_window(user_message) if request.days == 1 else None
+
+            places, warnings, not_found = search_places_with_fallback(
+                request,
+                search_fn=self.search_fn,
+                indoor=indoor_filter,
+            )
             if not_found is not None:
                 return not_found
 
@@ -259,13 +291,15 @@ class TravelAgentController:
                     for w in warnings
                 )
                 if request.interests and request.city and not already_broadened:
-                    all_city_places = list(self.search_fn(request.city, None))
+                    all_city_places = _call_search(self.search_fn, request.city, None, indoor=indoor_filter)
                     seen_keys = {(p.provider, p.provider_id) for p in candidate_places}
                     candidate_places.extend(
                         p for p in all_city_places if (p.provider, p.provider_id) not in seen_keys
                     )
                 user_excluded_keys |= find_excluded_places(user_message, candidate_places)
                 places = self.select_places_fn(user_message, request, candidate_places)
+                if indoor_only:
+                    places = [p for p in places if p.indoor is True]
                 if user_excluded_keys:
                     places = [p for p in places if (p.provider.value, p.provider_id) not in user_excluded_keys]
                 if not places:
@@ -280,6 +314,8 @@ class TravelAgentController:
                     )
                 trip = self._generate_in_given_order(request, places)
             else:
+                if indoor_only:
+                    places = [p for p in places if p.indoor is True]
                 if user_excluded_keys:
                     places = [p for p in places if (p.provider.value, p.provider_id) not in user_excluded_keys]
                 if not places:
@@ -296,6 +332,10 @@ class TravelAgentController:
 
             trip, allow_warnings = enforce_allow_list(trip, places)
             warnings.extend(allow_warnings)
+
+            if subday_window is not None and len(trip.days) == 1:
+                fitted_day = fit_day_to_window(trip.days[0], places, trip.pace, *subday_window)
+                trip = trip.model_copy(update={"days": [fitted_day]})
 
             repaired_days: list[Day] = []
             all_issues: list[ValidationIssue] = []

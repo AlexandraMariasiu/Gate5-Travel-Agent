@@ -419,3 +419,32 @@ def test_controller_excludes_skipped_places_with_and_without_smart_ranking():
     assert res_ranked.status == ResponseStatus.OK and res_ranked.trip is not None
     ranked_names = [a.name for d in res_ranked.trip.days for a in d.activities]
     assert "Colosseum" not in ranked_names
+
+
+def test_controller_gd22_rainy_day_indoor_only_enforces_verified_indoor_stops():
+    msg = "It is supposed to rain all day on Wednesday, so plan me one day in Rome with indoor places only."
+    # Simulate model dropping days=None and putting "indoor" as an interest
+    res = _ctrl(TripRequest(city="Rome", days=None, interests=["indoor"])).handle(msg)
+
+    assert res.status == ResponseStatus.OK and res.trip is not None
+    assert len(res.trip.days) == 1
+    assert res.trip.days[0].date is not None and res.trip.days[0].date.weekday() == 2  # Wednesday
+    assert res.trip.days[0].activities
+    by_key = {(p.provider.value, p.provider_id): p for p in load_place_dataset().places}
+    for act in res.trip.days[0].activities:
+        place = by_key[(act.provider.value, act.provider_id)]
+        assert place.indoor is True, f"{act.name} is not indoor=True"
+
+
+def test_controller_short_subday_window_plans_within_requested_hours():
+    msg = "I have four hours in Rome and want a relaxed, inexpensive afternoon."
+    # Model leaves days=None because user gave hours instead of days
+    res = _ctrl(TripRequest(city="Rome", days=None, pace=Pace.RELAXED, budget="low")).handle(msg)
+
+    assert res.status == ResponseStatus.OK and res.trip is not None
+    assert len(res.trip.days) == 1
+    acts = res.trip.days[0].activities
+    assert 1 <= len(acts) <= 3
+    assert acts[0].start >= "14:00"
+    assert acts[-1].end <= "18:00"
+    assert [i for i in res.issues if i.severity == "error"] == []

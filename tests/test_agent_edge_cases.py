@@ -127,3 +127,45 @@ def test_search_places_with_fallback_pads_when_matches_fewer_than_days():
     assert len(places) == len(dataset)
     assert places[0].name == "Trastevere"
     assert any("added other verified" in w.lower() for w in warnings)
+
+
+def test_is_indoor_only_request_detects_explicit_indoor_constraints():
+    from src.agent.edge_cases import is_indoor_only_request
+
+    assert is_indoor_only_request("It is supposed to rain all day on Wednesday, so plan me one day in Rome with indoor places only.")
+    assert is_indoor_only_request("Plan 1 day in Rome with only indoor attractions")
+    assert is_indoor_only_request("Keep us indoors only for 1 day in Rome")
+    assert not is_indoor_only_request("Plan 2 days in Rome, I love museums and history")
+    assert not is_indoor_only_request("Plan 1 day in Rome including some indoor stops")
+
+
+def test_search_places_with_fallback_keeps_indoor_only_strict_during_broadening_and_padding():
+    # Even with an unmatched interest or generic "indoor" interest, broadening must stay indoor=True
+    places, warnings, err = search_places_with_fallback(
+        TripRequest(city="Rome", days=1, interests=["indoor", "underwater gladiators"]),
+        indoor=True,
+    )
+    assert err is None
+    assert places
+    assert all(p.indoor is True for p in places)
+    # Generic "indoor" noise tag should not produce a false "No verified places matched indoor" warning
+    assert not any("matched indoor" in w.lower() for w in warnings)
+
+
+def test_extract_subday_window_and_weekday_resolution():
+    from datetime import date
+    from src.agent.edge_cases import extract_subday_window, resolve_weekday_date
+
+    # Afternoon 4-hour window -> 14:00 (840) to 18:00 (1080)
+    assert extract_subday_window("I have four hours in Rome and want a relaxed, inexpensive afternoon.") == (14 * 60, 18 * 60)
+    # Morning 3-hour window -> 09:00 (540) to 12:00 (720)
+    assert extract_subday_window("Plan 3 hours in Rome this morning.") == (9 * 60, 12 * 60)
+    # Multi-day request -> None
+    assert extract_subday_window("Plan a 2-day trip to Rome.") is None
+
+    # Reference Monday 2026-12-14 -> next Wednesday is 2026-12-16
+    assert resolve_weekday_date(
+        "It is supposed to rain all day on Wednesday, plan me one day in Rome",
+        reference_date=date(2026, 12, 14),
+    ) == date(2026, 12, 16)
+    assert resolve_weekday_date("Plan 2 days in Rome", reference_date=date(2026, 12, 14)) is None
