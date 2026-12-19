@@ -27,7 +27,7 @@ from .guardrails import ValidateDayFn, enforce_allow_list, repair_day
 from .guide_qa import AskModelFn, RetrieveNotesFn, answer_guide_question
 from .intents import classify_intent
 from .itinerary_explainer import build_fallback_summary
-from .mcp_client import MCPToolClient, MCPToolError
+from .mcp_client import MCPToolClient, MCPToolError, MCPToolLimitError
 from .models import AgentResponse, Intent, ResponseStatus
 from .place_hours import GetPlaceDetailsFn, check_single_place_hours_query
 from .place_selector import find_excluded_places
@@ -91,6 +91,33 @@ def _merge_requests(prior: TripRequest | None, current: TripRequest, user_messag
         pace=current.pace if current.pace != Pace.BALANCED else prior.pace,
         budget=current.budget if current.budget is not None else prior.budget,
     )
+
+
+def _make_turn_search_fn(search_fn: SearchPlacesFn) -> SearchPlacesFn:
+    """Deduplicate identical search_places calls within a single turn to protect the 8-call MCP budget."""
+    cache: dict[tuple[str, tuple[str, ...], bool | None], list[Place]] = {}
+
+    def cached_search(
+        city: str,
+        interests: Sequence[str] | None = None,
+        *,
+        indoor: bool | None = None,
+    ) -> list[Place]:
+        city_key = city.strip().casefold()
+        interest_list = [item.strip() for item in (interests or []) if item and item.strip()]
+        interest_key = tuple(item.casefold() for item in interest_list)
+        key = (city_key, interest_key, indoor)
+        if key in cache:
+            return list(cache[key])
+        if not interest_key and indoor is not None and (city_key, (), None) in cache:
+            filtered = [p for p in cache[(city_key, (), None)] if p.indoor is indoor]
+            cache[key] = filtered
+            return list(filtered)
+        results = _call_search(search_fn, city, interest_list or None, indoor=indoor)
+        cache[key] = list(results)
+        return list(results)
+
+    return cached_search
 
 
 def _cross_day_duplicates(days: list[Day]) -> tuple[list[Day], list[ValidationIssue], list[str]]:
@@ -242,11 +269,13 @@ class TravelAgentController:
         *,
         existing_request: TripRequest | None = None,
     ) -> AgentResponse:
+        turn_search_fn = _make_turn_search_fn(self.search_fn)
+
         if existing_request is None:
             try:
                 hours_reply = check_single_place_hours_query(
                     user_message,
-                    search_fn=self.search_fn,
+                    search_fn=turn_search_fn,
                     get_place_details_fn=self.get_place_details_fn,
                     validate_day_fn=self.validate_day_fn,
                 )
@@ -271,7 +300,7 @@ class TravelAgentController:
         request = _merge_requests(existing_request, request, user_message=user_message)
 
         try:
-            early_reply = check_unrealistic_request(user_message, request, search_fn=self.search_fn)
+            early_reply = check_unrealistic_request(user_message, request, search_fn=turn_search_fn)
             if early_reply is not None:
                 return early_reply
 
@@ -297,7 +326,7 @@ class TravelAgentController:
 
             places, warnings, not_found = search_places_with_fallback(
                 request,
-                search_fn=self.search_fn,
+                search_fn=turn_search_fn,
                 indoor=indoor_filter,
             )
             if not_found is not None:
@@ -312,7 +341,7 @@ class TravelAgentController:
                     for w in warnings
                 )
                 if request.interests and request.city and not already_broadened:
-                    all_city_places = _call_search(self.search_fn, request.city, None, indoor=indoor_filter)
+                    all_city_places = _call_search(turn_search_fn, request.city, None, indoor=indoor_filter)
                     seen_keys = {(p.provider, p.provider_id) for p in candidate_places}
                     candidate_places.extend(
                         p for p in all_city_places if (p.provider, p.provider_id) not in seen_keys
@@ -366,9 +395,16 @@ class TravelAgentController:
 
             for idx, day in enumerate(trip.days):
                 excluded = set(used_keys).union(*future_keys[idx + 1 :]) | user_excluded_keys
-                repaired_day, day_issues, notes = repair_day(
-                    day, places, trip.pace, validate_day_fn=self.validate_day_fn, excluded_keys=excluded,
-                )
+                try:
+                    repaired_day, day_issues, notes = repair_day(
+                        day, places, trip.pace, validate_day_fn=self.validate_day_fn, excluded_keys=excluded,
+                    )
+                except MCPToolLimitError:
+                    repaired_day = day
+                    day_issues = list(day.issues)
+                    notes = [
+                        f"Day {day.day_number}: skipped additional MCP validation because the per-turn tool limit was reached."
+                    ]
                 if repaired_day.activities != day.activities:
                     repaired_any = True
                 repaired_days.append(repaired_day)

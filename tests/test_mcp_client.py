@@ -386,3 +386,183 @@ def test_mcp_client_start_prewarm_env_and_timeout_recovery():
         assert lifecycle == {"enters": 2, "exits": 1}
 
     assert lifecycle == {"enters": 2, "exits": 2}
+
+
+def test_controller_from_mcp_client_runs_single_place_hours_over_mcp():
+    places = load_place_dataset().places
+    place_dicts = [p.model_dump(mode="json") for p in places]
+    by_id = {p.provider_id: p.model_dump(mode="json") for p in places}
+
+    from src.validation.day_validator import validate_day as real_validate_day
+
+    def handle_validate(args):
+        day = Day.model_validate(args["day"])
+        issues = real_validate_day(day, places, Pace(args["pace"]))
+        return _text_result([i.model_dump(mode="json") for i in issues])
+
+    session = _FakeSession(
+        handlers={
+            "search_places": lambda _: _text_result(place_dicts),
+            "get_place_details": lambda args: _text_result(by_id.get(args["provider_id"])),
+            "validate_day": handle_validate,
+        }
+    )
+    with MCPToolClient(session_factory=_make_factory(session)) as client:
+        ctrl = TravelAgentController.from_mcp_client(
+            client,
+            classify_fn=lambda _m, _t=None: Intent.NEW_TRIP,
+        )
+
+        res = ctrl.handle("I want to visit Galleria Borghese on Monday morning.")
+        called_tools = [name for name, _ in session.calls]
+        assert res.trip is None
+        assert "closed" in res.message.lower()
+        assert "get_place_details" in called_tools
+        assert "validate_day" in called_tools
+        assert client.turn_call_count <= 3
+
+
+def test_controller_deduplicates_search_places_and_survives_8_call_cap_on_3day_trip_with_repairs():
+    from functools import partial
+    from src.agent.itinerary_explainer import explain_itinerary
+
+    places = load_place_dataset().places
+    place_dicts = [p.model_dump(mode="json") for p in places]
+    validate_counts: dict[int, int] = {}
+
+    def handle_search(args):
+        interests = args.get("interests")
+        if interests:
+            return _text_result([p for p in place_dicts if p["category"] == "historic"])
+        return _text_result(place_dicts)
+
+    def handle_validate(args):
+        day_num = args["day"]["day_number"]
+        validate_counts[day_num] = validate_counts.get(day_num, 0) + 1
+        # Force first validation on ALL 3 days to fail so every day attempts a 1-shot repair!
+        if validate_counts[day_num] == 1:
+            err = ValidationIssue(
+                code="OUTSIDE_OPENING_HOURS",
+                severity="error",
+                activity_index=0,
+                message="Forced initial error to trigger 1-shot repair.",
+            )
+            return _text_result([err.model_dump(mode="json")])
+        return _text_result([])
+
+    session = _FakeSession(
+        handlers={
+            "search_places": handle_search,
+            "validate_day": handle_validate,
+            "search_travel_notes": lambda _: _text_result(
+                {
+                    "status": "ok",
+                    "results": [
+                        {
+                            "chunk_id": "wiki::1",
+                            "text": "Wear comfortable walking shoes.",
+                            "score": 0.8,
+                            "title": "Rome Wikivoyage",
+                            "section": "Get around",
+                            "source_type": "official_guide",
+                            "topic": "getting_around",
+                            "source_url": "https://en.wikivoyage.org/wiki/Rome",
+                        }
+                    ],
+                }
+            ),
+        }
+    )
+    # Message includes a duration ("in 12 hours") + Smart Ranking + 3 days all needing 1-shot repair:
+    # Without per-turn search_places caching, check_unrealistic_request + search_places_with_fallback
+    # + select_places_fn consume 3 search calls + 6 validate calls = 9 calls -> crashes with MCPToolLimitError!
+    with MCPToolClient(session_factory=_make_factory(session), max_calls_per_turn=8) as client:
+        ctrl = TravelAgentController.from_mcp_client(
+            client,
+            classify_fn=lambda _m, _t=None: Intent.NEW_TRIP,
+            extract_fn=lambda _: TripRequest(
+                city="Rome", days=3, interests=["history"], pace=Pace.RELAXED
+            ),
+            select_places_fn=lambda _m, _r, cands: list(cands),
+            explain_fn=partial(
+                explain_itinerary,
+                retrieve_fn=client.search_travel_notes,
+                ask_fn=lambda _p, **_kw: "Enjoy your 3-day relaxed Rome itinerary.",
+            ),
+        )
+
+        res = ctrl.handle("Plan 3 relaxed days in Rome with 2 museums in 12 hours, I love history.")
+
+        assert res.status == ResponseStatus.OK
+        assert res.trip is not None and len(res.trip.days) == 3
+        # Strictly obeys LLM Plan §4.5: max 8 MCP tool calls per turn and max 1 repair per day
+        assert client.turn_call_count <= 8
+        assert client.remaining_turn_calls == 8 - client.turn_call_count
+        assert all(count <= 2 for count in validate_counts.values())
+        # Deduplicated search_places(Rome, None): never called more than once in the same turn
+        unfiltered_searches = [
+            args for name, args in session.calls if name == "search_places" and not args.get("interests")
+        ]
+        assert len(unfiltered_searches) == 1
+
+
+def test_controller_guardrails_empty_results_insufficient_rag_and_timeout_across_intents():
+    session = _FakeSession(
+        handlers={
+            "search_places": lambda _: _text_result([]),
+            "search_travel_notes": lambda _: _text_result(
+                {"status": "insufficient_local_context", "results": []}
+            ),
+        }
+    )
+    with MCPToolClient(session_factory=_make_factory(session)) as client:
+        # 1. Out-of-scope uses 0 MCP calls
+        ctrl_oos = TravelAgentController.from_mcp_client(
+            client,
+            classify_fn=lambda _m, _t=None: Intent.OUT_OF_SCOPE,
+        )
+        oos_res = ctrl_oos.handle("Book me a flight to Rome.")
+        assert oos_res.status == ResponseStatus.REFUSED
+        assert client.turn_call_count == 0
+
+        # 2. Empty search_places -> NOT_FOUND
+        ctrl_empty = TravelAgentController.from_mcp_client(
+            client,
+            classify_fn=lambda _m, _t=None: Intent.NEW_TRIP,
+            extract_fn=lambda _: TripRequest(city="Rome", days=1),
+        )
+        empty_res = ctrl_empty.handle("Plan 1 day in Rome.")
+        assert empty_res.status == ResponseStatus.NOT_FOUND
+        assert empty_res.trip is None
+
+        # 3. Insufficient RAG context -> NOT_FOUND without calling SLM
+        slm_called = False
+
+        def spy_ask(_p, **_kw):
+            nonlocal slm_called
+            slm_called = True
+            return "Invented tip"
+
+        ctrl_rag = TravelAgentController.from_mcp_client(
+            client,
+            classify_fn=lambda _m, _t=None: Intent.GUIDE_QUESTION,
+            ask_model_fn=spy_ask,
+        )
+        rag_res = ctrl_rag.handle("What should I know about getting around Lisbon?")
+        assert rag_res.status == ResponseStatus.NOT_FOUND
+        assert not slm_called
+        assert client.turn_call_count == 1
+
+    # 4. Timeout during guide_question -> graceful ERROR
+    slow_session = _FakeSession(
+        handlers={"search_travel_notes": lambda _: _text_result({"status": "ok", "results": []})},
+        delay=0.2,
+    )
+    with MCPToolClient(session_factory=_make_factory(slow_session), timeout_seconds=0.05) as slow_client:
+        ctrl_slow = TravelAgentController.from_mcp_client(
+            slow_client,
+            classify_fn=lambda _m, _t=None: Intent.GUIDE_QUESTION,
+        )
+        timeout_res = ctrl_slow.handle("What should I know about getting around Rome?")
+        assert timeout_res.status == ResponseStatus.ERROR
+        assert "timed out" in timeout_res.message.lower()
