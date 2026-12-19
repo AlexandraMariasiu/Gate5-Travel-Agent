@@ -145,6 +145,7 @@ def test_ingest_documents_upserts_batches_with_metadata(tmp_path: Path, monkeypa
     total = ingestion.ingest_documents(
         sources_dir=tmp_path,
         persist_dir=tmp_path / "chroma_db",
+        chunking="heading_aware",
         batch_size=1,
     )
 
@@ -418,3 +419,108 @@ def test_get_embedding_model_prefers_local_cache_and_falls_back_when_missing(mon
         ("uncached-model", {"local_files_only": True}),
         ("uncached-model", {}),
     ]
+
+
+def test_rag_config_locks_winning_chunking_and_embedding_model():
+    from src import config
+
+    assert config.RAG_CHUNKING_STRATEGY == "fixed_words"
+    assert config.RAG_WORD_CHUNK_SIZE == 300
+    assert config.RAG_WORD_CHUNK_OVERLAP == 50
+    assert config.EMBEDDING_MODEL_NAME == "all-MiniLM-L6-v2"
+    assert config.RAG_MIN_SCORE == 0.40
+
+
+def test_chunk_document_fixed_words_preserves_metadata_and_word_overlap(tmp_path: Path):
+    words = " ".join(f"word{i}" for i in range(65))
+    doc = tmp_path / "official_guide" / "etiquette.md"
+    doc.parent.mkdir(parents=True)
+    doc.write_text(
+        "---\n"
+        "document_id: rome_etiquette\n"
+        "title: 'Wikivoyage Rome: Respect'\n"
+        "city: Rome\n"
+        "topic: etiquette\n"
+        "source_type: official_guide\n"
+        "source_url: https://en.wikivoyage.org/wiki/Rome#Respect\n"
+        "---\n\n"
+        f"# Respect\n\n{words}\n",
+        encoding="utf-8",
+    )
+
+    chunks = ingestion.chunk_document_fixed_words(
+        doc,
+        sources_dir=tmp_path,
+        word_size=30,
+        word_overlap=10,
+    )
+
+    assert len(chunks) == 3
+    assert chunks[0].chunk_id == "rome_etiquette::fixed_0000"
+    assert chunks[1].chunk_id == "rome_etiquette::fixed_0001"
+    assert chunks[0].metadata["city"] == "Rome"
+    assert chunks[0].metadata["title"] == "Wikivoyage Rome: Respect"
+    assert chunks[0].metadata["source_url"] == "https://en.wikivoyage.org/wiki/Rome#Respect"
+    assert chunks[0].metadata["file_path"] == "official_guide/etiquette.md"
+    assert chunks[0].text.split()[-10:] == chunks[1].text.split()[:10]
+
+
+def test_ingest_documents_defaults_to_fixed_words_chunking(tmp_path: Path, monkeypatch):
+    doc = tmp_path / "official_guide" / "transport.md"
+    doc.parent.mkdir(parents=True)
+    doc.write_text(SAMPLE_DOC, encoding="utf-8")
+
+    fake_collection = _FakeCollection()
+    monkeypatch.setattr(ingestion, "get_chroma_collection", lambda **_: fake_collection)
+    monkeypatch.setattr(
+        ingestion,
+        "embed_texts",
+        lambda texts, model_name=None: [[0.1, 0.2, 0.3] for _ in texts],
+    )
+
+    total = ingestion.ingest_documents(
+        sources_dir=tmp_path,
+        persist_dir=tmp_path / "chroma_db",
+    )
+
+    assert total == 1
+    assert len(fake_collection.upserts) == 1
+    assert fake_collection.upserts[0][0] == ["Rome_test_guide::fixed_0000"]
+    assert fake_collection.upserts[0][2][0]["city"] == "Rome"
+
+
+def test_ingest_documents_rejects_unknown_chunking_strategy(tmp_path: Path):
+    doc = tmp_path / "official_guide" / "transport.md"
+    doc.parent.mkdir(parents=True)
+    doc.write_text(SAMPLE_DOC, encoding="utf-8")
+
+    with pytest.raises(ValueError, match="Unknown chunking strategy"):
+        ingestion.ingest_documents(
+            sources_dir=tmp_path,
+            persist_dir=tmp_path / "chroma_db",
+            chunking="unknown_strategy",
+        )
+
+
+def test_ingestion_cli_main_defaults_to_fixed_words_and_supports_chunking_flag(
+    tmp_path: Path, monkeypatch
+):
+    captured = []
+
+    def fake_ingest(**kwargs):
+        captured.append(kwargs)
+        return 12
+
+    monkeypatch.setattr(ingestion, "ingest_documents", fake_ingest)
+
+    ingestion.main(["--sources-dir", str(tmp_path), "--persist-dir", str(tmp_path / "db"), "--reset"])
+    ingestion.main([
+        "--sources-dir", str(tmp_path),
+        "--persist-dir", str(tmp_path / "db"),
+        "--chunking", "heading_aware",
+    ])
+
+    assert captured[0]["chunking"] == "fixed_words"
+    assert captured[0]["reset"] is True
+    assert captured[1]["chunking"] == "heading_aware"
+    assert captured[1]["reset"] is False

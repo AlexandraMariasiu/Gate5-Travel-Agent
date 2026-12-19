@@ -186,3 +186,169 @@ def test_answer_guide_question_passes_sft_aligned_system_prompt_when_supported()
     assert captured["system_prompt"] == GUIDE_SYSTEM_PROMPT
     assert captured["prompt"].startswith("Retrieved passages:\nPassage 1:")
     assert "\n\nUser question:\nDo I need to validate bus tickets?" in captured["prompt"]
+
+
+def test_detect_query_city_identifies_supported_and_unsupported_cities():
+    from src.agent.guide_qa import detect_query_city
+
+    assert detect_query_city("What should I know about getting around Rome?") == "Rome"
+    assert detect_query_city("What should I know about getting around Lisbon?") == "Lisbon"
+    assert detect_query_city("getting around lisbon on public transit") == "Lisbon"
+    assert detect_query_city("How do I get around Tokyo?") == "Tokyo"
+    assert detect_query_city("Best neighborhoods in New York?") == "New York"
+    assert detect_query_city("How does the metro work in Paris?") == "Paris"
+    assert (
+        detect_query_city(
+            "What etiquette should I follow in Rome, for example on buses or when visiting churches?"
+        )
+        == "Rome"
+    )
+    assert detect_query_city("How do I get from Fiumicino airport to central Rome?") == "Rome"
+    assert detect_query_city("Tips for Roma public transport") == "Rome"
+    assert detect_query_city("Getting around Firenze on foot") == "Florence"
+    assert detect_query_city("What should I know about getting around Atlantis?") == "Atlantis"
+    assert detect_query_city("What should I know about getting around Nice?") == "Nice"
+
+
+def test_detect_query_city_avoids_false_positives_on_local_areas_and_common_words():
+    from src.agent.guide_qa import detect_query_city
+
+    assert detect_query_city("Do I need to validate bus tickets?") is None
+    assert detect_query_city("What should I do on a rainy day?") is None
+    assert detect_query_city("How do I get from Fiumicino airport to the city center?") is None
+    assert detect_query_city("What should I know about staying in Trastevere?") is None
+    assert detect_query_city("Is Termini station safe at night?") is None
+    assert detect_query_city("What should I know about getting around Termini Station?") is None
+    assert detect_query_city("What etiquette should I follow when visiting churches?") is None
+    assert detect_query_city("What is a nice neighborhood to stay in?") is None
+    assert detect_query_city("Are walking tours worth it?") is None
+    assert detect_query_city("Should we split the bill at trattorias?") is None
+    assert detect_query_city("What should I know about visiting the Vatican?") is None
+    assert detect_query_city("What should I know about getting around Trastevere?") is None
+    assert detect_query_city("What about public transport in Old Town?") is None
+
+
+def test_answer_guide_question_passes_detected_city_filter_to_retriever():
+    received_cities: list[str | None] = []
+
+    def spy_retrieve(query: str, **kwargs):
+        received_cities.append(kwargs.get("city"))
+        return {"status": "ok", "results": SAMPLE_CHUNKS[:1]}
+
+    answer_guide_question(
+        "What should I know about getting around Rome?",
+        retrieve_fn=spy_retrieve,
+        ask_fn=lambda _p: "Use ATAC buses (Rome Wikivoyage: Get around).",
+    )
+    answer_guide_question(
+        "What should I know about getting around Lisbon?",
+        retrieve_fn=spy_retrieve,
+        ask_fn=lambda _p: "INSUFFICIENT_LOCAL_CONTEXT",
+    )
+    answer_guide_question(
+        "Do I need to validate bus tickets?",
+        retrieve_fn=spy_retrieve,
+        ask_fn=lambda _p: "Validate your ticket (Rome Wikivoyage: Get around).",
+    )
+    answer_guide_question(
+        "Do I need to validate bus tickets?",
+        retrieve_fn=spy_retrieve,
+        ask_fn=lambda _p: "Validate your ticket (Rome Wikivoyage: Get around).",
+        default_city="Rome",
+    )
+    answer_guide_question(
+        "What should I know about getting around Lisbon?",
+        retrieve_fn=spy_retrieve,
+        ask_fn=lambda _p: "INSUFFICIENT_LOCAL_CONTEXT",
+        default_city="Rome",
+    )
+
+    assert received_cities == ["Rome", "Lisbon", None, "Rome", "Lisbon"]
+
+
+def test_answer_guide_question_deterministically_refuses_out_of_city_via_real_chroma(
+    tmp_path: Path, monkeypatch
+):
+    from src.rag import ingestion, retrieval
+
+    collection = ingestion.get_chroma_collection(
+        persist_dir=tmp_path / "chroma",
+        collection_name="test_city_filter",
+        reset=True,
+    )
+    collection.upsert(
+        ids=["rome_transport::0"],
+        documents=["Rome has metro lines A, B, and C and ATAC buses."],
+        metadatas=[
+            {
+                "document_id": "rome_transport",
+                "title": "Wikivoyage Rome: Get around",
+                "city": "Rome",
+                "topic": "getting_around",
+                "source_type": "official_guide",
+                "source_url": "https://en.wikivoyage.org/wiki/Rome#Get_around",
+                "file_path": "official_guide/rome_wikivoyage_get_around.md",
+                "section": "",
+            }
+        ],
+        embeddings=[[1.0, 0.0, 0.0]],
+    )
+    # Force high cosine similarity (1.0) so ONLY the city metadata filter blocks cross-city leakage
+    monkeypatch.setattr(retrieval, "embed_texts", lambda texts, model_name=None: [[1.0, 0.0, 0.0]])
+
+    slm_called = False
+
+    def spy_ask(_prompt: str, **_kwargs) -> str:
+        nonlocal slm_called
+        slm_called = True
+        return "Should never be called"
+
+    res = answer_guide_question(
+        "What should I know about getting around Lisbon?",
+        retrieve_fn=lambda q, **kw: retrieval.retrieve_travel_notes(
+            q,
+            persist_dir=tmp_path / "chroma",
+            collection_name="test_city_filter",
+            **kw,
+        ),
+        ask_fn=spy_ask,
+    )
+
+    assert not slm_called
+    assert res.intent == Intent.GUIDE_QUESTION
+    assert res.status == ResponseStatus.NOT_FOUND
+    assert res.sources == []
+    assert "lisbon" in res.message.lower()
+    assert "http" not in res.message.lower()
+
+
+def test_controller_guide_question_uses_detected_city_and_falls_back_to_active_trip_city():
+    from src.schemas import Day, Trip
+
+    received_cities: list[str | None] = []
+
+    def spy_retrieve(_q: str, **kwargs):
+        received_cities.append(kwargs.get("city"))
+        if kwargs.get("city") == "Lisbon":
+            return {"status": "insufficient_local_context", "results": []}
+        return {"status": "ok", "results": SAMPLE_CHUNKS[:1]}
+
+    ctrl = TravelAgentController(
+        classify_fn=lambda _m, _t=None: Intent.GUIDE_QUESTION,
+        retrieve_notes_fn=spy_retrieve,
+        ask_model_fn=lambda _prompt: "Validate your ticket (Rome Wikivoyage: Get around).",
+    )
+    rome_trip = Trip(city="Rome", days=[Day(day_number=1, activities=[])])
+
+    lisbon_res = ctrl.handle(
+        "What should I know about getting around Lisbon?",
+        existing_trip=rome_trip,
+    )
+    generic_res = ctrl.handle(
+        "Do I need to validate bus tickets?",
+        existing_trip=rome_trip,
+    )
+
+    assert received_cities == ["Lisbon", "Rome"]
+    assert lisbon_res.status == ResponseStatus.NOT_FOUND
+    assert generic_res.status == ResponseStatus.OK
