@@ -3,7 +3,7 @@ import re
 from collections.abc import Callable, Iterable, Sequence
 
 from src.config import PROTOTYPE_CITY
-from src.places.place_service import interest_matches_place, search_places
+from src.places.place_service import interest_matches_place, resolve_semantic_category, search_places
 from src.planner.itinerary_generator import STOPS_PER_DAY
 from src.schemas import Place, TripRequest
 
@@ -150,7 +150,14 @@ def search_places_with_fallback(
 
         if interests:
             broad_tags = {t.casefold() for p in places for t in (*p.interest_tags, p.category)}
-            has_broad_interest = any(i.casefold() in broad_tags for i in interests)
+            has_broad_interest = any(
+                i.casefold() in broad_tags
+                or (
+                    not any(interest_matches_place(i, p, allow_semantic=False) for p in places)
+                    and (resolve_semantic_category(i) or "") in broad_tags
+                )
+                for i in interests
+            )
             target_stops = (request.days or 1) * STOPS_PER_DAY[request.pace]
             too_few_for_days = request.days is not None and len(places) < request.days
             too_few_specific = not has_broad_interest and len(places) < target_stops
