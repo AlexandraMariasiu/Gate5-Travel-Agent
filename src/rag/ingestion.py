@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 import re
@@ -12,13 +13,17 @@ import yaml
 from src.config import (
     CHROMA_DB_DIR,
     EMBEDDING_MODEL_NAME,
+    RAG_CHUNKING_STRATEGY,
     RAG_CHUNK_OVERLAP,
     RAG_CHUNK_SIZE,
     RAG_COLLECTION_NAME,
     RAG_SOURCES_DIR,
+    RAG_WORD_CHUNK_OVERLAP,
+    RAG_WORD_CHUNK_SIZE,
 )
 
 HEADING_RE = re.compile(r"^(#{1,6})\s+(.+?)\s*$")
+_HEADING_LINE_RE = re.compile(r"^#{1,6}\s+", re.MULTILINE)
 SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?])\s+")
 
 # Cache loaded SentenceTransformer instances so repeat calls reuse weights in memory
@@ -272,6 +277,86 @@ def load_and_chunk_documents(
     return all_chunks
 
 
+def chunk_document_fixed_words(
+    path: Path | str,
+    sources_dir: Path | str = RAG_SOURCES_DIR,
+    word_size: int = RAG_WORD_CHUNK_SIZE,
+    word_overlap: int = RAG_WORD_CHUNK_OVERLAP,
+) -> list[DocumentChunk]:
+    """Split a Markdown file into overlapping fixed word-count windows."""
+    if word_size <= 0:
+        raise ValueError("word_size must be positive")
+    if word_overlap < 0 or word_overlap >= word_size:
+        raise ValueError("word_overlap must be >= 0 and < word_size")
+
+    path = Path(path)
+    sources_dir = Path(sources_dir)
+    metadata, body = parse_markdown_document(path, sources_dir=sources_dir)
+    if not body:
+        return []
+
+    plain_body = _HEADING_LINE_RE.sub("", body)
+    words = plain_body.split()
+    if not words:
+        return []
+
+    step = word_size - word_overlap
+    doc_id = metadata["document_id"]
+    chunks: list[DocumentChunk] = []
+    chunk_index = 0
+
+    for start in range(0, len(words), step):
+        window = words[start : start + word_size]
+        if not window:
+            break
+        chunk_meta: dict[str, str | int] = {
+            "document_id": doc_id,
+            "title": metadata.get("title", path.stem),
+            "city": metadata.get("city", ""),
+            "topic": metadata.get("topic", ""),
+            "source_type": metadata.get("source_type", ""),
+            "source_url": metadata.get("source_url", ""),
+            "file_path": metadata.get("file_path", path.name),
+            "section": "",
+            "chunk_index": chunk_index,
+        }
+        chunks.append(
+            DocumentChunk(
+                chunk_id=f"{doc_id}::fixed_{chunk_index:04d}",
+                text=" ".join(window),
+                metadata=chunk_meta,
+            )
+        )
+        chunk_index += 1
+        if start + word_size >= len(words):
+            break
+
+    return chunks
+
+
+def load_and_chunk_fixed_words(
+    sources_dir: Path | str = RAG_SOURCES_DIR,
+    word_size: int = RAG_WORD_CHUNK_SIZE,
+    word_overlap: int = RAG_WORD_CHUNK_OVERLAP,
+) -> list[DocumentChunk]:
+    """Load and fixed-word-chunk all Markdown documents under `sources_dir`."""
+    sources_dir = Path(sources_dir)
+    if not sources_dir.exists():
+        raise FileNotFoundError(f"RAG sources directory not found: {sources_dir}")
+
+    all_chunks: list[DocumentChunk] = []
+    for md_path in sorted(sources_dir.rglob("*.md")):
+        all_chunks.extend(
+            chunk_document_fixed_words(
+                md_path,
+                sources_dir=sources_dir,
+                word_size=word_size,
+                word_overlap=word_overlap,
+            )
+        )
+    return all_chunks
+
+
 def get_embedding_model(model_name: str = EMBEDDING_MODEL_NAME) -> Any:
     """Load and cache the SentenceTransformer embedding model (preferring local cache)."""
     if model_name not in _MODEL_CACHE:
@@ -331,15 +416,29 @@ def ingest_documents(
     model_name: str = EMBEDDING_MODEL_NAME,
     chunk_size: int = RAG_CHUNK_SIZE,
     chunk_overlap: int = RAG_CHUNK_OVERLAP,
+    *,
+    chunking: str = RAG_CHUNKING_STRATEGY,
+    word_size: int = RAG_WORD_CHUNK_SIZE,
+    word_overlap: int = RAG_WORD_CHUNK_OVERLAP,
     reset: bool = False,
     batch_size: int = 64,
 ) -> int:
     """Load, chunk, embed, and upsert all RAG documents into ChromaDB."""
-    chunks = load_and_chunk_documents(
-        sources_dir=sources_dir,
-        chunk_size=chunk_size,
-        chunk_overlap=chunk_overlap,
-    )
+    if chunking == "fixed_words":
+        chunks = load_and_chunk_fixed_words(
+            sources_dir=sources_dir,
+            word_size=word_size,
+            word_overlap=word_overlap,
+        )
+    elif chunking == "heading_aware":
+        chunks = load_and_chunk_documents(
+            sources_dir=sources_dir,
+            chunk_size=chunk_size,
+            chunk_overlap=chunk_overlap,
+        )
+    else:
+        raise ValueError(f"Unknown chunking strategy: {chunking}")
+
     if not chunks:
         return 0
 
@@ -364,7 +463,7 @@ def ingest_documents(
     return len(chunks)
 
 
-def main() -> None:
+def main(argv: Sequence[str] | None = None) -> None:
     """CLI entrypoint to build or refresh the ChromaDB travel notes index."""
     parser = argparse.ArgumentParser(
         description="Ingest travel Markdown documents into ChromaDB."
@@ -374,20 +473,34 @@ def main() -> None:
     parser.add_argument("--collection", type=str, default=RAG_COLLECTION_NAME)
     parser.add_argument("--model", type=str, default=EMBEDDING_MODEL_NAME)
     parser.add_argument(
+        "--chunking",
+        choices=("fixed_words", "heading_aware"),
+        default=RAG_CHUNKING_STRATEGY,
+        help=f"Chunking strategy (default: {RAG_CHUNKING_STRATEGY}).",
+    )
+    parser.add_argument("--word-size", type=int, default=RAG_WORD_CHUNK_SIZE)
+    parser.add_argument("--word-overlap", type=int, default=RAG_WORD_CHUNK_OVERLAP)
+    parser.add_argument(
         "--reset",
         action="store_true",
         help="Delete and rebuild the collection before ingesting.",
     )
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     count = ingest_documents(
         sources_dir=args.sources_dir,
         persist_dir=args.persist_dir,
         collection_name=args.collection,
         model_name=args.model,
+        chunking=args.chunking,
+        word_size=args.word_size,
+        word_overlap=args.word_overlap,
         reset=args.reset,
     )
-    print(f"Ingested {count} chunks into '{args.collection}' at {args.persist_dir}")
+    print(
+        f"Ingested {count} chunks ({args.chunking}, {args.model}) into "
+        f"'{args.collection}' at {args.persist_dir}"
+    )
 
 
 if __name__ == "__main__":
