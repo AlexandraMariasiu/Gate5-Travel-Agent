@@ -5,7 +5,7 @@ from typing import Any
 
 from src.models.request_extractor import extract_trip_request
 from src.models.slm_client import ask_model
-from src.places.place_service import search_places
+from src.places.place_service import get_place_details, search_places
 from src.planner.itinerary_generator import generate_itinerary
 from src.rag.retrieval import retrieve_travel_notes
 from src.schemas import Day, Pace, Place, Trip, TripRequest, ValidationIssue
@@ -29,6 +29,7 @@ from .intents import classify_intent
 from .itinerary_explainer import build_fallback_summary
 from .mcp_client import MCPToolClient, MCPToolError
 from .models import AgentResponse, Intent, ResponseStatus
+from .place_hours import GetPlaceDetailsFn, check_single_place_hours_query
 from .place_selector import find_excluded_places
 
 ClassifyFn = Callable[..., Intent]
@@ -125,6 +126,7 @@ class TravelAgentController:
         classify_fn: ClassifyFn = classify_intent,
         extract_fn: ExtractFn = extract_trip_request,
         search_fn: SearchPlacesFn = search_places,
+        get_place_details_fn: GetPlaceDetailsFn = get_place_details,
         generate_fn: GenerateFn = generate_itinerary,
         validate_day_fn: ValidateDayFn = validate_day,
         retrieve_notes_fn: RetrieveNotesFn = retrieve_travel_notes,
@@ -138,6 +140,7 @@ class TravelAgentController:
         self.classify_fn = classify_fn
         self.extract_fn = extract_fn
         self.search_fn = search_fn
+        self.get_place_details_fn = get_place_details_fn
         self.generate_fn = generate_fn
         self.validate_day_fn = validate_day_fn
         self.retrieve_notes_fn = retrieve_notes_fn
@@ -153,6 +156,7 @@ class TravelAgentController:
         """Build a controller whose core tools run over MCP with per-turn limits."""
         return cls(
             search_fn=mcp_client.search_places,
+            get_place_details_fn=getattr(mcp_client, "get_place_details", get_place_details),
             validate_day_fn=mcp_client.validate_day,
             retrieve_notes_fn=mcp_client.search_travel_notes,
             mcp_client=mcp_client,
@@ -238,6 +242,23 @@ class TravelAgentController:
         *,
         existing_request: TripRequest | None = None,
     ) -> AgentResponse:
+        if existing_request is None:
+            try:
+                hours_reply = check_single_place_hours_query(
+                    user_message,
+                    search_fn=self.search_fn,
+                    get_place_details_fn=self.get_place_details_fn,
+                    validate_day_fn=self.validate_day_fn,
+                )
+                if hours_reply is not None:
+                    return hours_reply
+            except (ValueError, MCPToolError) as exc:
+                return AgentResponse(
+                    intent=Intent.NEW_TRIP,
+                    status=ResponseStatus.ERROR,
+                    message=str(exc),
+                )
+
         try:
             request = self.extract_fn(user_message)
         except Exception as exc:
