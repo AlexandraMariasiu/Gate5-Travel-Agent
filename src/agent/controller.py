@@ -190,10 +190,16 @@ class TravelAgentController:
         if intent == Intent.GUIDE_QUESTION:
             if self.guide_fn:
                 return self.guide_fn(user_message)
+            active_city = (
+                existing_trip.city
+                if existing_trip is not None
+                else (existing_request.city if existing_request is not None else None)
+            )
             return answer_guide_question(
                 user_message,
                 retrieve_fn=self.retrieve_notes_fn,
                 ask_fn=self.ask_model_fn,
+                default_city=active_city,
             )
         if intent == Intent.EDIT_TRIP:
             if self.edit_fn:

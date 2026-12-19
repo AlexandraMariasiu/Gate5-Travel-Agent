@@ -2,26 +2,31 @@
 
 from __future__ import annotations
 
-import re
 import tempfile
 import time
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Sequence
 
-from src.config import EMBEDDING_MODEL_NAME, RAG_MIN_SCORE, RAG_SOURCES_DIR
+from src.config import (
+    EMBEDDING_MODEL_NAME,
+    RAG_MIN_SCORE,
+    RAG_SOURCES_DIR,
+    RAG_WORD_CHUNK_OVERLAP,
+    RAG_WORD_CHUNK_SIZE,
+)
 from src.rag.ingestion import (
     DocumentChunk,
+    chunk_document_fixed_words,
     embed_texts,
     get_chroma_collection,
     load_and_chunk_documents,
-    parse_markdown_document,
+    load_and_chunk_fixed_words,
 )
 from src.rag.retrieval import search_travel_notes
 
-FIXED_WORD_SIZE = 300
-FIXED_WORD_OVERLAP = 50
-_HEADING_LINE_RE = re.compile(r"^#{1,6}\s+", re.MULTILINE)
+FIXED_WORD_SIZE = RAG_WORD_CHUNK_SIZE
+FIXED_WORD_OVERLAP = RAG_WORD_CHUNK_OVERLAP
 
 
 @dataclass(frozen=True)
@@ -32,86 +37,6 @@ class RagEvalCase:
     query: str
     expected_files: tuple[str, ...]
     expect_refusal: bool = False
-
-
-def chunk_document_fixed_words(
-    path: Path | str,
-    sources_dir: Path | str = RAG_SOURCES_DIR,
-    word_size: int = FIXED_WORD_SIZE,
-    word_overlap: int = FIXED_WORD_OVERLAP,
-) -> list[DocumentChunk]:
-    """Split a Markdown file into fixed word-count windows without heading preservation."""
-    if word_size <= 0:
-        raise ValueError("word_size must be positive")
-    if word_overlap < 0 or word_overlap >= word_size:
-        raise ValueError("word_overlap must be >= 0 and < word_size")
-
-    path = Path(path)
-    sources_dir = Path(sources_dir)
-    metadata, body = parse_markdown_document(path, sources_dir=sources_dir)
-    if not body:
-        return []
-
-    plain_body = _HEADING_LINE_RE.sub("", body)
-    words = plain_body.split()
-    if not words:
-        return []
-
-    step = word_size - word_overlap
-    doc_id = metadata["document_id"]
-    chunks: list[DocumentChunk] = []
-    chunk_index = 0
-
-    for start in range(0, len(words), step):
-        window = words[start : start + word_size]
-        if not window:
-            break
-        chunk_meta: dict[str, str | int] = {
-            "document_id": doc_id,
-            "title": metadata.get("title", path.stem),
-            "city": metadata.get("city", ""),
-            "topic": metadata.get("topic", ""),
-            "source_type": metadata.get("source_type", ""),
-            "source_url": metadata.get("source_url", ""),
-            "file_path": metadata.get("file_path", path.name),
-            "section": "",
-            "chunk_index": chunk_index,
-        }
-        chunks.append(
-            DocumentChunk(
-                chunk_id=f"{doc_id}::fixed_{chunk_index:04d}",
-                text=" ".join(window),
-                metadata=chunk_meta,
-            )
-        )
-        chunk_index += 1
-        if start + word_size >= len(words):
-            break
-
-    return chunks
-
-
-def load_and_chunk_fixed_words(
-    sources_dir: Path | str = RAG_SOURCES_DIR,
-    word_size: int = FIXED_WORD_SIZE,
-    word_overlap: int = FIXED_WORD_OVERLAP,
-) -> list[DocumentChunk]:
-    """Load and fixed-word-chunk all Markdown documents under `sources_dir`."""
-    sources_dir = Path(sources_dir)
-    if not sources_dir.exists():
-        raise FileNotFoundError(f"RAG sources directory not found: {sources_dir}")
-
-    all_chunks: list[DocumentChunk] = []
-    for md_path in sorted(sources_dir.rglob("*.md")):
-        all_chunks.extend(
-            chunk_document_fixed_words(
-                md_path,
-                sources_dir=sources_dir,
-                word_size=word_size,
-                word_overlap=word_overlap,
-            )
-        )
-    return all_chunks
 
 
 def hit_at_k(retrieved_paths: Sequence[str], expected_paths: Sequence[str], k: int = 3) -> float:
