@@ -397,3 +397,25 @@ def test_controller_gives_select_places_fn_full_city_pool_with_matches_first():
     assert seen_pools and len(seen_pools[0]) == len(load_place_dataset().places)
     # Matched history places should appear before non-history places
     assert "history" in seen_pools[0][0].interest_tags or seen_pools[0][0].category == "historic"
+
+
+def test_controller_excludes_skipped_places_with_and_without_smart_ranking():
+    msg = "Plan a 2-day trip to Rome, skip the Colosseum, I love history"
+    req = TripRequest(city="Rome", days=2, pace=Pace.BALANCED, interests=["history"])
+
+    # Without Smart Ranking
+    res_plain = _ctrl(req).handle(msg)
+    assert res_plain.status == ResponseStatus.OK and res_plain.trip is not None
+    plain_names = [a.name for d in res_plain.trip.days for a in d.activities]
+    assert "Colosseum" not in plain_names
+
+    # Even if Smart Ranking returns Colosseum first, controller keeps it excluded
+    all_rome = load_place_dataset().places
+    colosseum = next(p for p in all_rome if p.name == "Colosseum")
+    res_ranked = _ctrl(
+        req,
+        select_places_fn=lambda _m, _r, candidates: [colosseum, *candidates],
+    ).handle(msg)
+    assert res_ranked.status == ResponseStatus.OK and res_ranked.trip is not None
+    ranked_names = [a.name for d in res_ranked.trip.days for a in d.activities]
+    assert "Colosseum" not in ranked_names

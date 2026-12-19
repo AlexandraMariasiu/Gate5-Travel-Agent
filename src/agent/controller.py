@@ -18,6 +18,7 @@ from .intents import classify_intent
 from .itinerary_explainer import build_fallback_summary
 from .mcp_client import MCPToolClient, MCPToolError
 from .models import AgentResponse, Intent, ResponseStatus
+from .place_selector import find_excluded_places
 
 ClassifyFn = Callable[..., Intent]
 ExtractFn = Callable[[str], TripRequest]
@@ -249,6 +250,8 @@ class TravelAgentController:
             if not_found is not None:
                 return not_found
 
+            user_excluded_keys = find_excluded_places(user_message, places)
+
             if self.select_places_fn is not None:
                 candidate_places = list(places)
                 already_broadened = any(
@@ -261,9 +264,34 @@ class TravelAgentController:
                     candidate_places.extend(
                         p for p in all_city_places if (p.provider, p.provider_id) not in seen_keys
                     )
+                user_excluded_keys |= find_excluded_places(user_message, candidate_places)
                 places = self.select_places_fn(user_message, request, candidate_places)
+                if user_excluded_keys:
+                    places = [p for p in places if (p.provider.value, p.provider_id) not in user_excluded_keys]
+                if not places:
+                    return AgentResponse(
+                        intent=Intent.NEW_TRIP,
+                        status=ResponseStatus.NOT_FOUND,
+                        request=request,
+                        message=(
+                            f"All matching verified places in {request.city} were excluded by your request, "
+                            "and I won't invent unverified locations."
+                        ),
+                    )
                 trip = self._generate_in_given_order(request, places)
             else:
+                if user_excluded_keys:
+                    places = [p for p in places if (p.provider.value, p.provider_id) not in user_excluded_keys]
+                if not places:
+                    return AgentResponse(
+                        intent=Intent.NEW_TRIP,
+                        status=ResponseStatus.NOT_FOUND,
+                        request=request,
+                        message=(
+                            f"All matching verified places in {request.city} were excluded by your request, "
+                            "and I won't invent unverified locations."
+                        ),
+                    )
                 trip = self.generate_fn(request, places)
 
             trip, allow_warnings = enforce_allow_list(trip, places)
@@ -276,7 +304,7 @@ class TravelAgentController:
             repaired_any = False
 
             for idx, day in enumerate(trip.days):
-                excluded = set(used_keys).union(*future_keys[idx + 1 :])
+                excluded = set(used_keys).union(*future_keys[idx + 1 :]) | user_excluded_keys
                 repaired_day, day_issues, notes = repair_day(
                     day, places, trip.pace, validate_day_fn=self.validate_day_fn, excluded_keys=excluded,
                 )
