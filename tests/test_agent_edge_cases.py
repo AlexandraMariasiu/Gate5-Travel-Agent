@@ -60,6 +60,7 @@ def test_check_unrealistic_request_flags_impossible_requests(msg, req):
     ("msg", "req"),
     [
         ("I have four hours in Rome and want a relaxed, inexpensive afternoon.", TripRequest(city="Rome", days=1)),
+        ("I have four hours in Rome and want a relaxed afternoon.", TripRequest(city="Rome", days=0)),
         ("Can I visit 2 museums in 4 hours in Rome?", TripRequest(city="Rome", days=1)),
         ("Plan a 2-day trip to Rome with history.", TripRequest(city="Rome", days=2, interests=["history"])),
     ],

@@ -305,7 +305,9 @@ class TravelAgentController:
                 return early_reply
 
             updates: dict[str, Any] = {}
-            if request.city and request.days is None:
+            if request.city and request.days == 0 and extract_subday_window(user_message) is not None:
+                updates["days"] = 1
+            elif request.city and request.days is None:
                 inferred_days = infer_implicit_days(user_message)
                 if inferred_days is not None:
                     updates["days"] = inferred_days

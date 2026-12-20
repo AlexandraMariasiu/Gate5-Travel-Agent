@@ -438,13 +438,14 @@ def test_controller_gd22_rainy_day_indoor_only_enforces_verified_indoor_stops():
 
 def test_controller_short_subday_window_plans_within_requested_hours():
     msg = "I have four hours in Rome and want a relaxed, inexpensive afternoon."
-    # Model leaves days=None because user gave hours instead of days
-    res = _ctrl(TripRequest(city="Rome", days=None, pace=Pace.RELAXED, budget="low")).handle(msg)
+    # Model may return days=None or days=0 because user gave hours instead of days
+    for extracted_days in (None, 0):
+        res = _ctrl(TripRequest(city="Rome", days=extracted_days, pace=Pace.RELAXED, budget="low")).handle(msg)
 
-    assert res.status == ResponseStatus.OK and res.trip is not None
-    assert len(res.trip.days) == 1
-    acts = res.trip.days[0].activities
-    assert 1 <= len(acts) <= 3
-    assert acts[0].start >= "14:00"
-    assert acts[-1].end <= "18:00"
-    assert [i for i in res.issues if i.severity == "error"] == []
+        assert res.status == ResponseStatus.OK and res.trip is not None
+        assert len(res.trip.days) == 1
+        acts = res.trip.days[0].activities
+        assert 1 <= len(acts) <= 3
+        assert acts[0].start >= "14:00"
+        assert acts[-1].end <= "18:00"
+        assert [i for i in res.issues if i.severity == "error"] == []

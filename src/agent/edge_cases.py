@@ -236,7 +236,8 @@ def check_unrealistic_request(
     """Detect impossible requests (>3 days, <1 day, or too many stops in a short window)."""
     city = (request.city or "").strip() or PROTOTYPE_CITY
 
-    if request.days is not None and not (MIN_TRIP_DAYS <= request.days <= MAX_TRIP_DAYS):
+    is_subday_zero = request.days == 0 and extract_subday_window(user_message) is not None
+    if request.days is not None and not is_subday_zero and not (MIN_TRIP_DAYS <= request.days <= MAX_TRIP_DAYS):
         if request.days > MAX_TRIP_DAYS:
             msg = (
                 f"A {request.days}-day itinerary is not realistic right now — I support "
