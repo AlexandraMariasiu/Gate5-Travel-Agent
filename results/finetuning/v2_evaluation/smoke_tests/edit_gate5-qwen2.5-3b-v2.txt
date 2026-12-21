@@ -1,0 +1,86 @@
+
+MODEL: gate5-qwen2.5-3b-v2
+
+User: Replace the afternoon activity on day 2 with an indoor museum.
+{
+  "action": "replace_activity",
+  "target_day": 2,
+  "target_slot": "afternoon",
+  "target_place": null,
+  "place_name": null,
+  "category": "museums",
+  "indoor": true,
+  "near_place": null,
+  "new_pace": null,
+  "keep_pinned": true
+}
+
+User: Make day 2 more relaxed.
+{
+  "action": "change_pace",
+  "target_day": 2,
+  "target_slot": null,
+  "target_place": null,
+  "place_name": null,
+  "category": null,
+  "indoor": null,
+  "near_place": null,
+  "new_pace": "relaxed",
+  "keep_pinned": true
+}
+
+User: Remove Galleria Borghese.
+{
+  "action": "remove_activity",
+  "target_day": null,
+  "target_slot": null,
+  "target_place": "Galleria Borghese",
+  "place_name": null,
+  "category": null,
+  "indoor": null,
+  "near_place": null,
+  "new_pace": null,
+  "keep_pinned": true
+}
+
+User: Add an indoor museum near the Pantheon on day 1.
+{
+  "action": "add_activity",
+  "target_day": 1,
+  "target_slot": null,
+  "target_place": null,
+  "place_name": null,
+  "category": "museums",
+  "indoor": true,
+  "near_place": "Pantheon",
+  "new_pace": null,
+  "keep_pinned": true
+}
+
+User: Add Museo dei Gladiatori Sommersi on day 1.
+{
+  "action": "add_activity",
+  "target_day": 1,
+  "target_slot": null,
+  "target_place": null,
+  "place_name": "Museo dei Gladiatori Sommersi",
+  "category": null,
+  "indoor": null,
+  "near_place": null,
+  "new_pace": null,
+  "keep_pinned": true
+}
+
+User: Replace Galleria Borghese with another museum.
+{
+  "action": "replace_activity",
+  "target_day": null,
+  "target_slot": null,
+  "target_place": "Galleria Borghese",
+  "place_name": null,
+  "category": "museums",
+  "indoor": null,
+  "near_place": null,
+  "new_pace": null,
+  "keep_pinned": true
+}
