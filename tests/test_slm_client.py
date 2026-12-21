@@ -4,6 +4,18 @@ from unittest.mock import patch
 from src.models.slm_client import ask_model
 
 
+def test_client_disables_retries():
+    from src.models.slm_client import client
+
+    assert client.max_retries == 0
+
+
+@patch("src.models.slm_client.client.chat.completions.create")
+def test_v2_selection(mock_create):
+    ask_model("Hello", model="gate5-qwen2.5-3b-v2")
+    assert mock_create.call_args.kwargs["model"] == "gate5-qwen2.5-3b-v2"
+
+
 # Test a successful model response
 @patch("src.models.slm_client.client.chat.completions.create")
 def test_ask_model(mock_create):
@@ -121,6 +133,7 @@ def test_ask_model_with_response_format(mock_create):
 @pytest.mark.parametrize(
     "env_value, expected",
     [
+        ("gate5-qwen2.5-3b-v2", "gate5-qwen2.5-3b-v2"),
         (None, "qwen2.5-3b-instruct"),
         ("", "qwen2.5-3b-instruct"),
         ("   ", "qwen2.5-3b-instruct"),
