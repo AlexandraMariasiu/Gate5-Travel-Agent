@@ -15,21 +15,88 @@ AskModelFn = Callable[..., str]
 MAX_RANKED_PLACES = 15
 
 PLACE_SELECTOR_SYSTEM_PROMPT = (
-    "You are a travel place-ranking assistant.\n\n"
-    "Given a user's travel message and a numbered list of verified places "
-    "(format: index | name | category | indoor/outdoor), "
-    "return ONLY a valid JSON object:\n"
-    '{"ranked_ids": [0, 1], "exclude_ids": []}\n\n'
+    "You are a travel place-ranking assistant for Gate5.\n\n"
+    "You receive a traveler's request and a numbered list of verified places:\n"
+    "index | name | category | indoor/outdoor/unknown\n\n"
+    "Return ONLY valid JSON:\n"
+    '{"ranked_ids": [2, 3, 1], "exclude_ids": []}\n\n'
     "Rules:\n"
-    f"- ranked_ids: up to {MAX_RANKED_PLACES} integer indices from the list that best match "
-    "the user's interests, landmarks, or themes (e.g. art, churches, hidden gems), ordered best-first.\n"
-    "- exclude_ids: integer indices of places the user explicitly wants to skip "
-    'or already visited (e.g. "already saw the Colosseum"). Use [] if none.\n'
-    "- Use ONLY valid integer indices from the list. Never invent numbers or names.\n"
-    "- Return only JSON, with no explanations or markdown.\n"
+    f"- ranked_ids: up to {MAX_RANKED_PLACES} integer indices ordered best-first for the user's "
+    "interests, landmarks, or themes (e.g. churches/basilicas -> religion; art/galleries -> museums; "
+    "ruins/monuments -> historic; squares/piazzas -> cultural).\n"
+    "- exclude_ids: ONLY integer indices of places the user EXPLICITLY named to skip, avoid, omit, "
+    'or already visited (e.g. "skip the Colosseum", "already saw Vatican Museums"). '
+    "Use [] if no specific place was excluded. NEVER put other places in exclude_ids just because "
+    "they do not match an interest.\n"
+    "- Never put an excluded index in ranked_ids.\n"
+    "- Use ONLY valid integer indices from the list. Return JSON only, with no explanations or markdown.\n\n"
+    "Example:\n"
+    "User request: 2 days in Rome, skip the Colosseum, I love churches and history\n"
+    "Verified places:\n"
+    "0 | Colosseum | historic | unknown\n"
+    "1 | Palatine Hill | historic | outdoor\n"
+    "2 | Pantheon | religion | indoor\n"
+    "3 | Saint Peter's Basilica | religion | indoor\n"
+    'Output: {"ranked_ids": [2, 3, 1], "exclude_ids": [0]}\n'
 )
 
 _CODE_FENCE_RE = re.compile(r"^```(?:json)?\s*|\s*```$", re.IGNORECASE)
+_EXCLUSION_CUE_RE = re.compile(
+    r"\b(?:"
+    r"skip(?:ping)?|avoid(?:ing)?|without|exclud(?:e|ing)|omit(?:ting)?|"
+    r"leave\s+out|do(?:n't|\s+not)\s+(?:include|visit|want|add)|"
+    r"not\s+interested\s+in|"
+    r"already\s+(?:seen|saw|visited|did|been\s+to)|"
+    r"been\s+to|no"
+    r")\b",
+    re.IGNORECASE,
+)
+_CLAUSE_BREAK_RE = re.compile(r"[.;!?]|\b(?:but|however|instead|except|also|i\s+love|i\s+like|i\s+want)\b", re.IGNORECASE)
+
+
+def find_excluded_places(user_message: str, places: Sequence[Place]) -> set[tuple[str, str]]:
+    """Deterministically detect verified places the user asked to skip, avoid, or already visited."""
+    text = user_message.strip()
+    if not text or not places:
+        return set()
+
+    lowered = text.casefold()
+    excluded: set[tuple[str, str]] = set()
+    # Match longest place names first to avoid partial matches shadowing longer names.
+    ordered_places = sorted(places, key=lambda p: len(p.name), reverse=True)
+
+    for cue in _EXCLUSION_CUE_RE.finditer(lowered):
+        tail = lowered[cue.end() :]
+        boundary = _CLAUSE_BREAK_RE.search(tail)
+        segment = tail[: boundary.start()] if boundary else tail
+        # Limit window to a concise clause right after the negation cue (up to ~120 chars)
+        segment = segment[:120]
+        # Stop at a comma unless followed by another place/conjunction inside the exclusion list
+        for place in ordered_places:
+            name_cf = place.name.casefold()
+            pattern = rf"(?<![a-z0-9']){re.escape(name_cf)}(?![a-z0-9'])"
+            match = re.search(pattern, segment)
+            if not match:
+                continue
+            # Ensure only short connectors ("the", "and", "or", commas) sit between cue and place
+            prefix = segment[: match.start()].strip()
+            cleaned_prefix = re.sub(r"\b(?:the|a|an|and|or|any|my|visit|visiting|to)\b", "", prefix)
+            cleaned_prefix = re.sub(r"[\s,]+", "", cleaned_prefix)
+            # Also allow another already-matched excluded place name in a list ("skip X and Y")
+            if cleaned_prefix:
+                remaining = prefix
+                for other in ordered_places:
+                    remaining = re.sub(
+                        rf"(?<![a-z0-9']){re.escape(other.name.casefold())}(?![a-z0-9'])",
+                        "",
+                        remaining,
+                    )
+                remaining = re.sub(r"\b(?:the|a|an|and|or|any|my|visit|visiting|to)\b", "", remaining)
+                cleaned_prefix = re.sub(r"[\s,]+", "", remaining)
+            if not cleaned_prefix:
+                excluded.add((place.provider.value, place.provider_id))
+
+    return excluded
 
 
 def _accepts_system_prompt(ask_fn: AskModelFn) -> bool:
@@ -47,7 +114,12 @@ def format_place_candidates(places: Sequence[Place]) -> str:
     """Format verified places into compact indexed lines for the SLM."""
     lines = []
     for idx, place in enumerate(places):
-        setting = "indoor" if place.indoor else "outdoor"
+        if place.indoor is True:
+            setting = "indoor"
+        elif place.indoor is False:
+            setting = "outdoor"
+        else:
+            setting = "unknown"
         lines.append(f"{idx} | {place.name} | {place.category} | {setting}")
     return "\n".join(lines)
 
@@ -122,10 +194,18 @@ def select_candidate_places(
     *,
     ask_fn: AskModelFn = ask_model,
 ) -> list[Place]:
-    """Rank and filter verified candidate places using an SLM, with safe fallback."""
+    """Rank and filter verified candidate places using an SLM, with deterministic exclusion guard."""
     place_list = list(places)
     if not place_list:
         return []
+
+    det_excluded_keys = find_excluded_places(user_message, place_list)
+    det_excluded_ids = {pid for _, pid in det_excluded_keys}
+
+    def _apply_det_exclusions(items: list[Place]) -> list[Place]:
+        if not det_excluded_ids:
+            return items
+        return [p for p in items if p.provider_id not in det_excluded_ids]
 
     user_prompt = build_place_selection_prompt(user_message, request, place_list)
     try:
@@ -135,11 +215,11 @@ def select_candidate_places(
             else ask_fn(f"{PLACE_SELECTOR_SYSTEM_PROMPT}\n\n{user_prompt}")
         )
     except Exception:
-        return place_list
+        return _apply_det_exclusions(place_list)
 
     parsed = _parse_selection_payload(raw or "")
     if parsed is None:
-        return place_list
+        return _apply_det_exclusions(place_list)
 
     ranked_raw, exclude_raw = parsed
     by_id = {place.provider_id: place for place in place_list}
@@ -147,7 +227,7 @@ def select_candidate_places(
         pid
         for token in exclude_raw
         if (pid := _resolve_provider_id(token, place_list, by_id)) is not None
-    }
+    } | det_excluded_ids
 
     ordered: list[Place] = []
     seen: set[str] = set()

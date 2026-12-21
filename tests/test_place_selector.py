@@ -64,3 +64,53 @@ def test_select_candidate_places_falls_back_on_bad_json_empty_or_error():
         raise RuntimeError("LM Studio down")
 
     assert select_candidate_places("Rome", req, places, ask_fn=broken) == places
+
+
+def test_format_place_candidates_labels_unknown_indoor_status_honestly():
+    from src.agent.place_selector import format_place_candidates
+
+    places = _sample_places()
+    formatted = format_place_candidates(places)
+    # Colosseum (index 0) has indoor=None, Vatican Museums (1) indoor=True, Piazza Navona (4) indoor=False
+    assert "0 | Colosseum | historic | unknown" in formatted
+    assert "1 | Vatican Museums | museums | indoor" in formatted
+    assert "4 | Piazza Navona | cultural | outdoor" in formatted
+
+
+def test_find_excluded_places_detects_skip_avoid_and_already_visited():
+    from src.agent.place_selector import find_excluded_places
+
+    places = load_place_dataset().places
+    colosseum = next(p for p in places if p.name == "Colosseum")
+    palatine = next(p for p in places if p.name == "Palatine Hill")
+    vatican = next(p for p in places if p.name == "Vatican Museums")
+    pantheon = next(p for p in places if p.name == "Pantheon")
+
+    assert find_excluded_places("Plan a 2-day trip to Rome, skip the Colosseum, I love history", places) == {
+        (colosseum.provider.value, colosseum.provider_id)
+    }
+    assert find_excluded_places("Avoid Palatine Hill and skip the Pantheon please", places) == {
+        (palatine.provider.value, palatine.provider_id),
+        (pantheon.provider.value, pantheon.provider_id),
+    }
+    assert find_excluded_places("I already saw the Vatican Museums on a previous trip", places) == {
+        (vatican.provider.value, vatican.provider_id)
+    }
+    assert find_excluded_places("Plan a 2-day trip to Rome including the Colosseum", places) == set()
+
+
+def test_select_candidate_places_enforces_deterministic_exclusions_when_slm_ignores_skip():
+    places = _sample_places()
+    req = TripRequest(city="Rome", days=2, interests=["history"])
+    colosseum_id = places[0].provider_id
+
+    # Reproduce Audit Bug 5: SLM ranks Colosseum first and returns empty exclude_ids
+    result = select_candidate_places(
+        "Plan a 2-day trip to Rome, skip the Colosseum, I love history",
+        req,
+        places,
+        ask_fn=lambda _p, **_kw: json.dumps({"ranked_ids": [0, 1, 2], "exclude_ids": []}),
+    )
+
+    assert colosseum_id not in [p.provider_id for p in result]
+    assert result[0].provider_id == places[1].provider_id

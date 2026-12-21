@@ -230,3 +230,58 @@ def test_build_prompt_explicitly_marks_empty_days_and_forbids_hallucinated_notes
     lower_sys = ITINERARY_EXPLAINER_SYSTEM_PROMPT.lower()
     assert "no stops scheduled" in lower_sys
     assert "skip" in lower_sys
+
+
+def test_build_prompt_includes_explicit_day_and_stop_counts():
+    trip, req, places = _sample_trip_and_places()
+    prompt = build_itinerary_explanation_prompt("1 relaxed day in Rome", trip, places, request=req)
+
+    assert "Number of days: 1" in prompt
+    assert "Total stops: 2" in prompt
+
+
+def test_explain_itinerary_falls_back_to_grounded_overview_on_wrong_day_count():
+    trip, req, places = _sample_trip_and_places()
+
+    # Reproduce Audit Bug 6: SLM claims 3-day itinerary for a 1-day trip
+    text, _ = explain_itinerary(
+        "1 relaxed day in Rome",
+        trip,
+        places,
+        request=req,
+        ask_fn=lambda _p, **_kw: (
+            "Here is your 3-day itinerary in Rome featuring Colosseum and Vatican Museums."
+        ),
+    )
+
+    assert "3-day" not in text.lower()
+    assert "1-day" in text.lower()
+    assert places[0].name in text
+    assert places[1].name in text
+
+
+def test_explain_itinerary_falls_back_when_slm_drops_stops_or_invents_prices():
+    trip, req, places = _sample_trip_and_places()
+
+    # Drops Vatican Museums while listing Colosseum
+    dropped_text, _ = explain_itinerary(
+        "1 relaxed day in Rome",
+        trip,
+        places,
+        request=req,
+        ask_fn=lambda _p, **_kw: "Day 1:\n- 09:00-11:00: Colosseum (historic).",
+    )
+    assert places[0].name in dropped_text
+    assert places[1].name in dropped_text
+
+    # Invents an unverified ticket price
+    price_text, _ = explain_itinerary(
+        "1 relaxed day in Rome",
+        trip,
+        places,
+        request=req,
+        ask_fn=lambda _p, **_kw: "Visit Colosseum (€18) and Vatican Museums for a great day.",
+    )
+    assert "€18" not in price_text
+    assert places[0].name in price_text
+    assert places[1].name in price_text

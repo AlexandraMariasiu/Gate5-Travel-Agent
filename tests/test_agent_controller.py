@@ -397,3 +397,55 @@ def test_controller_gives_select_places_fn_full_city_pool_with_matches_first():
     assert seen_pools and len(seen_pools[0]) == len(load_place_dataset().places)
     # Matched history places should appear before non-history places
     assert "history" in seen_pools[0][0].interest_tags or seen_pools[0][0].category == "historic"
+
+
+def test_controller_excludes_skipped_places_with_and_without_smart_ranking():
+    msg = "Plan a 2-day trip to Rome, skip the Colosseum, I love history"
+    req = TripRequest(city="Rome", days=2, pace=Pace.BALANCED, interests=["history"])
+
+    # Without Smart Ranking
+    res_plain = _ctrl(req).handle(msg)
+    assert res_plain.status == ResponseStatus.OK and res_plain.trip is not None
+    plain_names = [a.name for d in res_plain.trip.days for a in d.activities]
+    assert "Colosseum" not in plain_names
+
+    # Even if Smart Ranking returns Colosseum first, controller keeps it excluded
+    all_rome = load_place_dataset().places
+    colosseum = next(p for p in all_rome if p.name == "Colosseum")
+    res_ranked = _ctrl(
+        req,
+        select_places_fn=lambda _m, _r, candidates: [colosseum, *candidates],
+    ).handle(msg)
+    assert res_ranked.status == ResponseStatus.OK and res_ranked.trip is not None
+    ranked_names = [a.name for d in res_ranked.trip.days for a in d.activities]
+    assert "Colosseum" not in ranked_names
+
+
+def test_controller_gd22_rainy_day_indoor_only_enforces_verified_indoor_stops():
+    msg = "It is supposed to rain all day on Wednesday, so plan me one day in Rome with indoor places only."
+    # Simulate model dropping days=None and putting "indoor" as an interest
+    res = _ctrl(TripRequest(city="Rome", days=None, interests=["indoor"])).handle(msg)
+
+    assert res.status == ResponseStatus.OK and res.trip is not None
+    assert len(res.trip.days) == 1
+    assert res.trip.days[0].date is not None and res.trip.days[0].date.weekday() == 2  # Wednesday
+    assert res.trip.days[0].activities
+    by_key = {(p.provider.value, p.provider_id): p for p in load_place_dataset().places}
+    for act in res.trip.days[0].activities:
+        place = by_key[(act.provider.value, act.provider_id)]
+        assert place.indoor is True, f"{act.name} is not indoor=True"
+
+
+def test_controller_short_subday_window_plans_within_requested_hours():
+    msg = "I have four hours in Rome and want a relaxed, inexpensive afternoon."
+    # Model may return days=None or days=0 because user gave hours instead of days
+    for extracted_days in (None, 0):
+        res = _ctrl(TripRequest(city="Rome", days=extracted_days, pace=Pace.RELAXED, budget="low")).handle(msg)
+
+        assert res.status == ResponseStatus.OK and res.trip is not None
+        assert len(res.trip.days) == 1
+        acts = res.trip.days[0].activities
+        assert 1 <= len(acts) <= 3
+        assert acts[0].start >= "14:00"
+        assert acts[-1].end <= "18:00"
+        assert [i for i in res.issues if i.severity == "error"] == []

@@ -350,6 +350,11 @@ class MCPToolClient:
         """Reset the per-turn tool-call counter before a new user turn."""
         self.turn_call_count = 0
 
+    @property
+    def remaining_turn_calls(self) -> int:
+        """Return how many MCP tool calls remain in the current turn budget."""
+        return max(0, self.max_calls_per_turn - self.turn_call_count)
+
     def list_tools(self) -> list[dict[str, Any]]:
         """Query the MCP server for available tools and their JSON Schemas."""
         response = self._run_on_session(

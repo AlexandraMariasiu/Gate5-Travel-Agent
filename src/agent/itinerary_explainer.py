@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import inspect
+import re
 from collections.abc import Callable, Sequence
 from typing import Any
 
@@ -19,18 +20,36 @@ _MAX_SNIPPET_CHARS = 450
 UNRESOLVED_ISSUES_SUFFIX = " Some schedule issues could not be automatically resolved; see warnings."
 
 ITINERARY_EXPLAINER_SYSTEM_PROMPT = (
-    "You are Gate5, a helpful and concise travel assistant presenting a validated itinerary.\n\n"
-    "Write a friendly, well-structured overview of the planned itinerary:\n"
-    "- Start with one sentence explaining how the route fits the traveler's interests and pace.\n"
-    "- Cover every planned day and mention every stop listed in the itinerary in order, with a brief 1-sentence highlight explaining what makes each place worth visiting or how it fits the route.\n"
-    "- If a day says '(no stops scheduled for this day)', state honestly that no stops are scheduled for that day — NEVER invent stops to fill it.\n"
-    "- If local travel notes are provided, weave in at most 1 general practical tip (walking, dress code, transit, timing) and mention the source title.\n"
-    "- If any stop is marked 'hours not verified', briefly remind the traveler to double-check its opening hours.\n\n"
-    "Strict rules:\n"
-    "- Mention ONLY the verified places listed in the itinerary below — do not skip stops and do not add new ones.\n"
-    "- NEVER copy or recommend specific attractions from the local travel notes that are not in the validated itinerary, and strictly respect any places the traveler asked to skip.\n"
-    "- Do NOT invent extra venues, restaurants, cafes, ticket prices, or unverified opening hours.\n"
-    "- Keep each stop description concise and easy to skim (use light Markdown headings or bullets per day).\n"
+    "You are Gate5, a helpful and strictly grounded travel assistant summarizing a validated itinerary.\n\n"
+    "Write a concise, friendly overview using ONLY the facts provided below:\n"
+    "- Start with 1 warm sentence mentioning the EXACT number of days, pace, city, and traveler's interests.\n"
+    "- Cover every planned day and mention every stop listed in the itinerary in order, using a brief bullet per stop "
+    "with its time and a short note based ONLY on its category, indoor/outdoor label (when shown), and listed notes.\n"
+    "- If a day says '(no stops scheduled for this day)', state honestly that no stops are scheduled for that day — "
+    "NEVER invent stops to fill it and NEVER say 'no stops scheduled' for a day that has stops.\n"
+    "- If any stop is marked 'hours not verified', include one brief reminder to confirm its opening hours locally.\n"
+    "- If local travel notes are provided, weave in at most 1 practical tip strictly from those notes and cite the source title.\n\n"
+    "Strict grounding rules:\n"
+    "- Mention ONLY the verified places listed in the itinerary below — never skip a stop and never add unscheduled places, cafes, or restaurants.\n"
+    "- NEVER copy or recommend specific attractions from the local travel notes that are not in the validated itinerary, "
+    "and strictly respect any places the traveler asked to skip.\n"
+    "- Do NOT invent extra historical trivia, neighborhoods, hills, free-entry days, ticket prices, unverified opening hours, or bookings from memory.\n"
+    "- Never change the number of days shown in the header.\n"
+)
+
+_DAY_COUNT_WORDS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7}
+_DAY_COUNT_RE = re.compile(
+    r"\b(?P<count>\d+|one|two|three|four|five|six|seven)[\s-]+day(?:s|\b)",
+    re.IGNORECASE,
+)
+_PRICE_RE = re.compile(
+    r"[€$£]\s?\d|\b\d+(?:[.,]\d+)?\s?(?:€|eur\b|euros?\b|dollars?\b)",
+    re.IGNORECASE,
+)
+_BOOKING_CLAIM_RE = re.compile(
+    r"\b(?:i(?:'ve| have)?|we(?:'ve| have)?)\s+(?:booked|reserved)\b"
+    r"|\b(?:booking|reservation)\s+(?:is\s+)?confirmed\b",
+    re.IGNORECASE,
 )
 
 
@@ -41,6 +60,81 @@ def build_fallback_summary(trip: Trip, issues: Sequence[ValidationIssue] = ()) -
     if any(issue.severity == "error" for issue in issues):
         summary += UNRESOLVED_ISSUES_SUFFIX
     return summary
+
+
+def build_grounded_itinerary_overview(
+    trip: Trip,
+    places: Sequence[Place],
+    issues: Sequence[ValidationIssue] = (),
+) -> str:
+    """Build a structured, 100%-grounded Markdown overview directly from the validated trip."""
+    place_by_key = {(place.provider.value, place.provider_id): place for place in places}
+    total_stops = sum(len(day.activities) for day in trip.days)
+    lines = [
+        f"Here is your verified {len(trip.days)}-day {trip.pace.value} itinerary for {trip.city} ({total_stops} stops):",
+        "",
+    ]
+    has_unverified = False
+    for day in trip.days:
+        header = f"**Day {day.day_number}**"
+        if day.date:
+            header += f" ({day.date.isoformat()})"
+        lines.append(header)
+        if not day.activities:
+            lines.append("- No stops scheduled for this day.")
+            lines.append("")
+            continue
+        for act in day.activities:
+            place = place_by_key.get((act.provider.value, act.provider_id))
+            details: list[str] = []
+            if place is not None:
+                details.append(place.category)
+                if place.indoor is True:
+                    details.append("indoor")
+                elif place.indoor is False:
+                    details.append("outdoor")
+                if place.hours_status == HoursStatus.UNKNOWN:
+                    details.append("hours not verified")
+                    has_unverified = True
+            if act.note and act.note not in details:
+                details.append(act.note)
+                if "hours not verified" in act.note.casefold():
+                    has_unverified = True
+            meta = f" ({', '.join(details)})" if details else ""
+            lines.append(f"- **{act.start}–{act.end}:** {act.name}{meta}")
+        lines.append("")
+
+    if has_unverified:
+        lines.append("Note: Stops marked *hours not verified* should have their opening hours checked locally.")
+    if any(issue.severity == "error" for issue in issues):
+        lines.append(UNRESOLVED_ISSUES_SUFFIX.strip())
+    return "\n".join(lines).strip()
+
+
+def _is_grounded_explanation(text: str, trip: Trip) -> bool:
+    """Reject SLM overviews with wrong day counts, invented prices/bookings, or dropped stops."""
+    if _PRICE_RE.search(text) or _BOOKING_CLAIM_RE.search(text):
+        return False
+
+    actual_days = len(trip.days)
+    for match in _DAY_COUNT_RE.finditer(text):
+        raw = match.group("count").casefold()
+        claimed = _DAY_COUNT_WORDS[raw] if raw in _DAY_COUNT_WORDS else int(raw)
+        if claimed != actual_days:
+            return False
+
+    lowered = text.casefold()
+    if all(day.activities for day in trip.days) and "no stops scheduled" in lowered:
+        return False
+
+    stop_names = [act.name for day in trip.days for act in day.activities]
+    if stop_names:
+        mentioned_count = sum(1 for name in stop_names if name.casefold() in lowered)
+        looks_structured = "\n-" in text or "\n*" in text
+        if (mentioned_count > 0 or looks_structured) and mentioned_count < len(stop_names):
+            return False
+
+    return True
 
 
 def _accepts_kwarg(fn: Callable[..., Any], name: str) -> bool:
@@ -119,9 +213,12 @@ def build_itinerary_explanation_prompt(
         else "general highlights"
     )
 
+    total_stops = sum(len(day.activities) for day in trip.days)
     lines = [
         f"Traveler request: {user_message}",
         f"City: {trip.city}",
+        f"Number of days: {len(trip.days)}",
+        f"Total stops: {total_stops}",
         f"Pace: {trip.pace.value}",
         f"Interests: {interests}",
         "",
@@ -198,6 +295,9 @@ def explain_itinerary(
 
     if not explanation:
         return build_fallback_summary(trip, issues), []
+
+    if not _is_grounded_explanation(explanation, trip):
+        return build_grounded_itinerary_overview(trip, places, issues), []
 
     if any(issue.severity == "error" for issue in issues) and "could not be automatically resolved" not in explanation.lower():
         explanation += UNRESOLVED_ISSUES_SUFFIX
