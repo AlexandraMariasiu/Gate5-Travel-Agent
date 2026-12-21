@@ -11,6 +11,7 @@ BASE_MODELS = [
 FINETUNED_MODELS = [
     "gate5-qwen2.5-3b-smoke",
     "gate5-qwen2.5-3b-v1",
+    "gate5-qwen2.5-3b-v2",
 ]
 
 # All supported models
@@ -22,7 +23,8 @@ DEFAULT_MODEL = SLM_MODEL
 client = OpenAI(
     base_url="http://localhost:1234/v1",
     api_key="lm-studio",
-    timeout=60.0
+    timeout=60.0,
+    max_retries=0,
 )
 
 

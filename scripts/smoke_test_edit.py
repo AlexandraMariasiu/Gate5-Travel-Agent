@@ -46,9 +46,7 @@ cases = [
     "Replace Galleria Borghese with another museum.",
 ]
 
-for model in models:
-    input(f"\nLoad only {model} in LM Studio and press Enter...")
-
+def run_smoke(model):
     print("\nMODEL:", model)
 
     for message in cases:
@@ -65,3 +63,9 @@ for model in models:
 
         except Exception as exc:
             print("ERROR:", exc)
+
+
+if __name__ == "__main__":
+    for model in models:
+        input(f"Load only {model} in LM Studio and press Enter...")
+        run_smoke(model)

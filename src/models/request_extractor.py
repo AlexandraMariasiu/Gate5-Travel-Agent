@@ -197,6 +197,11 @@ def extract_trip_request(
     # Normalize missing interests.
     if payload.get("interests") is None:
         payload["interests"] = []
+    elif isinstance(payload["interests"], list):
+        payload["interests"] = [
+            item for item in payload["interests"]
+            if not (isinstance(item, str) and item.strip().lower() == "null")
+        ]
 
     # Use the date mentioned by the user, not an invented model date.
     payload["start_date"] = resolve_start_date(

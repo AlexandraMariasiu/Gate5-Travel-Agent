@@ -1,0 +1,107 @@
+[
+  {
+    "model": "qwen2.5-3b-instruct",
+    "total_cases": 15,
+    "valid_output_rate": 0.8,
+    "accuracy": 0.6,
+    "average_latency_seconds": 0.16489022766860822,
+    "median_latency_seconds": 0.18595870799617842,
+    "per_tool": {
+      "search_places": {
+        "correct": 3,
+        "total": 3,
+        "accuracy": 1.0
+      },
+      "get_place_details": {
+        "correct": 1,
+        "total": 3,
+        "accuracy": 0.3333333333333333
+      },
+      "validate_day": {
+        "correct": 3,
+        "total": 3,
+        "accuracy": 1.0
+      },
+      "search_travel_notes": {
+        "correct": 1,
+        "total": 3,
+        "accuracy": 0.3333333333333333
+      },
+      "no_tool": {
+        "correct": 1,
+        "total": 3,
+        "accuracy": 0.3333333333333333
+      }
+    }
+  },
+  {
+    "model": "gate5-qwen2.5-3b-v1",
+    "total_cases": 15,
+    "valid_output_rate": 1.0,
+    "accuracy": 0.7333333333333333,
+    "average_latency_seconds": 0.1928041609353386,
+    "median_latency_seconds": 0.1885993750183843,
+    "per_tool": {
+      "search_places": {
+        "correct": 3,
+        "total": 3,
+        "accuracy": 1.0
+      },
+      "get_place_details": {
+        "correct": 1,
+        "total": 3,
+        "accuracy": 0.3333333333333333
+      },
+      "validate_day": {
+        "correct": 3,
+        "total": 3,
+        "accuracy": 1.0
+      },
+      "search_travel_notes": {
+        "correct": 3,
+        "total": 3,
+        "accuracy": 1.0
+      },
+      "no_tool": {
+        "correct": 1,
+        "total": 3,
+        "accuracy": 0.3333333333333333
+      }
+    }
+  },
+  {
+    "model": "gate5-qwen2.5-3b-v2",
+    "total_cases": 15,
+    "valid_output_rate": 0.8666666666666667,
+    "accuracy": 0.8666666666666667,
+    "average_latency_seconds": 0.177885663730558,
+    "median_latency_seconds": 0.18439849995775148,
+    "per_tool": {
+      "search_places": {
+        "correct": 3,
+        "total": 3,
+        "accuracy": 1.0
+      },
+      "get_place_details": {
+        "correct": 3,
+        "total": 3,
+        "accuracy": 1.0
+      },
+      "validate_day": {
+        "correct": 3,
+        "total": 3,
+        "accuracy": 1.0
+      },
+      "search_travel_notes": {
+        "correct": 3,
+        "total": 3,
+        "accuracy": 1.0
+      },
+      "no_tool": {
+        "correct": 1,
+        "total": 3,
+        "accuracy": 0.3333333333333333
+      }
+    }
+  }
+]

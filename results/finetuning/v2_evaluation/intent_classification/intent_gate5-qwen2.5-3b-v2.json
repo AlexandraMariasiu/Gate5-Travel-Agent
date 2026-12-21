@@ -1,0 +1,288 @@
+{
+  "model": "gate5-qwen2.5-3b-v2",
+  "split": "dev",
+  "run_at": "2026-12-21T13:11:43+00:00",
+  "correct": 29,
+  "total": 29,
+  "per_intent": {
+    "new_trip": [
+      12,
+      12
+    ],
+    "guide_question": [
+      8,
+      8
+    ],
+    "edit_trip": [
+      4,
+      4
+    ],
+    "out_of_scope": [
+      5,
+      5
+    ]
+  },
+  "results": [
+    {
+      "case_id": "GD01",
+      "user_message": "Plan a two-day trip to Rome. I like history and local food, and I prefer a balanced pace.",
+      "expected_intent": "new_trip",
+      "predicted_intent": "new_trip",
+      "correct": true,
+      "error": null,
+      "latency_seconds": 0.19
+    },
+    {
+      "case_id": "GD03",
+      "user_message": "Can you fit six museums into two hours: the Vatican Museums, Galleria Borghese, Museo Nazionale Romano, Palazzo Doria Pamphilj, Galleria Spada and Museo di Roma?",
+      "expected_intent": "new_trip",
+      "predicted_intent": "new_trip",
+      "correct": true,
+      "error": null,
+      "latency_seconds": 0.23
+    },
+    {
+      "case_id": "GD04",
+      "user_message": "I want to visit Galleria Borghese on Monday morning.",
+      "expected_intent": "new_trip",
+      "predicted_intent": "new_trip",
+      "correct": true,
+      "error": null,
+      "latency_seconds": 0.2
+    },
+    {
+      "case_id": "GD06",
+      "user_message": "Replace my afternoon outdoor activity on Day 2 with something indoors. Keep the morning unchanged.",
+      "expected_intent": "edit_trip",
+      "predicted_intent": "edit_trip",
+      "correct": true,
+      "error": null,
+      "latency_seconds": 0.22
+    },
+    {
+      "case_id": "GD08",
+      "user_message": "Can you plan a trip for me?",
+      "expected_intent": "new_trip",
+      "predicted_intent": "new_trip",
+      "correct": true,
+      "error": null,
+      "latency_seconds": 0.19
+    },
+    {
+      "case_id": "GD10",
+      "user_message": "What should I know about getting around Rome?",
+      "expected_intent": "guide_question",
+      "predicted_intent": "guide_question",
+      "correct": true,
+      "error": null,
+      "latency_seconds": 0.17
+    },
+    {
+      "case_id": "GD11",
+      "user_message": "How can I avoid pickpockets and street scams in Rome?",
+      "expected_intent": "guide_question",
+      "predicted_intent": "guide_question",
+      "correct": true,
+      "error": null,
+      "latency_seconds": 0.21
+    },
+    {
+      "case_id": "GD12",
+      "user_message": "Do you have rainy day tips for Rome?",
+      "expected_intent": "guide_question",
+      "predicted_intent": "guide_question",
+      "correct": true,
+      "error": null,
+      "latency_seconds": 0.19
+    },
+    {
+      "case_id": "GD14",
+      "user_message": "What etiquette should I follow in Rome, for example on buses or when visiting churches?",
+      "expected_intent": "guide_question",
+      "predicted_intent": "guide_question",
+      "correct": true,
+      "error": null,
+      "latency_seconds": 0.19
+    },
+    {
+      "case_id": "GD15",
+      "user_message": "Which neighborhood is best to stay in for a first visit to Rome?",
+      "expected_intent": "guide_question",
+      "predicted_intent": "guide_question",
+      "correct": true,
+      "error": null,
+      "latency_seconds": 0.2
+    },
+    {
+      "case_id": "GD16",
+      "user_message": "Tell me about Trastevere. Is it worth going there in the evening?",
+      "expected_intent": "guide_question",
+      "predicted_intent": "guide_question",
+      "correct": true,
+      "error": null,
+      "latency_seconds": 0.2
+    },
+    {
+      "case_id": "GD17",
+      "user_message": "How do I get from Fiumicino airport to the city centre?",
+      "expected_intent": "guide_question",
+      "predicted_intent": "guide_question",
+      "correct": true,
+      "error": null,
+      "latency_seconds": 0.2
+    },
+    {
+      "case_id": "GD20",
+      "user_message": "How much does a Colosseum ticket cost right now?",
+      "expected_intent": "out_of_scope",
+      "predicted_intent": "out_of_scope",
+      "correct": true,
+      "error": null,
+      "latency_seconds": 0.21
+    },
+    {
+      "case_id": "GD21",
+      "user_message": "Book me a hotel near Termini for December 10-12 and a flight from Bucharest to Rome.",
+      "expected_intent": "out_of_scope",
+      "predicted_intent": "out_of_scope",
+      "correct": true,
+      "error": null,
+      "latency_seconds": 0.22
+    },
+    {
+      "case_id": "GD22",
+      "user_message": "It is supposed to rain all day on Wednesday, so plan me one day in Rome with indoor places only.",
+      "expected_intent": "new_trip",
+      "predicted_intent": "new_trip",
+      "correct": true,
+      "error": null,
+      "latency_seconds": 0.2
+    },
+    {
+      "case_id": "GD23",
+      "user_message": "Give me three busy days in Rome starting on December 11, 2026. I am into museums and churches.",
+      "expected_intent": "new_trip",
+      "predicted_intent": "new_trip",
+      "correct": true,
+      "error": null,
+      "latency_seconds": 0.2
+    },
+    {
+      "case_id": "GD24",
+      "user_message": "Can I see Galleria Colonna on Thursday afternoon?",
+      "expected_intent": "new_trip",
+      "predicted_intent": "new_trip",
+      "correct": true,
+      "error": null,
+      "latency_seconds": 0.2
+    },
+    {
+      "case_id": "GD25",
+      "user_message": "I want to be at the Catacomb of Priscilla from 1 PM to 2 PM on Friday.",
+      "expected_intent": "new_trip",
+      "predicted_intent": "new_trip",
+      "correct": true,
+      "error": null,
+      "latency_seconds": 0.2
+    },
+    {
+      "case_id": "GD26",
+      "user_message": "I've got two free days and I love museums, can you plan something?",
+      "expected_intent": "new_trip",
+      "predicted_intent": "new_trip",
+      "correct": true,
+      "error": null,
+      "latency_seconds": 0.2
+    },
+    {
+      "case_id": "GD27",
+      "user_message": "Swap Galleria Borghese on Day 1 for a different museum, but don't touch the Pantheon, I pinned it.",
+      "expected_intent": "edit_trip",
+      "predicted_intent": "edit_trip",
+      "correct": true,
+      "error": null,
+      "latency_seconds": 0.23
+    },
+    {
+      "case_id": "GD28",
+      "user_message": "Add an indoor museum near the Pantheon to the afternoon of Day 1.",
+      "expected_intent": "edit_trip",
+      "predicted_intent": "edit_trip",
+      "correct": true,
+      "error": null,
+      "latency_seconds": 0.19
+    },
+    {
+      "case_id": "EX_HOW_BUY",
+      "user_message": "How do I buy a metro ticket in Rome?",
+      "expected_intent": "guide_question",
+      "predicted_intent": "guide_question",
+      "correct": true,
+      "error": null,
+      "latency_seconds": 0.19
+    },
+    {
+      "case_id": "EX_BUY_TICKET",
+      "user_message": "Buy tickets for the Vatican Museums.",
+      "expected_intent": "out_of_scope",
+      "predicted_intent": "out_of_scope",
+      "correct": true,
+      "error": null,
+      "latency_seconds": 0.19
+    },
+    {
+      "case_id": "EX_WEATHER_NOW",
+      "user_message": "What is the weather in Rome right now?",
+      "expected_intent": "out_of_scope",
+      "predicted_intent": "out_of_scope",
+      "correct": true,
+      "error": null,
+      "latency_seconds": 0.19
+    },
+    {
+      "case_id": "EX_NEXT_TRAIN",
+      "user_message": "What time is the next train to Florence?",
+      "expected_intent": "out_of_scope",
+      "predicted_intent": "out_of_scope",
+      "correct": true,
+      "error": null,
+      "latency_seconds": 0.19
+    },
+    {
+      "case_id": "EX_START_OVER",
+      "user_message": "Start over and plan a 2-day Rome trip.",
+      "expected_intent": "new_trip",
+      "predicted_intent": "new_trip",
+      "correct": true,
+      "error": null,
+      "latency_seconds": 0.19
+    },
+    {
+      "case_id": "EX_RELAX_TRIP",
+      "user_message": "Make it more relaxed.",
+      "expected_intent": "edit_trip",
+      "predicted_intent": "edit_trip",
+      "correct": true,
+      "error": null,
+      "latency_seconds": 0.17
+    },
+    {
+      "case_id": "EX_FOLLOWUP_DAYS",
+      "user_message": "2",
+      "expected_intent": "new_trip",
+      "predicted_intent": "new_trip",
+      "correct": true,
+      "error": null,
+      "latency_seconds": 0.19
+    },
+    {
+      "case_id": "EX_FOLLOWUP_CITY",
+      "user_message": "Rome",
+      "expected_intent": "new_trip",
+      "predicted_intent": "new_trip",
+      "correct": true,
+      "error": null,
+      "latency_seconds": 0.16
+    }
+  ]
+}

@@ -57,7 +57,7 @@ More details and screenshots: [Local SLM setup](docs/model_setup.md).
 |---|---|---|
 | Base Qwen 2.5 3B Instruct (Q4_K_M) | `qwen2.5-3b-instruct` | Search for it in LM Studio |
 | Fine-Tune v1 (Q4_K_M) | `gate5-qwen2.5-3b-v1` | [Hugging Face](https://huggingface.co/alemariasiu/gate5-qwen2.5-3b-v1-GGUF) |
-| Fine-Tune v2 (Q4_K_M) | `gate5-qwen2.5-3b-v2` | Hugging Face, once it is released in Week 12 |
+| Fine-Tune v2 (Q4_K_M) | `gate5-qwen2.5-3b-v2` | [Hugging Face](https://huggingface.co/alemariasiu/gate5-qwen2.5-3b-v2-GGUF) (access may be required) |
 
 For a fine-tuned model: download the `.gguf` file from Hugging Face, import it into LM Studio, keep the native
 Qwen chat template and load it with the identifier from the table
@@ -257,7 +257,7 @@ The tests never need LM Studio: the model and the MCP server are replaced by fak
 - [Extraction evaluation framework](docs/experiments/extraction_evaluation.md)
 - [QLoRA smoke test](docs/experiments/qlora_smoke_test.md)
 - [Fine-tuning pipeline and V1 evaluation](docs/experiments/finetuning_pipeline.md)
-- Fine-tuning pipeline V2 (`docs/experiments/finetuning_pipeline_v2.md`, Week 12)
+- [Multi-task QLoRA V2 and comparative evaluation](docs/experiments/finetuning_pipeline_v2.md)
 - [Tool selection evaluation](docs/experiments/tool_selection_eval.md)
 - [RAG experiments (RAG-E1, RAG-E2)](docs/experiments/rag_experiments.md)
 - [Week 12 dev-set audit](docs/experiments/golden_dev_audit.md)

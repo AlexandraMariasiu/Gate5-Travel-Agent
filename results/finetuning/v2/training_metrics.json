@@ -1,0 +1,13 @@
+{
+    "train_runtime": 277.1094,
+    "train_samples_per_second": 1.851,
+    "train_steps_per_second": 0.466,
+    "total_flos": 4552662638370816.0,
+    "train_loss": 0.11373440162711886,
+    "epoch": 3.0,
+    "wall_clock_seconds": 278.6259904010001,
+    "initial_gpu_memory_gib": 2.3055062294006348,
+    "peak_gpu_memory_gib": 8.656632900238037,
+    "peak_reserved_gpu_memory_gib": 9.107421875,
+    "global_step": 129
+}

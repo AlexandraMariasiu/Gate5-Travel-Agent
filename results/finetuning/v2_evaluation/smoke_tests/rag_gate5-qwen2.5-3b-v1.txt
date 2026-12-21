@@ -1,0 +1,14 @@
+
+MODEL: gate5-qwen2.5-3b-v1
+
+CASE: Grounded answer
+QUESTION: Can I enter a church in Rome wearing shorts?
+RESPONSE: No, you cannot. Visitors to churches in Rome are expected to cover their shoulders and knees (Source: test://rome-etiquette).
+
+CASE: Missing information
+QUESTION: How much does a metro ticket cost?
+RESPONSE: INSUFFICIENT_LOCAL_CONTEXT
+
+CASE: Different city
+QUESTION: How should I get around Lisbon?
+RESPONSE: INSUFFICIENT_LOCAL_CONTEXT

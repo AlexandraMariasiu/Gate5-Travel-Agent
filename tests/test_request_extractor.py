@@ -5,6 +5,12 @@ from pydantic import ValidationError
 from src.models.request_extractor import extract_trip_request
 
 
+@patch("src.models.request_extractor.ask_model")
+def test_ignore_literal_null_interests(mock_model):
+    mock_model.return_value = '{"interests": ["null", "history", " NULL "]}'
+    assert extract_trip_request("I like history").interests == ["history"]
+
+
 # Test a complete travel request
 @patch("src.models.request_extractor.ask_model")
 def test_complete_request(mock_model):

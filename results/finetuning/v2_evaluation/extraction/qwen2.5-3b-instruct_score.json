@@ -1,0 +1,350 @@
+{
+  "model": "qwen2.5-3b-instruct",
+  "total_cases": 15,
+  "json_valid_count": 12,
+  "json_valid_rate": 0.8,
+  "exact_match_rate": 0.6,
+  "overall_field_accuracy": 0.7444444444444445,
+  "fields": {
+    "city": {
+      "correct": 12,
+      "wrong": 0,
+      "missing": 0,
+      "hallucinated": 0,
+      "invalid_json": 3,
+      "accuracy": 0.8,
+      "accuracy_valid_only": 1.0
+    },
+    "days": {
+      "correct": 11,
+      "wrong": 0,
+      "missing": 1,
+      "hallucinated": 0,
+      "invalid_json": 3,
+      "accuracy": 0.7333333333333333,
+      "accuracy_valid_only": 0.9166666666666666
+    },
+    "start_date": {
+      "correct": 12,
+      "wrong": 0,
+      "missing": 0,
+      "hallucinated": 0,
+      "invalid_json": 3,
+      "accuracy": 0.8,
+      "accuracy_valid_only": 1.0
+    },
+    "interests": {
+      "correct": 9,
+      "wrong": 1,
+      "missing": 0,
+      "hallucinated": 2,
+      "invalid_json": 3,
+      "accuracy": 0.6,
+      "accuracy_valid_only": 0.75
+    },
+    "pace": {
+      "correct": 11,
+      "wrong": 1,
+      "missing": 0,
+      "hallucinated": 0,
+      "invalid_json": 3,
+      "accuracy": 0.7333333333333333,
+      "accuracy_valid_only": 0.9166666666666666
+    },
+    "budget": {
+      "correct": 12,
+      "wrong": 0,
+      "missing": 0,
+      "hallucinated": 0,
+      "invalid_json": 3,
+      "accuracy": 0.8,
+      "accuracy_valid_only": 1.0
+    }
+  },
+  "missing_field_count": 1,
+  "hallucinated_field_count": 2,
+  "mean_interests_f1": 0.8166666666666668,
+  "avg_latency_seconds": 1.060427027665234,
+  "median_latency_seconds": 0.992195124970749,
+  "unscored_case_ids": [],
+  "cases": [
+    {
+      "case_id": "EX01",
+      "json_valid": true,
+      "fields": {
+        "city": "correct",
+        "days": "correct",
+        "start_date": "correct",
+        "interests": "correct",
+        "pace": "correct",
+        "budget": "correct"
+      },
+      "exact_match": true,
+      "interests_f1": 1.0,
+      "missing_interests": [],
+      "extra_interests": [],
+      "latency_seconds": 1.409972291032318,
+      "error": null
+    },
+    {
+      "case_id": "EX02",
+      "json_valid": true,
+      "fields": {
+        "city": "correct",
+        "days": "correct",
+        "start_date": "correct",
+        "interests": "correct",
+        "pace": "correct",
+        "budget": "correct"
+      },
+      "exact_match": true,
+      "interests_f1": 1.0,
+      "missing_interests": [],
+      "extra_interests": [],
+      "latency_seconds": 1.0374306250014342,
+      "error": null
+    },
+    {
+      "case_id": "EX03",
+      "json_valid": true,
+      "fields": {
+        "city": "correct",
+        "days": "correct",
+        "start_date": "correct",
+        "interests": "hallucinated",
+        "pace": "correct",
+        "budget": "correct"
+      },
+      "exact_match": false,
+      "interests_f1": 0.0,
+      "missing_interests": [],
+      "extra_interests": [
+        "nature",
+        "culture"
+      ],
+      "latency_seconds": 0.992195124970749,
+      "error": null
+    },
+    {
+      "case_id": "EX04",
+      "json_valid": false,
+      "fields": {
+        "city": "invalid_json",
+        "days": "invalid_json",
+        "start_date": "invalid_json",
+        "interests": "invalid_json",
+        "pace": "invalid_json",
+        "budget": "invalid_json"
+      },
+      "exact_match": false,
+      "interests_f1": null,
+      "missing_interests": [],
+      "extra_interests": [],
+      "latency_seconds": 0.8545392090454698,
+      "error": "interests: Input should be a valid array"
+    },
+    {
+      "case_id": "EX05",
+      "json_valid": true,
+      "fields": {
+        "city": "correct",
+        "days": "correct",
+        "start_date": "correct",
+        "interests": "correct",
+        "pace": "correct",
+        "budget": "correct"
+      },
+      "exact_match": true,
+      "interests_f1": 1.0,
+      "missing_interests": [],
+      "extra_interests": [],
+      "latency_seconds": 0.9402424159925431,
+      "error": null
+    },
+    {
+      "case_id": "EX06",
+      "json_valid": true,
+      "fields": {
+        "city": "correct",
+        "days": "correct",
+        "start_date": "correct",
+        "interests": "correct",
+        "pace": "correct",
+        "budget": "correct"
+      },
+      "exact_match": true,
+      "interests_f1": 1.0,
+      "missing_interests": [],
+      "extra_interests": [],
+      "latency_seconds": 1.1728874169639312,
+      "error": null
+    },
+    {
+      "case_id": "EX07",
+      "json_valid": true,
+      "fields": {
+        "city": "correct",
+        "days": "correct",
+        "start_date": "correct",
+        "interests": "correct",
+        "pace": "correct",
+        "budget": "correct"
+      },
+      "exact_match": true,
+      "interests_f1": 1.0,
+      "missing_interests": [],
+      "extra_interests": [],
+      "latency_seconds": 1.1178460420342162,
+      "error": null
+    },
+    {
+      "case_id": "EX08",
+      "json_valid": true,
+      "fields": {
+        "city": "correct",
+        "days": "missing",
+        "start_date": "correct",
+        "interests": "hallucinated",
+        "pace": "correct",
+        "budget": "correct"
+      },
+      "exact_match": false,
+      "interests_f1": 0.0,
+      "missing_interests": [],
+      "extra_interests": [
+        "history",
+        "architecture"
+      ],
+      "latency_seconds": 0.9777315409737639,
+      "error": null
+    },
+    {
+      "case_id": "EX09",
+      "json_valid": true,
+      "fields": {
+        "city": "correct",
+        "days": "correct",
+        "start_date": "correct",
+        "interests": "correct",
+        "pace": "correct",
+        "budget": "correct"
+      },
+      "exact_match": true,
+      "interests_f1": 1.0,
+      "missing_interests": [],
+      "extra_interests": [],
+      "latency_seconds": 0.8830860410234891,
+      "error": null
+    },
+    {
+      "case_id": "EX10",
+      "json_valid": true,
+      "fields": {
+        "city": "correct",
+        "days": "correct",
+        "start_date": "correct",
+        "interests": "correct",
+        "pace": "correct",
+        "budget": "correct"
+      },
+      "exact_match": true,
+      "interests_f1": 1.0,
+      "missing_interests": [],
+      "extra_interests": [],
+      "latency_seconds": 0.9799044579849578,
+      "error": null
+    },
+    {
+      "case_id": "EX11",
+      "json_valid": true,
+      "fields": {
+        "city": "correct",
+        "days": "correct",
+        "start_date": "correct",
+        "interests": "correct",
+        "pace": "correct",
+        "budget": "correct"
+      },
+      "exact_match": true,
+      "interests_f1": 1.0,
+      "missing_interests": [],
+      "extra_interests": [],
+      "latency_seconds": 1.3140052919625305,
+      "error": null
+    },
+    {
+      "case_id": "EX12",
+      "json_valid": true,
+      "fields": {
+        "city": "correct",
+        "days": "correct",
+        "start_date": "correct",
+        "interests": "wrong",
+        "pace": "wrong",
+        "budget": "correct"
+      },
+      "exact_match": false,
+      "interests_f1": 0.8,
+      "missing_interests": [],
+      "extra_interests": [
+        "chill vibes"
+      ],
+      "latency_seconds": 0.9867987079778686,
+      "error": null
+    },
+    {
+      "case_id": "EX13",
+      "json_valid": true,
+      "fields": {
+        "city": "correct",
+        "days": "correct",
+        "start_date": "correct",
+        "interests": "correct",
+        "pace": "correct",
+        "budget": "correct"
+      },
+      "exact_match": true,
+      "interests_f1": 1.0,
+      "missing_interests": [],
+      "extra_interests": [],
+      "latency_seconds": 1.2362454590038396,
+      "error": null
+    },
+    {
+      "case_id": "EX14",
+      "json_valid": false,
+      "fields": {
+        "city": "invalid_json",
+        "days": "invalid_json",
+        "start_date": "invalid_json",
+        "interests": "invalid_json",
+        "pace": "invalid_json",
+        "budget": "invalid_json"
+      },
+      "exact_match": false,
+      "interests_f1": null,
+      "missing_interests": [],
+      "extra_interests": [],
+      "latency_seconds": 0.6910737080033869,
+      "error": "<root>: Invalid JSON: trailing characters at line 2 column 1"
+    },
+    {
+      "case_id": "EX15",
+      "json_valid": false,
+      "fields": {
+        "city": "invalid_json",
+        "days": "invalid_json",
+        "start_date": "invalid_json",
+        "interests": "invalid_json",
+        "pace": "invalid_json",
+        "budget": "invalid_json"
+      },
+      "exact_match": false,
+      "interests_f1": null,
+      "missing_interests": [],
+      "extra_interests": [],
+      "latency_seconds": 1.31244708300801,
+      "error": "days: Input should be a valid integer, unable to parse string as an integer"
+    }
+  ]
+}

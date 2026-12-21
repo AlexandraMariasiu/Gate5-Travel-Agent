@@ -1,0 +1,83 @@
+[
+    {
+        "name": "travel_request_extraction",
+        "task": "extraction",
+        "prompt": "I'd like to spend three days in Budapest at a relaxed pace, mainly visiting museums and parks.",
+        "expected": {
+            "city": "Budapest",
+            "days": 3,
+            "start_date": null,
+            "interests": [
+                "museums",
+                "parks"
+            ],
+            "pace": "relaxed",
+            "budget": null
+        },
+        "response": "{\"city\": \"Budapest\", \"days\": 3, \"start_date\": null, \"interests\": [\"museums\", \"parks\"], \"pace\": \"relaxed\", \"budget\": null}",
+        "input_tokens": 159,
+        "output_tokens": 46,
+        "generation_seconds": 2.9299
+    },
+    {
+        "name": "grounded_qa",
+        "task": "rag_qa",
+        "prompt": "Retrieved passages:\nPassage 1:\n[Source Type]: official_guide\n[Section]: Budapest Visitor Guide: Transport\n[Source URL]: test://budapest-transport\n[Passage Text]: Single tickets must be validated before entering the metro platform. A validated ticket is required throughout the journey.\n\nUser question:\nDo I need to validate my ticket before entering the metro platform in Budapest?",
+        "expected": "Yes, with a reference to the supplied source.",
+        "response": "Yes. Single tickets must be validated before entering the metro platform (Source: Budapest Visitor Guide: Transport, test://budapest-transport).",
+        "input_tokens": 198,
+        "output_tokens": 29,
+        "generation_seconds": 0.8922
+    },
+    {
+        "name": "insufficient_context",
+        "task": "rag_qa",
+        "prompt": "Retrieved passages:\nPassage 1:\n[Source Type]: official_guide\n[Section]: Budapest Visitor Guide: Transport\n[Source URL]: test://budapest-transport\n[Passage Text]: Budapest has an extensive public transport network including buses, trams and metro lines.\n\nUser question:\nHow much does a seven-day transport pass cost?",
+        "expected": "INSUFFICIENT_LOCAL_CONTEXT",
+        "response": "INSUFFICIENT_LOCAL_CONTEXT",
+        "input_tokens": 189,
+        "output_tokens": 6,
+        "generation_seconds": 0.3448
+    },
+    {
+        "name": "edit_extraction",
+        "task": "edit_extraction",
+        "prompt": "Current itinerary:\nCity: Budapest\nPace: balanced\nDay 1:\n- 09:00-11:00: Buda Castle [PINNED]\n- 14:00-16:00: Fisherman's Bastion\nDay 2:\n- 09:00-11:00: Parliament Building\n- 14:00-16:00: City Park\n\nUser request:\nReplace City Park on the second day with an indoor museum.",
+        "expected": {
+            "action": "replace_activity",
+            "target_day": 2,
+            "target_place": "City Park",
+            "category": "museums",
+            "indoor": true,
+            "keep_pinned": true
+        },
+        "response": "{\"action\": \"replace_activity\", \"target_day\": 2, \"target_slot\": null, \"target_place\": \"City Park\", \"place_name\": null, \"category\": \"museums\", \"indoor\": true, \"near_place\": null, \"new_pace\": null, \"keep_pinned\": true}",
+        "input_tokens": 386,
+        "output_tokens": 69,
+        "generation_seconds": 2.04
+    },
+    {
+        "name": "tool_selection",
+        "task": "tool_selection",
+        "prompt": "What are the recorded opening hours of Buda Castle in Budapest?",
+        "expected": {
+            "tool": "get_place_details"
+        },
+        "response": "{\"tool\": \"get_place_details\"}",
+        "input_tokens": 1141,
+        "output_tokens": 9,
+        "generation_seconds": 0.9065
+    },
+    {
+        "name": "intent_classification",
+        "task": "intent_classification",
+        "prompt": "Has existing itinerary: yes\nAwaiting missing trip details: no\nUser message: Could you make the second day more relaxed?",
+        "expected": {
+            "intent": "edit_trip"
+        },
+        "response": "{\"intent\": \"edit_trip\"}",
+        "input_tokens": 309,
+        "output_tokens": 8,
+        "generation_seconds": 0.4188
+    }
+]
