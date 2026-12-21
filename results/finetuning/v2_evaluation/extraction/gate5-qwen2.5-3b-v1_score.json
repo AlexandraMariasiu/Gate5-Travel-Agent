@@ -1,0 +1,342 @@
+{
+  "model": "gate5-qwen2.5-3b-v1",
+  "total_cases": 15,
+  "json_valid_count": 15,
+  "json_valid_rate": 1.0,
+  "exact_match_rate": 1.0,
+  "overall_field_accuracy": 1.0,
+  "fields": {
+    "city": {
+      "correct": 15,
+      "wrong": 0,
+      "missing": 0,
+      "hallucinated": 0,
+      "invalid_json": 0,
+      "accuracy": 1.0,
+      "accuracy_valid_only": 1.0
+    },
+    "days": {
+      "correct": 15,
+      "wrong": 0,
+      "missing": 0,
+      "hallucinated": 0,
+      "invalid_json": 0,
+      "accuracy": 1.0,
+      "accuracy_valid_only": 1.0
+    },
+    "start_date": {
+      "correct": 15,
+      "wrong": 0,
+      "missing": 0,
+      "hallucinated": 0,
+      "invalid_json": 0,
+      "accuracy": 1.0,
+      "accuracy_valid_only": 1.0
+    },
+    "interests": {
+      "correct": 15,
+      "wrong": 0,
+      "missing": 0,
+      "hallucinated": 0,
+      "invalid_json": 0,
+      "accuracy": 1.0,
+      "accuracy_valid_only": 1.0
+    },
+    "pace": {
+      "correct": 15,
+      "wrong": 0,
+      "missing": 0,
+      "hallucinated": 0,
+      "invalid_json": 0,
+      "accuracy": 1.0,
+      "accuracy_valid_only": 1.0
+    },
+    "budget": {
+      "correct": 15,
+      "wrong": 0,
+      "missing": 0,
+      "hallucinated": 0,
+      "invalid_json": 0,
+      "accuracy": 1.0,
+      "accuracy_valid_only": 1.0
+    }
+  },
+  "missing_field_count": 0,
+  "hallucinated_field_count": 0,
+  "mean_interests_f1": 1.0,
+  "avg_latency_seconds": 0.8602814693935216,
+  "median_latency_seconds": 0.8202002919861116,
+  "unscored_case_ids": [],
+  "cases": [
+    {
+      "case_id": "EX01",
+      "json_valid": true,
+      "fields": {
+        "city": "correct",
+        "days": "correct",
+        "start_date": "correct",
+        "interests": "correct",
+        "pace": "correct",
+        "budget": "correct"
+      },
+      "exact_match": true,
+      "interests_f1": 1.0,
+      "missing_interests": [],
+      "extra_interests": [],
+      "latency_seconds": 1.1769585000001825,
+      "error": null
+    },
+    {
+      "case_id": "EX02",
+      "json_valid": true,
+      "fields": {
+        "city": "correct",
+        "days": "correct",
+        "start_date": "correct",
+        "interests": "correct",
+        "pace": "correct",
+        "budget": "correct"
+      },
+      "exact_match": true,
+      "interests_f1": 1.0,
+      "missing_interests": [],
+      "extra_interests": [],
+      "latency_seconds": 0.842550500005018,
+      "error": null
+    },
+    {
+      "case_id": "EX03",
+      "json_valid": true,
+      "fields": {
+        "city": "correct",
+        "days": "correct",
+        "start_date": "correct",
+        "interests": "correct",
+        "pace": "correct",
+        "budget": "correct"
+      },
+      "exact_match": true,
+      "interests_f1": 1.0,
+      "missing_interests": [],
+      "extra_interests": [],
+      "latency_seconds": 0.6453051249845885,
+      "error": null
+    },
+    {
+      "case_id": "EX04",
+      "json_valid": true,
+      "fields": {
+        "city": "correct",
+        "days": "correct",
+        "start_date": "correct",
+        "interests": "correct",
+        "pace": "correct",
+        "budget": "correct"
+      },
+      "exact_match": true,
+      "interests_f1": 1.0,
+      "missing_interests": [],
+      "extra_interests": [],
+      "latency_seconds": 0.6742274580174126,
+      "error": null
+    },
+    {
+      "case_id": "EX05",
+      "json_valid": true,
+      "fields": {
+        "city": "correct",
+        "days": "correct",
+        "start_date": "correct",
+        "interests": "correct",
+        "pace": "correct",
+        "budget": "correct"
+      },
+      "exact_match": true,
+      "interests_f1": 1.0,
+      "missing_interests": [],
+      "extra_interests": [],
+      "latency_seconds": 0.7844932079897262,
+      "error": null
+    },
+    {
+      "case_id": "EX06",
+      "json_valid": true,
+      "fields": {
+        "city": "correct",
+        "days": "correct",
+        "start_date": "correct",
+        "interests": "correct",
+        "pace": "correct",
+        "budget": "correct"
+      },
+      "exact_match": true,
+      "interests_f1": 1.0,
+      "missing_interests": [],
+      "extra_interests": [],
+      "latency_seconds": 1.0020979999681003,
+      "error": null
+    },
+    {
+      "case_id": "EX07",
+      "json_valid": true,
+      "fields": {
+        "city": "correct",
+        "days": "correct",
+        "start_date": "correct",
+        "interests": "correct",
+        "pace": "correct",
+        "budget": "correct"
+      },
+      "exact_match": true,
+      "interests_f1": 1.0,
+      "missing_interests": [],
+      "extra_interests": [],
+      "latency_seconds": 0.9005172500037588,
+      "error": null
+    },
+    {
+      "case_id": "EX08",
+      "json_valid": true,
+      "fields": {
+        "city": "correct",
+        "days": "correct",
+        "start_date": "correct",
+        "interests": "correct",
+        "pace": "correct",
+        "budget": "correct"
+      },
+      "exact_match": true,
+      "interests_f1": 1.0,
+      "missing_interests": [],
+      "extra_interests": [],
+      "latency_seconds": 0.7592690839665011,
+      "error": null
+    },
+    {
+      "case_id": "EX09",
+      "json_valid": true,
+      "fields": {
+        "city": "correct",
+        "days": "correct",
+        "start_date": "correct",
+        "interests": "correct",
+        "pace": "correct",
+        "budget": "correct"
+      },
+      "exact_match": true,
+      "interests_f1": 1.0,
+      "missing_interests": [],
+      "extra_interests": [],
+      "latency_seconds": 0.7327207080088556,
+      "error": null
+    },
+    {
+      "case_id": "EX10",
+      "json_valid": true,
+      "fields": {
+        "city": "correct",
+        "days": "correct",
+        "start_date": "correct",
+        "interests": "correct",
+        "pace": "correct",
+        "budget": "correct"
+      },
+      "exact_match": true,
+      "interests_f1": 1.0,
+      "missing_interests": [],
+      "extra_interests": [],
+      "latency_seconds": 0.7366024579969235,
+      "error": null
+    },
+    {
+      "case_id": "EX11",
+      "json_valid": true,
+      "fields": {
+        "city": "correct",
+        "days": "correct",
+        "start_date": "correct",
+        "interests": "correct",
+        "pace": "correct",
+        "budget": "correct"
+      },
+      "exact_match": true,
+      "interests_f1": 1.0,
+      "missing_interests": [],
+      "extra_interests": [],
+      "latency_seconds": 1.164664999989327,
+      "error": null
+    },
+    {
+      "case_id": "EX12",
+      "json_valid": true,
+      "fields": {
+        "city": "correct",
+        "days": "correct",
+        "start_date": "correct",
+        "interests": "correct",
+        "pace": "correct",
+        "budget": "correct"
+      },
+      "exact_match": true,
+      "interests_f1": 1.0,
+      "missing_interests": [],
+      "extra_interests": [],
+      "latency_seconds": 0.899161749985069,
+      "error": null
+    },
+    {
+      "case_id": "EX13",
+      "json_valid": true,
+      "fields": {
+        "city": "correct",
+        "days": "correct",
+        "start_date": "correct",
+        "interests": "correct",
+        "pace": "correct",
+        "budget": "correct"
+      },
+      "exact_match": true,
+      "interests_f1": 1.0,
+      "missing_interests": [],
+      "extra_interests": [],
+      "latency_seconds": 1.0708768750191666,
+      "error": null
+    },
+    {
+      "case_id": "EX14",
+      "json_valid": true,
+      "fields": {
+        "city": "correct",
+        "days": "correct",
+        "start_date": "correct",
+        "interests": "correct",
+        "pace": "correct",
+        "budget": "correct"
+      },
+      "exact_match": true,
+      "interests_f1": 1.0,
+      "missing_interests": [],
+      "extra_interests": [],
+      "latency_seconds": 0.6945758329820819,
+      "error": null
+    },
+    {
+      "case_id": "EX15",
+      "json_valid": true,
+      "fields": {
+        "city": "correct",
+        "days": "correct",
+        "start_date": "correct",
+        "interests": "correct",
+        "pace": "correct",
+        "budget": "correct"
+      },
+      "exact_match": true,
+      "interests_f1": 1.0,
+      "missing_interests": [],
+      "extra_interests": [],
+      "latency_seconds": 0.8202002919861116,
+      "error": null
+    }
+  ]
+}
