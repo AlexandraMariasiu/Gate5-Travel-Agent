@@ -1,0 +1,38 @@
+{
+    "logged_steps": 129,
+    "initial_loss": 1.0845322608947754,
+    "final_step_loss": 0.015578933991491795,
+    "minimum_loss": 0.0007525057881139219,
+    "maximum_loss": 1.0845322608947754,
+    "mean_loss": 0.11373440162711886,
+    "median_loss": 0.04371090233325958,
+    "first_10_steps_mean": 0.37807420939207076,
+    "last_10_steps_mean": 0.035212570434669035,
+    "moving_average_window": 10,
+    "epochs": [
+        {
+            "epoch_number": 1,
+            "optimization_steps": 43,
+            "mean_loss": 0.20810485382152852,
+            "median_loss": 0.1298048049211502,
+            "minimum_loss": 0.014111003838479519,
+            "maximum_loss": 1.0845322608947754
+        },
+        {
+            "epoch_number": 2,
+            "optimization_steps": 43,
+            "mean_loss": 0.08202613849425688,
+            "median_loss": 0.038314372301101685,
+            "minimum_loss": 0.0007662101997993886,
+            "maximum_loss": 0.5567638278007507
+        },
+        {
+            "epoch_number": 3,
+            "optimization_steps": 43,
+            "mean_loss": 0.05107221256557116,
+            "median_loss": 0.015578933991491795,
+            "minimum_loss": 0.0007525057881139219,
+            "maximum_loss": 0.31379932165145874
+        }
+    ]
+}

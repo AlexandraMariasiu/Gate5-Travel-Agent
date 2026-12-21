@@ -1,0 +1,135 @@
+{
+    "experiment": "Gate5 QLoRA Fine-Tuning V2",
+    "model": {
+        "base_model": "Qwen/Qwen2.5-3B-Instruct",
+        "version": "v2",
+        "fine_tuning_method": "QLoRA",
+        "load_in_4bit": true,
+        "max_sequence_length": 2048,
+        "chat_template": "Qwen2.5 native",
+        "trainable_parameters": 29933568,
+        "total_parameters": 3115872256,
+        "trainable_percentage": 0.9606802057548793
+    },
+    "dataset": {
+        "files": {
+            "sft_part1.jsonl": {
+                "sha256": "efb7b83f983e33f4e90b41c34cbc142c932950e4e73a8028450ac4a0b5a5b03c",
+                "examples": 56,
+                "task_distribution": {
+                    "extraction": 32,
+                    "rag_qa": 24
+                }
+            },
+            "sft_part2.jsonl": {
+                "sha256": "7ebb872d6a9ac0903aba35b6020b50ff9a9a7e956db9dfab9ee2250f25772648",
+                "examples": 70,
+                "task_distribution": {
+                    "edit_extraction": 32,
+                    "tool_selection": 31,
+                    "extraction": 7
+                }
+            },
+            "sft_part3.jsonl": {
+                "sha256": "160ddad9d715574724c6e6f328eb086f7277f3cd9538a6f62d888497b1164901",
+                "examples": 45,
+                "task_distribution": {
+                    "intent_classification": 25,
+                    "tool_selection": 7,
+                    "edit_extraction": 6,
+                    "extraction": 5,
+                    "rag_qa": 2
+                }
+            }
+        },
+        "total_examples": 171,
+        "task_distribution": {
+            "extraction": 44,
+            "rag_qa": 26,
+            "edit_extraction": 38,
+            "tool_selection": 38,
+            "intent_classification": 25
+        },
+        "city_distribution": {
+            "Florence": 25,
+            "Paris": 24,
+            "Kyoto": 22,
+            "Barcelona": 18,
+            "Vienna": 24,
+            "Lisbon": 17,
+            "Rome": 29,
+            "Unspecified": 10,
+            "Prague": 1,
+            "Athens": 1
+        },
+        "assistant_only_loss": true
+    },
+    "token_statistics": {
+        "minimum": 176,
+        "maximum": 1230,
+        "mean": 527.3625730994152,
+        "median": 363.0,
+        "exceeding_1024": 38,
+        "exceeding_2048": 0,
+        "total_tokens": 90179,
+        "supervised_tokens": 6579,
+        "masked_tokens": 83600,
+        "supervised_percentage": 7.2955
+    },
+    "lora": {
+        "rank": 16,
+        "alpha": 16,
+        "dropout": 0,
+        "bias": "none",
+        "target_modules": [
+            "down_proj",
+            "gate_proj",
+            "k_proj",
+            "o_proj",
+            "q_proj",
+            "up_proj",
+            "v_proj"
+        ],
+        "use_rslora": false
+    },
+    "training": {
+        "epochs": 3,
+        "batch_size": 1,
+        "gradient_accumulation_steps": 4,
+        "effective_batch_size": 4,
+        "learning_rate": 0.0002,
+        "warmup_steps": 3,
+        "weight_decay": 0.01,
+        "optimizer": "adamw_8bit",
+        "scheduler": "linear",
+        "fp16": true,
+        "bf16": false,
+        "seed": 42,
+        "packing": false,
+        "logging_steps": 1,
+        "optimization_steps": 129
+    },
+    "hardware": {
+        "platform": "Kaggle",
+        "gpu": "Tesla T4",
+        "available_gpus": 2,
+        "training_world_size": 1,
+        "gpu_memory_gib": 14.56,
+        "cuda": "13.0"
+    },
+    "environment": {
+        "python": "3.13.16",
+        "pytorch": "2.11.0+cu130",
+        "libraries": {
+            "unsloth": "2026.12.4",
+            "unsloth_zoo": "2026.12.10",
+            "transformers": "5.17.0",
+            "trl": "1.15.0",
+            "datasets": "4.8.5",
+            "peft": "0.21.2",
+            "accelerate": "1.15.0",
+            "bitsandbytes": "0.51.0",
+            "xformers": "0.0.36"
+        }
+    }
+}

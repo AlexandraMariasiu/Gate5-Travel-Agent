@@ -1,0 +1,10 @@
+{
+    "model_id": "gate5-qwen2.5-3b-v2",
+    "base_model": "Qwen/Qwen2.5-3B-Instruct",
+    "filename": "gate5-qwen2.5-3b-v2-Q4_K_M.gguf",
+    "format": "GGUF",
+    "quantization": "Q4_K_M",
+    "size_bytes": 1929902688,
+    "sha256": "c44b90a4e5aed8ca8ae500e42dfe1fe83b304512defbb661af6a461a6c5d1325",
+    "export_duration_seconds": 319.2969
+}
