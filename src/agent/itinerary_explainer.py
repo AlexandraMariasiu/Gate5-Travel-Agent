@@ -28,7 +28,7 @@ ITINERARY_EXPLAINER_SYSTEM_PROMPT = (
     "- If a day says '(no stops scheduled for this day)', state honestly that no stops are scheduled for that day — "
     "NEVER invent stops to fill it and NEVER say 'no stops scheduled' for a day that has stops.\n"
     "- If any stop is marked 'hours not verified', include one brief reminder to confirm its opening hours locally.\n"
-    "- If local travel notes are provided, weave in at most 1 practical tip strictly from those notes and cite the source title.\n\n"
+    "- If local travel notes are provided, summarize at most 1 concise practical tip in your own words and cite the source title — never paste raw notes verbatim.\n\n"
     "Strict grounding rules:\n"
     "- Mention ONLY the verified places listed in the itinerary below — never skip a stop and never add unscheduled places, cafes, or restaurants.\n"
     "- NEVER copy or recommend specific attractions from the local travel notes that are not in the validated itinerary, "
@@ -171,11 +171,24 @@ def _extract_sources(results: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
     return sources
 
 
+_DIRECTORY_TOPICS = frozenset({"sightseeing", "activities", "neighborhoods", "shopping"})
+_SENTENCE_START_RE = re.compile(r"[.!?]\s+([A-Z])")
+
+
+def _clean_rag_snippet(raw_text: str) -> str:
+    """Collapse whitespace, trim any mid-sentence chunk start, and cap snippet length."""
+    cleaned = " ".join((raw_text or "").split())
+    if cleaned and cleaned[0].islower():
+        match = _SENTENCE_START_RE.search(cleaned)
+        if match is not None:
+            cleaned = cleaned[match.start(1) :]
+    return cleaned[:_MAX_SNIPPET_CHARS].strip()
+
+
 def _build_rag_query(trip: Trip, request: TripRequest | None) -> str:
-    stop_names = [act.name for day in trip.days for act in day.activities][:4]
-    interests = request.interests if request and request.interests else []
-    parts = [trip.city, "sightseeing tips", *interests[:3], *stop_names]
-    return " ".join(part.strip() for part in parts if part and part.strip())
+    # Query practical transport/etiquette tips rather than sightseeing directories
+    # so the explainer never receives lists of unscheduled attractions.
+    return f"{trip.city} getting around public transport etiquette practical travel tips"
 
 
 def _fetch_local_notes(
@@ -193,7 +206,12 @@ def _fetch_local_notes(
     if not isinstance(payload, dict) or payload.get("status") != "ok":
         return []
     results = payload.get("results") or []
-    return list(results[:EXPLAINER_RAG_TOP_K])
+    filtered = [
+        item
+        for item in results
+        if str(item.get("topic") or "").strip().casefold() not in _DIRECTORY_TOPICS
+    ]
+    return filtered[:EXPLAINER_RAG_TOP_K]
 
 
 def build_itinerary_explanation_prompt(
@@ -253,7 +271,7 @@ def build_itinerary_explanation_prompt(
         lines.extend(["", "Local travel notes (optional tips):"])
         for idx, item in enumerate(rag_results, start=1):
             title = item.get("title") or item.get("section") or "Local note"
-            snippet = " ".join((item.get("text") or "").split())[:_MAX_SNIPPET_CHARS]
+            snippet = _clean_rag_snippet(item.get("text") or "")
             if snippet:
                 lines.append(f"{idx}. [{title}]: {snippet}")
 

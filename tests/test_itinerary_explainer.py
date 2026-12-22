@@ -285,3 +285,59 @@ def test_explain_itinerary_falls_back_when_slm_drops_stops_or_invents_prices():
     assert "€18" not in price_text
     assert places[0].name in price_text
     assert places[1].name in price_text
+
+
+def test_explain_itinerary_queries_practical_logistics_and_filters_sightseeing_directories():
+    trip, req, places = _sample_trip_and_places()
+    captured_queries: list[str] = []
+    captured_prompts: list[str] = []
+
+    def fake_retrieve(query, *, city=None, topic=None, top_k=2):
+        captured_queries.append(query)
+        return {
+            "status": "ok",
+            "results": [
+                {
+                    "title": "Wikivoyage Rome: See",
+                    "section": "See",
+                    "topic": "sightseeing",
+                    "source_type": "official_guide",
+                    "source_url": "https://en.wikivoyage.org/wiki/Rome#See",
+                    "text": "- Unscheduled Museum A. - Unscheduled Monument B.",
+                    "chunk_id": "see1",
+                },
+                {
+                    "title": "Wikivoyage Rome: Get around",
+                    "section": "Get around",
+                    "topic": "getting_around",
+                    "source_type": "official_guide",
+                    "source_url": "https://en.wikivoyage.org/wiki/Rome#Get_around",
+                    "text": "broken start fragment. Validate your bus ticket immediately after boarding.",
+                    "chunk_id": "ga1",
+                },
+            ],
+        }
+
+    def fake_ask(prompt, *, system_prompt=None, max_tokens=None):
+        captured_prompts.append(prompt)
+        return "Day 1 covers the Colosseum and Vatican Museums. Tip: validate bus tickets (Wikivoyage Rome: Get around)."
+
+    text, sources = explain_itinerary(
+        "1 relaxed day in Rome",
+        trip,
+        places,
+        request=req,
+        retrieve_fn=fake_retrieve,
+        ask_fn=fake_ask,
+    )
+
+    assert captured_queries
+    q_low = captured_queries[0].lower()
+    assert "sightseeing" not in q_low
+    assert places[0].name.lower() not in q_low
+    assert "transport" in q_low or "getting around" in q_low
+    assert "Unscheduled Museum A" not in captured_prompts[0]
+    assert "broken start fragment." not in captured_prompts[0]
+    assert "Validate your bus ticket immediately after boarding." in captured_prompts[0]
+    assert [s["title"] for s in sources] == ["Wikivoyage Rome: Get around"]
+    assert "validate bus tickets" in text.lower()
