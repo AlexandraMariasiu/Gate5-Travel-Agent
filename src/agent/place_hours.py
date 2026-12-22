@@ -202,6 +202,19 @@ def _format_when_phrase(check_date: date | None, time_label: str) -> str:
     return (" " + " ".join(parts)) if parts else ""
 
 
+def _infer_city_from_local_catalog(text: str) -> str | None:
+    """Narrow search_fn to one city when the query uniquely names a place in the local catalog."""
+    load_all = getattr(place_service, "load_all_places", None)
+    if load_all is None:
+        return None
+    try:
+        catalog = load_all()
+    except Exception:
+        return None
+    match = _find_single_mentioned_place(text, catalog)
+    return match.city if match is not None else None
+
+
 def check_single_place_hours_query(
     user_message: str,
     *,
@@ -223,11 +236,15 @@ def check_single_place_hours_query(
 
     supported = _supported_cities()
     detected_city = detect_query_city(text)
-    cities_to_search = (
-        [detected_city]
-        if detected_city and any(c.casefold() == detected_city.casefold() for c in supported)
-        else supported
-    )
+    if detected_city and any(c.casefold() == detected_city.casefold() for c in supported):
+        cities_to_search = [detected_city]
+    else:
+        inferred_city = _infer_city_from_local_catalog(text)
+        cities_to_search = (
+            [inferred_city]
+            if inferred_city and any(c.casefold() == inferred_city.casefold() for c in supported)
+            else supported
+        )
 
     matched_place: Place | None = None
     city_places: list[Place] = []
@@ -236,7 +253,9 @@ def check_single_place_hours_query(
         found = _find_single_mentioned_place(text, pool)
         if found is not None:
             if matched_place is not None:
-                return None  # Ambiguous across multiple cities
+                if (found.provider, found.provider_id) != (matched_place.provider, matched_place.provider_id):
+                    return None  # Ambiguous across multiple cities
+                continue
             matched_place = found
             city_places = pool
 

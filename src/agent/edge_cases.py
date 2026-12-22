@@ -5,6 +5,7 @@ import re
 from collections.abc import Callable, Iterable, Sequence
 
 from src.config import PROTOTYPE_CITY
+from src.places import place_service
 from src.places.geo import walking_time_minutes
 from src.places.place_service import interest_matches_place, resolve_semantic_category, search_places
 from src.planner.itinerary_generator import BREAK_MINUTES, DAY_END, DAY_START, STOPS_PER_DAY
@@ -368,8 +369,20 @@ def search_places_with_fallback(
             warning = f"No {scope_label} places in {city} matched {', '.join(interests)}; broadened the search to other {scope_label} places in {city}."
             return broadened, [warning], None
 
-    if city.casefold() != PROTOTYPE_CITY.casefold():
-        msg = f"I couldn't find verified places for {city} — I currently only support {PROTOTYPE_CITY}, and I won't invent attractions."
+    supported = (
+        list(place_service.get_supported_cities())
+        if hasattr(place_service, "get_supported_cities")
+        else [PROTOTYPE_CITY]
+    ) or [PROTOTYPE_CITY]
+    supported_cf = {c.casefold() for c in supported}
+    if city.casefold() not in supported_cf:
+        if len(supported) == 1:
+            cities_clause = f"I currently only support {supported[0]}"
+        elif len(supported) == 2:
+            cities_clause = f"I currently support {supported[0]} and {supported[1]}"
+        else:
+            cities_clause = f"I currently support {', '.join(supported[:-1])}, and {supported[-1]}"
+        msg = f"I couldn't find verified places for {city} — {cities_clause}, and I won't invent attractions."
     elif indoor is True:
         msg = f"I couldn't find any verified indoor places in {city} matching your request, and I won't invent unverified locations."
     else:
