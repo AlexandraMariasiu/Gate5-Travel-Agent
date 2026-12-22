@@ -87,9 +87,9 @@ def test_search_places_with_fallback_broadens_and_notes_unmatched_interests():
 
 
 def test_search_places_with_fallback_reports_unsupported_city_and_empty_results():
-    places, warnings, err = search_places_with_fallback(TripRequest(city="Paris", days=2, interests=["art"]))
+    places, warnings, err = search_places_with_fallback(TripRequest(city="Tokyo", days=2, interests=["art"]))
     assert places == [] and warnings == [] and err is not None and err.status == ResponseStatus.NOT_FOUND
-    assert "Paris" in err.message and "Rome" in err.message
+    assert "Tokyo" in err.message and "Rome" in err.message
 
     calls: list[tuple[str, object]] = []
     places2, warnings2, err2 = search_places_with_fallback(

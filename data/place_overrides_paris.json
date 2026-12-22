@@ -1,0 +1,229 @@
+{
+  "overrides": {
+    "openstreetmap:way/5013364": {
+      "note": "Eiffel Tower - normalized year-round core hours",
+      "category": "architecture",
+      "interest_tags": [
+        "architecture",
+        "history"
+      ],
+      "indoor": false,
+      "opening_hours": "Mo-Su 09:30-23:45",
+      "hours_status": "known",
+      "est_visit_minutes": 120
+    },
+    "openstreetmap:relation/7515426": {
+      "note": "Louvre Museum - strip holiday exceptions so date-less validator parses cleanly",
+      "indoor": true,
+      "opening_hours": "Mo,Th,Sa-Su 09:00-18:00; Tu off; We,Fr 09:00-21:00",
+      "hours_status": "known",
+      "est_visit_minutes": 180
+    },
+    "openstreetmap:way/63178753": {
+      "note": "Museum of Orsay",
+      "indoor": true,
+      "est_visit_minutes": 120
+    },
+    "openstreetmap:way/201611261": {
+      "note": "Cathedral of Notre Dame",
+      "indoor": true,
+      "est_visit_minutes": 60
+    },
+    "openstreetmap:way/226413508": {
+      "note": "Arc de Triomphe - normalized year-round core hours",
+      "indoor": false,
+      "opening_hours": "Mo-Su 10:00-22:30",
+      "hours_status": "known",
+      "est_visit_minutes": 60
+    },
+    "openstreetmap:relation/3344870": {
+      "note": "Sainte-Chapelle - conservative year-round core hours",
+      "indoor": true,
+      "opening_hours": "Mo-Su 09:00-17:00",
+      "hours_status": "known",
+      "est_visit_minutes": 45
+    },
+    "openstreetmap:way/23762981": {
+      "note": "Basilica of the Sacred Heart of Paris",
+      "indoor": true,
+      "est_visit_minutes": 45
+    },
+    "openstreetmap:way/54667456": {
+      "note": "Opéra Garnier",
+      "indoor": true,
+      "est_visit_minutes": 60
+    },
+    "openstreetmap:way/128206209": {
+      "note": "Luxembourg Garden - seasonal sunrise/sunset hours marked unknown",
+      "indoor": false,
+      "opening_hours": null,
+      "hours_status": "unknown",
+      "est_visit_minutes": 60
+    },
+    "openstreetmap:way/53820452": {
+      "note": "Tuileries Garden",
+      "indoor": false,
+      "est_visit_minutes": 60
+    },
+    "openstreetmap:way/54188996": {
+      "note": "Orangerie Museum",
+      "indoor": true,
+      "est_visit_minutes": 75
+    },
+    "openstreetmap:way/472159547": {
+      "note": "Rodin Museum",
+      "indoor": true,
+      "est_visit_minutes": 90
+    },
+    "openstreetmap:node/910390736": {
+      "note": "Conciergerie",
+      "indoor": true,
+      "est_visit_minutes": 60
+    },
+    "openstreetmap:way/57745741": {
+      "note": "Musée national Picasso-Paris",
+      "indoor": true,
+      "est_visit_minutes": 90
+    },
+    "openstreetmap:way/183620685": {
+      "note": "Pont Alexandre III",
+      "category": "architecture",
+      "interest_tags": [
+        "architecture",
+        "history"
+      ],
+      "indoor": false,
+      "opening_hours": "24/7",
+      "hours_status": "known",
+      "est_visit_minutes": 20
+    },
+    "openstreetmap:relation/2405955": {
+      "note": "Musée Carnavalet - strip quoted admission comment",
+      "indoor": true,
+      "opening_hours": "Tu-Su 10:00-18:00",
+      "hours_status": "known",
+      "est_visit_minutes": 90
+    },
+    "openstreetmap:relation/3300400": {
+      "note": "Palais-Royal",
+      "indoor": false,
+      "est_visit_minutes": 45
+    },
+    "openstreetmap:node/130102845": {
+      "note": "The Army Museum - conservative year-round core hours",
+      "indoor": true,
+      "opening_hours": "Mo-Su 10:00-17:00",
+      "hours_status": "known",
+      "est_visit_minutes": 90
+    },
+    "openstreetmap:node/1697202142": {
+      "note": "Esplanade of Trocadero",
+      "indoor": false,
+      "opening_hours": "24/7",
+      "hours_status": "known",
+      "est_visit_minutes": 30
+    },
+    "openstreetmap:node/4533627787": {
+      "note": "Champs Élysées",
+      "indoor": false,
+      "opening_hours": "24/7",
+      "hours_status": "known",
+      "est_visit_minutes": 60
+    },
+    "openstreetmap:node/5504405621": {
+      "note": "Rue des Rosiers",
+      "indoor": false,
+      "opening_hours": "24/7",
+      "hours_status": "known",
+      "est_visit_minutes": 45
+    },
+    "openstreetmap:node/782601793": {
+      "note": "Fontaine Médicis",
+      "indoor": false,
+      "est_visit_minutes": 15
+    },
+    "openstreetmap:node/530585154": {
+      "note": "Fontaine Cuvier",
+      "indoor": false,
+      "opening_hours": "24/7",
+      "hours_status": "known",
+      "est_visit_minutes": 15
+    },
+    "openstreetmap:node/2183872370": {
+      "note": "Tour de l'Horloge",
+      "indoor": false,
+      "opening_hours": "24/7",
+      "hours_status": "known",
+      "est_visit_minutes": 15
+    },
+    "openstreetmap:node/1440131521": {
+      "note": "Thermes de Cluny",
+      "indoor": true,
+      "est_visit_minutes": 45
+    }
+  },
+  "exclude": [
+    "openstreetmap:node/681283199",
+    "openstreetmap:node/1986745614",
+    "openstreetmap:node/2990102143",
+    "openstreetmap:node/191031796",
+    "openstreetmap:node/326372977",
+    "openstreetmap:node/3916327861",
+    "openstreetmap:node/570349020",
+    "openstreetmap:node/3353269125",
+    "openstreetmap:node/237003117",
+    "openstreetmap:node/252211317",
+    "openstreetmap:node/2088851929",
+    "openstreetmap:node/5426450579",
+    "openstreetmap:node/428054194",
+    "openstreetmap:node/1440894897",
+    "openstreetmap:node/529117317",
+    "openstreetmap:node/1044958380",
+    "openstreetmap:node/1861790175",
+    "openstreetmap:node/2526842435",
+    "openstreetmap:node/3111840468",
+    "openstreetmap:node/428049815",
+    "openstreetmap:node/3916327862",
+    "openstreetmap:node/2386545714",
+    "openstreetmap:node/3462009690",
+    "openstreetmap:node/3462009691",
+    "openstreetmap:node/6447395923",
+    "openstreetmap:node/968153548",
+    "openstreetmap:node/2569044421",
+    "openstreetmap:node/2601996597",
+    "openstreetmap:node/3610838785",
+    "openstreetmap:node/936923345",
+    "openstreetmap:node/4281854742",
+    "openstreetmap:node/5504190026",
+    "openstreetmap:node/3611517346",
+    "openstreetmap:node/2146848454",
+    "openstreetmap:node/3916328161",
+    "openstreetmap:node/4511012834",
+    "openstreetmap:node/4783203122",
+    "openstreetmap:node/2308337529",
+    "openstreetmap:node/2675730793",
+    "openstreetmap:node/7451694185",
+    "openstreetmap:node/3916334758",
+    "openstreetmap:node/4896853295",
+    "openstreetmap:node/5220080010"
+  ],
+  "include": [
+    "openstreetmap:way/5013364",
+    "openstreetmap:relation/7515426",
+    "openstreetmap:way/63178753",
+    "openstreetmap:way/201611261",
+    "openstreetmap:way/226413508",
+    "openstreetmap:relation/3344870",
+    "openstreetmap:way/23762981",
+    "openstreetmap:way/54667456",
+    "openstreetmap:way/128206209",
+    "openstreetmap:way/53820452",
+    "openstreetmap:way/54188996",
+    "openstreetmap:way/472159547",
+    "openstreetmap:node/910390736",
+    "openstreetmap:way/57745741",
+    "openstreetmap:way/183620685",
+    "openstreetmap:relation/2405955",
+    "openstreetmap:relation/3300400"
+  ]
+}

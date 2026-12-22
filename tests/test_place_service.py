@@ -47,7 +47,7 @@ def test_search_places_without_interests_returns_city_dataset():
 
 
 def test_search_places_returns_empty_for_unknown_city_or_interest():
-    assert search_places("Paris", ["history"]) == []
+    assert search_places("Tokyo", ["history"]) == []
     assert search_places("Rome", ["space travel"]) == []
 
 

@@ -73,7 +73,7 @@ def test_controller_handles_edge_cases():
     # Broadened search & unsupported city
     broad = _ctrl(TripRequest(city="Rome", days=1, interests=["underwater gladiators"])).handle("Plan 1 day in Rome.")
     assert broad.status == ResponseStatus.OK and any("broadened" in w.lower() for w in broad.warnings)
-    assert _ctrl(TripRequest(city="Paris", days=2)).handle("Plan 2 days in Paris.").status == ResponseStatus.NOT_FOUND
+    assert _ctrl(TripRequest(city="Tokyo", days=2)).handle("Plan 2 days in Tokyo.").status == ResponseStatus.NOT_FOUND
 
 
 def test_controller_enforces_allow_list_against_hallucinated_stops():

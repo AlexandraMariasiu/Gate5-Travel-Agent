@@ -66,6 +66,8 @@ INDOOR = {
 
 # --- OpenStreetMap settings
 NOMINATIM_URL = "https://nominatim.openstreetmap.org/search"
+NOMINATIM_LOOKUP_URL = "https://nominatim.openstreetmap.org/lookup"
+OSM_ELEMENT_API_URL = "https://api.openstreetmap.org/api/0.6"
 OVERPASS_URLS = [                      # public servers, tried in this order
     "https://overpass-api.de/api/interpreter",
     "https://overpass.private.coffee/api/interpreter",
@@ -315,8 +317,47 @@ def osm_to_place(element, *, city=None):
     )
 
 
+def _fetch_forced_via_osm_api(keys):
+    """Fetch exact OSM elements via official OSM API v0.6 + Nominatim lookup (avoids Overpass 502s)."""
+    headers = {"User-Agent": USER_AGENT}
+    pairs = [k.split(":", 1)[1].split("/") for k in keys]
+    nom_ids = ",".join(f"{osm_type[0].upper()}{osm_id}" for osm_type, osm_id in pairs)
+    nom_resp = requests.get(
+        NOMINATIM_LOOKUP_URL,
+        params={"osm_ids": nom_ids, "format": "json"},
+        headers=headers,
+        timeout=30,
+    )
+    nom_resp.raise_for_status()
+    coords_by_id = {
+        f"{item['osm_type']}/{item['osm_id']}": (float(item["lat"]), float(item["lon"]))
+        for item in nom_resp.json()
+        if "osm_type" in item and "osm_id" in item and "lat" in item and "lon" in item
+    }
+
+    elements = []
+    for osm_type, osm_id in pairs:
+        elem_resp = requests.get(
+            f"{OSM_ELEMENT_API_URL}/{osm_type}/{osm_id}.json",
+            headers=headers,
+            timeout=20,
+        )
+        elem_resp.raise_for_status()
+        elem = elem_resp.json()["elements"][0]
+        coords = coords_by_id.get(f"{osm_type}/{osm_id}")
+        if coords is not None:
+            if osm_type == "node":
+                elem.setdefault("lat", coords[0])
+                elem.setdefault("lon", coords[1])
+            else:
+                elem["center"] = {"lat": coords[0], "lon": coords[1]}
+        elements.append(elem)
+        time.sleep(0.2)
+    return elements
+
+
 def load_forced_places(include_keys, *, city=None):
-    """Load all included places with one Overpass query."""
+    """Load all included places (using cache, OSM API v0.6, or Overpass fallback)."""
     keys = [k for k in dict.fromkeys(include_keys) if k.startswith("openstreetmap:")]
     if not keys:
         return []
@@ -325,7 +366,22 @@ def load_forced_places(include_keys, *, city=None):
     for key in keys:
         osm_type, osm_id = key.split(":", 1)[1].split("/")
         parts += f"{osm_type}({osm_id});"
-    elements = overpass_query(f"[out:json][timeout:60];({parts});out center tags;")
+    query = f"[out:json][timeout:60];({parts});out center tags;"
+    cache_file = CACHE_DIR / ("overpass_" + hashlib.sha1(query.encode("utf-8")).hexdigest()[:12] + ".json")
+
+    if USE_CACHE and cache_file.exists():
+        print("Using cached answer:", cache_file.name)
+        with open(cache_file, encoding="utf-8") as f:
+            elements = json.load(f)
+    else:
+        try:
+            elements = _fetch_forced_via_osm_api(keys)
+            if USE_CACHE:
+                CACHE_DIR.mkdir(parents=True, exist_ok=True)
+                with open(cache_file, "w", encoding="utf-8") as f:
+                    json.dump(elements, f, ensure_ascii=False)
+        except (requests.RequestException, ValueError, KeyError, IndexError):
+            elements = overpass_query(query)
 
     by_key = {f"openstreetmap:{e['type']}/{e['id']}": e for e in elements}
     forced = []
