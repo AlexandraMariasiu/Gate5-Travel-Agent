@@ -260,6 +260,23 @@ class TravelAgentController:
         if intent == Intent.GUIDE_QUESTION:
             if self.guide_fn:
                 return self.guide_fn(user_message)
+            if existing_request is None:
+                try:
+                    hours_reply = check_single_place_hours_query(
+                        user_message,
+                        search_fn=_make_turn_search_fn(self.search_fn),
+                        get_place_details_fn=self.get_place_details_fn,
+                        validate_day_fn=self.validate_day_fn,
+                        intent=Intent.GUIDE_QUESTION,
+                    )
+                    if hours_reply is not None:
+                        return hours_reply
+                except (ValueError, MCPToolError) as exc:
+                    return AgentResponse(
+                        intent=Intent.GUIDE_QUESTION,
+                        status=ResponseStatus.ERROR,
+                        message=str(exc),
+                    )
             active_city = (
                 existing_trip.city
                 if existing_trip is not None
