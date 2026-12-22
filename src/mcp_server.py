@@ -8,7 +8,7 @@ from mcp.server.fastmcp import FastMCP
 from src.config import RAG_TOP_K
 from src.places.place_service import (
     get_place_details as get_place_details_from_dataset,
-    load_place_dataset,
+    load_all_places,
     search_places as search_places_in_dataset,
 )
 from src.rag.retrieval import retrieve_travel_notes
@@ -61,7 +61,7 @@ def get_place_details(provider: str, provider_id: str) -> dict[str, Any] | None:
 def validate_day(day: dict[str, Any], pace: str) -> list[dict[str, Any]]:
     """Validate one itinerary day against verified places, opening hours, walking times, overlaps, and pace limits."""
     parsed_day = Day.model_validate(day)
-    places = load_place_dataset().places
+    places = load_all_places()
     issues = validate_day_for_places(parsed_day, places, Pace(pace))
     return [issue.model_dump(mode="json") for issue in issues]
 

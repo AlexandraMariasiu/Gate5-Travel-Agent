@@ -156,3 +156,79 @@ def test_controller_routes_single_place_hours_before_extractor_and_uses_mcp_get_
     assert res.intent == Intent.NEW_TRIP
     assert res.trip is None
     assert "closed" in res.message.lower()
+
+
+def test_single_place_hours_handles_short_names_accents_and_typos_without_false_positives():
+    from src.agent.place_hours import check_single_place_hours_query
+
+    ref = date(2026, 6, 1)  # Monday
+
+    # Short name & typos for Louvre Museum (closed Tuesday)
+    for msg in (
+        "Can I visit the Louvre on Tuesday?",
+        "Can I visit the lovre on Tuesday?",
+        "Can I visit louvr on Tuesday?",
+    ):
+        res = check_single_place_hours_query(msg, reference_date=ref)
+        assert res is not None, f"Expected match for {msg!r}"
+        assert "louvre museum" in res.message.lower()
+        assert "closed" in res.message.lower()
+
+    # Accent-stripped and typo queries across Paris, London, Rome
+    opera = check_single_place_hours_query("Can I visit Opera Garnier on Tuesday morning?", reference_date=ref)
+    assert opera is not None and "opéra garnier" in opera.message.lower()
+
+    notre_dame = check_single_place_hours_query("Can I visit Notre-Dame on Wednesday morning?", reference_date=ref)
+    assert notre_dame is not None and "notre dame" in notre_dame.message.lower()
+
+    abbey_typo = check_single_place_hours_query("Is Westminster Abey open on Sunday?", reference_date=ref)
+    assert abbey_typo is not None and "westminster abbey" in abbey_typo.message.lower() and "closed" in abbey_typo.message.lower()
+
+    colosseum_typo = check_single_place_hours_query("Can I visit the Coloseum on Tuesday morning?", reference_date=ref)
+    assert colosseum_typo is not None and "colosseum" in colosseum_typo.message.lower()
+
+    # Generic guide / descriptive neighborhood questions (including GD16) must NOT false-positive
+    for generic in (
+        "Tell me about Trastevere. Is it worth going there in the evening?",
+        "What etiquette should I follow in Rome, for example on buses or when visiting churches?",
+        "Is Monday morning good for visiting museums in Paris?",
+        "What should I know about getting around London on Sunday?",
+        "Can I visit museums in the afternoon in Paris?",
+        "Where should I go on a rainy morning in Rome?",
+    ):
+        assert check_single_place_hours_query(generic, reference_date=ref) is None, f"False positive on {generic!r}"
+
+
+def test_controller_checks_verified_place_hours_before_rag_on_guide_question():
+    rag_called = False
+    details_called = []
+
+    def spy_retrieve(*_args, **_kwargs):
+        nonlocal rag_called
+        rag_called = True
+        return {"status": "ok", "results": []}
+
+    def spy_details(provider, provider_id):
+        details_called.append((getattr(provider, "value", str(provider)), provider_id))
+        return get_place_details(provider, provider_id)
+
+    ctrl = TravelAgentController(
+        classify_fn=lambda _m, _t=None: Intent.GUIDE_QUESTION,
+        get_place_details_fn=spy_details,
+        retrieve_notes_fn=spy_retrieve,
+        ask_model_fn=lambda _p, **_kw: "RAG answer",
+    )
+
+    res = ctrl.handle("Can I visit the Louvre on Tuesday?")
+    assert not rag_called
+    assert details_called == [("openstreetmap", "relation/7515426")]
+    assert res.intent == Intent.GUIDE_QUESTION
+    assert res.trip is None
+    assert "louvre museum" in res.message.lower()
+    assert "closed" in res.message.lower()
+    assert "tu off" in res.message.lower()
+
+    # Normal guide questions without a named attraction still route to RAG
+    rag_res = ctrl.handle("What should I know about getting around Paris?")
+    assert rag_called
+    assert rag_res.intent == Intent.GUIDE_QUESTION

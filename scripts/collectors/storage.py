@@ -95,8 +95,10 @@ def write_manifest(
         metadata["file_path"] = markdown_path.relative_to(output_directory).as_posix()
         records.append(metadata)
 
+    cities = sorted({str(r.get("city", "")).strip() for r in records if str(r.get("city", "")).strip()})
     manifest = {
         "city": city,
+        "cities": cities,
         "updated_at": retrieved_at,
         "document_count": len(records),
         "documents": records,

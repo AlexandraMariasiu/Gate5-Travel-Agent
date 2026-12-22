@@ -10,7 +10,8 @@ from src.schemas import Place, PlaceDataset, Provider
 
 
 ROOT = Path(__file__).resolve().parents[2]
-DATASET_PATH = ROOT / "data" / "places.json"
+DATA_DIR = ROOT / "data"
+DATASET_PATH = DATA_DIR / "places.json"
 
 SEMANTIC_CATEGORY_PROTOTYPES: dict[str, str] = {
     "museums": "museums art galleries exhibitions paintings sculptures",
@@ -23,11 +24,13 @@ SEMANTIC_CATEGORY_PROTOTYPES: dict[str, str] = {
 SEMANTIC_CATEGORY_MIN_SCORE = 0.45
 
 _CATEGORY_EMBEDDINGS_CACHE: tuple[tuple[str, ...], list[list[float]]] | None = None
+_DATASET_CACHE: dict[Path, tuple[int, int, PlaceDataset]] = {}
 
 _INTEREST_STOPWORDS = frozenset({
     "city", "town", "area", "district", "quarter", "neighborhood", "neighbourhood",
     "trip", "tour", "visit", "place", "places", "local", "good", "best", "nice",
-    "the", "and", "for", "with", "near", "around", "about", "rome",
+    "the", "and", "for", "with", "near", "around", "about",
+    "rome", "paris", "london", "barcelona", "florence", "vienna",
 })
 _WORD_RE = re.compile(r"[a-z0-9']+")
 
@@ -101,7 +104,7 @@ def _interest_matches_place_literal(interest: str, place: Place) -> bool:
 
 def _has_literal_match_in_dataset(interest: str) -> bool:
     try:
-        places = load_place_dataset().places
+        places = load_all_places()
     except Exception:
         return False
     return any(_interest_matches_place_literal(interest, place) for place in places)
@@ -117,9 +120,52 @@ def interest_matches_place(interest: str, place: Place, *, allow_semantic: bool 
     return resolved is not None and place.category.casefold() == resolved
 
 
-def load_place_dataset(path: Path = DATASET_PATH) -> PlaceDataset:
-    with path.open(encoding="utf-8") as file:
-        return PlaceDataset.model_validate(json.load(file))
+def discover_place_dataset_paths(data_dir: Path | None = None) -> list[Path]:
+    """Return data/places.json (if present) followed by sorted data/places_*.json files."""
+    base = data_dir or DATA_DIR
+    paths: list[Path] = []
+    primary = base / "places.json"
+    if primary.exists():
+        paths.append(primary)
+    for extra in sorted(base.glob("places_*.json")):
+        if extra not in paths:
+            paths.append(extra)
+    return paths
+
+
+def load_place_dataset(path: Path | None = None) -> PlaceDataset:
+    target = Path(path) if path is not None else (DATA_DIR / "places.json")
+    resolved = target.resolve()
+    stat = resolved.stat()
+    cached = _DATASET_CACHE.get(resolved)
+    if cached is not None and cached[0] == stat.st_mtime_ns and cached[1] == stat.st_size:
+        return cached[2]
+    with resolved.open(encoding="utf-8") as file:
+        dataset = PlaceDataset.model_validate(json.load(file))
+    _DATASET_CACHE[resolved] = (stat.st_mtime_ns, stat.st_size, dataset)
+    return dataset
+
+
+def load_all_place_datasets(data_dir: Path | None = None) -> list[PlaceDataset]:
+    """Load and validate all verified city place datasets in data_dir."""
+    return [load_place_dataset(path) for path in discover_place_dataset_paths(data_dir)]
+
+
+def load_all_places(data_dir: Path | None = None) -> list[Place]:
+    """Return all verified places across every supported city dataset."""
+    return [place for dataset in load_all_place_datasets(data_dir) for place in dataset.places]
+
+
+def get_supported_cities(data_dir: Path | None = None) -> list[str]:
+    """Return the ordered list of cities with verified place datasets."""
+    cities: list[str] = []
+    seen: set[str] = set()
+    for dataset in load_all_place_datasets(data_dir):
+        key = dataset.city.strip().casefold()
+        if key and key not in seen:
+            seen.add(key)
+            cities.append(dataset.city.strip())
+    return cities
 
 
 def search_places(
@@ -136,7 +182,6 @@ def search_places(
     ``near`` accepts a Place or a (latitude, longitude) pair. Distance filtering
     requires both ``near`` and ``max_distance_km``; omitting either disables it.
     """
-    dataset = load_place_dataset()
     requested_interests = {
         interest.strip().casefold()
         for interest in (interests or [])
@@ -169,13 +214,19 @@ def search_places(
         ):
             raise ValueError("near must contain a valid (latitude, longitude) pair")
 
-    if requested_city != dataset.city.casefold():
+    city_places = [
+        place
+        for dataset in load_all_place_datasets()
+        if dataset.city.strip().casefold() == requested_city
+        for place in dataset.places
+    ]
+    if not city_places:
         return []
 
     semantic_categories: set[str] = set()
     literal_interests: set[str] = set()
     for interest in requested_interests:
-        if any(_interest_matches_place_literal(interest, place) for place in dataset.places):
+        if any(_interest_matches_place_literal(interest, place) for place in city_places):
             literal_interests.add(interest)
         else:
             resolved = resolve_semantic_category(interest)
@@ -184,7 +235,7 @@ def search_places(
 
     return [
         place
-        for place in dataset.places
+        for place in city_places
         if (
             (
                 not requested_interests
@@ -213,7 +264,7 @@ def get_place_details(provider: Provider | str, provider_id: str) -> Place | Non
     return next(
         (
             place
-            for place in load_place_dataset().places
+            for place in load_all_places()
             if place.provider == requested_provider
             and place.provider_id == provider_id
         ),

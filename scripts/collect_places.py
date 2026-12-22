@@ -1,11 +1,14 @@
+import argparse
+from collections import Counter
+from collections.abc import Sequence
+from datetime import date
 import hashlib
 import json
 import os
+from pathlib import Path
+import re
 import sys
 import time
-from collections import Counter
-from datetime import date
-from pathlib import Path
 
 import requests
 
@@ -57,11 +60,14 @@ INTEREST_TAGS = {
 
 INDOOR = {
     "museums": True,
+    "religion": True,
     "natural": False,
 }
 
 # --- OpenStreetMap settings
 NOMINATIM_URL = "https://nominatim.openstreetmap.org/search"
+NOMINATIM_LOOKUP_URL = "https://nominatim.openstreetmap.org/lookup"
+OSM_ELEMENT_API_URL = "https://api.openstreetmap.org/api/0.6"
 OVERPASS_URLS = [                      # public servers, tried in this order
     "https://overpass-api.de/api/interpreter",
     "https://overpass.private.coffee/api/interpreter",
@@ -93,11 +99,15 @@ def place_key(provider, provider_id):
     return f"{provider}:{provider_id}"
 
 
-def load_overrides():
-    """Read data/place_overrides.json (empty settings if it does not exist)."""
-    if not OVERRIDES_FILE.exists():
+def city_slug(city: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "_", city.strip().casefold()).strip("_")
+
+
+def load_overrides(overrides_file: Path = OVERRIDES_FILE):
+    """Read an overrides JSON file (empty settings if it does not exist)."""
+    if not overrides_file.exists():
         return {"overrides": {}, "exclude": [], "include": []}
-    with open(OVERRIDES_FILE, encoding="utf-8") as f:
+    with open(overrides_file, encoding="utf-8") as f:
         data = json.load(f)
     return {
         "overrides": data.get("overrides", {}),
@@ -107,21 +117,22 @@ def load_overrides():
 
 
 def make_place(provider, provider_id, name, category, lat, lon,
-               source_url, opening_hours=None):
+               source_url, opening_hours=None, *, city=None, indoor=None):
     """Build a validated Place. Hours are 'known' only if we have the text."""
     if opening_hours:
         hours_status = HoursStatus.KNOWN
     else:
         hours_status = HoursStatus.UNKNOWN
         opening_hours = None
+    resolved_indoor = indoor if indoor is not None else INDOOR.get(category)
     return Place(
         provider=provider,
         provider_id=provider_id,
         name=name,
-        city=CITY,
+        city=city or CITY,
         category=category,
         interest_tags=INTEREST_TAGS.get(category, []),
-        indoor=INDOOR.get(category),
+        indoor=resolved_indoor,
         lat=lat,
         lon=lon,
         source_url=source_url,
@@ -273,7 +284,16 @@ def osm_score(tags):
     return score
 
 
-def osm_to_place(element):
+def osm_indoor(tags, category):
+    raw = str(tags.get("indoor", "")).strip().casefold()
+    if raw in {"yes", "true"}:
+        return True
+    if raw in {"no", "false"}:
+        return False
+    return INDOOR.get(category)
+
+
+def osm_to_place(element, *, city=None):
     """Convert an OSM element to a Place (or None if it is not usable)."""
     tags = element.get("tags", {})
     coords = element_coords(element)
@@ -282,20 +302,62 @@ def osm_to_place(element):
         return None
     osm_type = element["type"]
     osm_id = element["id"]
+    category = osm_category(tags)
     return make_place(
         provider=Provider.OPENSTREETMAP,
         provider_id=f"{osm_type}/{osm_id}",
         name=name,
-        category=osm_category(tags),
+        category=category,
         lat=coords[0],
         lon=coords[1],
         source_url=f"https://www.openstreetmap.org/{osm_type}/{osm_id}",
         opening_hours=tags.get("opening_hours"),
+        city=city or CITY,
+        indoor=osm_indoor(tags, category),
     )
 
 
-def load_forced_places(include_keys):
-    """Load all included places with one Overpass query."""
+def _fetch_forced_via_osm_api(keys):
+    """Fetch exact OSM elements via official OSM API v0.6 + Nominatim lookup (avoids Overpass 502s)."""
+    headers = {"User-Agent": USER_AGENT}
+    pairs = [k.split(":", 1)[1].split("/") for k in keys]
+    nom_ids = ",".join(f"{osm_type[0].upper()}{osm_id}" for osm_type, osm_id in pairs)
+    nom_resp = requests.get(
+        NOMINATIM_LOOKUP_URL,
+        params={"osm_ids": nom_ids, "format": "json"},
+        headers=headers,
+        timeout=30,
+    )
+    nom_resp.raise_for_status()
+    coords_by_id = {
+        f"{item['osm_type']}/{item['osm_id']}": (float(item["lat"]), float(item["lon"]))
+        for item in nom_resp.json()
+        if "osm_type" in item and "osm_id" in item and "lat" in item and "lon" in item
+    }
+
+    elements = []
+    for osm_type, osm_id in pairs:
+        elem_resp = requests.get(
+            f"{OSM_ELEMENT_API_URL}/{osm_type}/{osm_id}.json",
+            headers=headers,
+            timeout=20,
+        )
+        elem_resp.raise_for_status()
+        elem = elem_resp.json()["elements"][0]
+        coords = coords_by_id.get(f"{osm_type}/{osm_id}")
+        if coords is not None:
+            if osm_type == "node":
+                elem.setdefault("lat", coords[0])
+                elem.setdefault("lon", coords[1])
+            else:
+                elem["center"] = {"lat": coords[0], "lon": coords[1]}
+        elements.append(elem)
+        time.sleep(0.2)
+    return elements
+
+
+def load_forced_places(include_keys, *, city=None):
+    """Load all included places (using cache, OSM API v0.6, or Overpass fallback)."""
     keys = [k for k in dict.fromkeys(include_keys) if k.startswith("openstreetmap:")]
     if not keys:
         return []
@@ -304,12 +366,27 @@ def load_forced_places(include_keys):
     for key in keys:
         osm_type, osm_id = key.split(":", 1)[1].split("/")
         parts += f"{osm_type}({osm_id});"
-    elements = overpass_query(f"[out:json][timeout:60];({parts});out center tags;")
+    query = f"[out:json][timeout:60];({parts});out center tags;"
+    cache_file = CACHE_DIR / ("overpass_" + hashlib.sha1(query.encode("utf-8")).hexdigest()[:12] + ".json")
+
+    if USE_CACHE and cache_file.exists():
+        print("Using cached answer:", cache_file.name)
+        with open(cache_file, encoding="utf-8") as f:
+            elements = json.load(f)
+    else:
+        try:
+            elements = _fetch_forced_via_osm_api(keys)
+            if USE_CACHE:
+                CACHE_DIR.mkdir(parents=True, exist_ok=True)
+                with open(cache_file, "w", encoding="utf-8") as f:
+                    json.dump(elements, f, ensure_ascii=False)
+        except (requests.RequestException, ValueError, KeyError, IndexError):
+            elements = overpass_query(query)
 
     by_key = {f"openstreetmap:{e['type']}/{e['id']}": e for e in elements}
     forced = []
     for key in keys:
-        place = osm_to_place(by_key[key]) if key in by_key else None
+        place = osm_to_place(by_key[key], city=city) if key in by_key else None
         if place:
             forced.append(place)
         else:
@@ -317,12 +394,14 @@ def load_forced_places(include_keys):
     return forced
 
 
-def collect_osm(settings):
+def collect_osm(settings, *, city=None, country=None):
     """Collect places from OpenStreetMap."""
-    lat, lon = geocode_city(CITY, COUNTRY)
+    target_city = city or CITY
+    target_country = country or COUNTRY
+    lat, lon = geocode_city(target_city, target_country)
     print("City center:", lat, lon)
 
-    forced = load_forced_places(settings["include"])
+    forced = load_forced_places(settings["include"], city=target_city)
 
     elements = overpass_query(build_overpass_query(lat, lon))
     print("OSM elements found:", len(elements))
@@ -332,7 +411,7 @@ def collect_osm(settings):
         tags = element.get("tags", {})
         if "wikidata" not in tags and "wikipedia" not in tags:
             continue                      # keep only notable places
-        place = osm_to_place(element)
+        place = osm_to_place(element, city=target_city)
         if place:
             candidates.append((osm_score(tags), place))
 
@@ -408,26 +487,56 @@ def collect_otm(settings):
 
 # ----------------------------- main ----------------------------------
 
-def main():
-    settings = load_overrides()
+def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Collect verified places for a city into data/places*.json.")
+    parser.add_argument("--city", default=CITY, help=f"City name to collect (default: {CITY}).")
+    parser.add_argument("--country", default=COUNTRY, help=f"Two-letter ISO country code (default: {COUNTRY}).")
+    parser.add_argument("--source", choices=("openstreetmap", "opentripmap"), default=SOURCE)
+    parser.add_argument("--radius", type=int, default=RADIUS_METERS, help="Search radius in meters.")
+    parser.add_argument("--max-places", type=int, default=MAX_PLACES, help="Maximum places to keep.")
+    parser.add_argument("--max-per-category", type=int, default=MAX_PER_CATEGORY, help="Maximum places per category.")
+    parser.add_argument("--output", type=Path, default=None, help="Output JSON path (default: data/places.json for Rome or data/places_<city>.json).")
+    parser.add_argument("--overrides", type=Path, default=None, help="Optional overrides JSON path.")
+    parser.add_argument("--no-cache", action="store_true", help="Ignore cached Overpass responses.")
+    args = parser.parse_args(argv)
 
-    if SOURCE == "openstreetmap":
-        places = collect_osm(settings)
-    elif SOURCE == "opentripmap":
+    slug = city_slug(args.city)
+    if args.output is None:
+        args.output = OUTPUT_FILE if slug == "rome" else ROOT / "data" / f"places_{slug}.json"
+    if args.overrides is None:
+        args.overrides = OVERRIDES_FILE if slug == "rome" else ROOT / "data" / f"place_overrides_{slug}.json"
+    return args
+
+
+def main(argv: Sequence[str] | None = None):
+    global CITY, COUNTRY, RADIUS_METERS, MAX_PLACES, MAX_PER_CATEGORY, USE_CACHE
+    args = parse_args(argv)
+    CITY = args.city
+    COUNTRY = args.country
+    RADIUS_METERS = args.radius
+    MAX_PLACES = args.max_places
+    MAX_PER_CATEGORY = args.max_per_category
+    USE_CACHE = not args.no_cache
+
+    settings = load_overrides(args.overrides)
+
+    if args.source == "openstreetmap":
+        places = collect_osm(settings, city=args.city, country=args.country)
+    elif args.source == "opentripmap":
         places = collect_otm(settings)
     else:
         raise SystemExit("SOURCE must be 'openstreetmap' or 'opentripmap'")
 
     places = apply_overrides(places, settings["overrides"])
 
-    dataset = PlaceDataset(city=CITY, version=DATASET_VERSION, places=places)
+    dataset = PlaceDataset(city=args.city, version=DATASET_VERSION, places=places)
 
-    OUTPUT_FILE.parent.mkdir(parents=True, exist_ok=True)
-    with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    with open(args.output, "w", encoding="utf-8") as f:
         json.dump(dataset.model_dump(mode="json"), f, indent=2, ensure_ascii=False)
 
     print_summary(places)
-    print("Saved to", OUTPUT_FILE)
+    print("Saved to", args.output)
 
 
 if __name__ == "__main__":

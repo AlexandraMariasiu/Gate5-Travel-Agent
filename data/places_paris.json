@@ -1,0 +1,602 @@
+{
+  "city": "Paris",
+  "version": "2026-12-22",
+  "places": [
+    {
+      "provider": "openstreetmap",
+      "provider_id": "way/5013364",
+      "name": "Eiffel Tower",
+      "city": "Paris",
+      "category": "architecture",
+      "interest_tags": [
+        "architecture",
+        "history"
+      ],
+      "indoor": false,
+      "lat": 48.8582603,
+      "lon": 2.2945008,
+      "source_url": "https://www.openstreetmap.org/way/5013364",
+      "opening_hours": "Mo-Su 09:30-23:45",
+      "hours_status": "known",
+      "est_visit_minutes": 120,
+      "retrieved_at": "2026-12-22"
+    },
+    {
+      "provider": "openstreetmap",
+      "provider_id": "relation/7515426",
+      "name": "Louvre Museum",
+      "city": "Paris",
+      "category": "museums",
+      "interest_tags": [
+        "museums"
+      ],
+      "indoor": true,
+      "lat": 48.8611474,
+      "lon": 2.3358637,
+      "source_url": "https://www.openstreetmap.org/relation/7515426",
+      "opening_hours": "Mo,Th,Sa-Su 09:00-18:00; Tu off; We,Fr 09:00-21:00",
+      "hours_status": "known",
+      "est_visit_minutes": 180,
+      "retrieved_at": "2026-12-22"
+    },
+    {
+      "provider": "openstreetmap",
+      "provider_id": "way/63178753",
+      "name": "Museum of Orsay",
+      "city": "Paris",
+      "category": "museums",
+      "interest_tags": [
+        "museums"
+      ],
+      "indoor": true,
+      "lat": 48.8599188,
+      "lon": 2.3265259,
+      "source_url": "https://www.openstreetmap.org/way/63178753",
+      "opening_hours": "Tu-Su 09:30-18:00; Th 09:30-21:45",
+      "hours_status": "known",
+      "est_visit_minutes": 120,
+      "retrieved_at": "2026-12-22"
+    },
+    {
+      "provider": "openstreetmap",
+      "provider_id": "way/201611261",
+      "name": "Cathedral of Notre Dame",
+      "city": "Paris",
+      "category": "religion",
+      "interest_tags": [
+        "religion"
+      ],
+      "indoor": true,
+      "lat": 48.8529371,
+      "lon": 2.3498701,
+      "source_url": "https://www.openstreetmap.org/way/201611261",
+      "opening_hours": "Mo,Tu,We,Fr 07:50-19:00; Th 07:50-22:00; Sa,Su 08:15-19:30",
+      "hours_status": "known",
+      "est_visit_minutes": 60,
+      "retrieved_at": "2026-12-22"
+    },
+    {
+      "provider": "openstreetmap",
+      "provider_id": "way/226413508",
+      "name": "Arc de Triomphe",
+      "city": "Paris",
+      "category": "historic",
+      "interest_tags": [
+        "history"
+      ],
+      "indoor": false,
+      "lat": 48.8737782,
+      "lon": 2.2950354,
+      "source_url": "https://www.openstreetmap.org/way/226413508",
+      "opening_hours": "Mo-Su 10:00-22:30",
+      "hours_status": "known",
+      "est_visit_minutes": 60,
+      "retrieved_at": "2026-12-22"
+    },
+    {
+      "provider": "openstreetmap",
+      "provider_id": "relation/3344870",
+      "name": "Sainte-Chapelle",
+      "city": "Paris",
+      "category": "religion",
+      "interest_tags": [
+        "religion"
+      ],
+      "indoor": true,
+      "lat": 48.8553966,
+      "lon": 2.3450136,
+      "source_url": "https://www.openstreetmap.org/relation/3344870",
+      "opening_hours": "Mo-Su 09:00-17:00",
+      "hours_status": "known",
+      "est_visit_minutes": 45,
+      "retrieved_at": "2026-12-22"
+    },
+    {
+      "provider": "openstreetmap",
+      "provider_id": "way/23762981",
+      "name": "Basilica of the Sacred Heart of Paris",
+      "city": "Paris",
+      "category": "religion",
+      "interest_tags": [
+        "religion"
+      ],
+      "indoor": true,
+      "lat": 48.8867961,
+      "lon": 2.3430272,
+      "source_url": "https://www.openstreetmap.org/way/23762981",
+      "opening_hours": "06:00-22:30",
+      "hours_status": "known",
+      "est_visit_minutes": 45,
+      "retrieved_at": "2026-12-22"
+    },
+    {
+      "provider": "openstreetmap",
+      "provider_id": "way/54667456",
+      "name": "Opéra Garnier",
+      "city": "Paris",
+      "category": "cultural",
+      "interest_tags": [
+        "culture"
+      ],
+      "indoor": true,
+      "lat": 48.8720294,
+      "lon": 2.3317281,
+      "source_url": "https://www.openstreetmap.org/way/54667456",
+      "opening_hours": "10:00-17:00",
+      "hours_status": "known",
+      "est_visit_minutes": 60,
+      "retrieved_at": "2026-12-22"
+    },
+    {
+      "provider": "openstreetmap",
+      "provider_id": "way/128206209",
+      "name": "Luxembourg Garden",
+      "city": "Paris",
+      "category": "natural",
+      "interest_tags": [
+        "nature"
+      ],
+      "indoor": false,
+      "lat": 48.8467137,
+      "lon": 2.3363649,
+      "source_url": "https://www.openstreetmap.org/way/128206209",
+      "opening_hours": null,
+      "hours_status": "unknown",
+      "est_visit_minutes": 60,
+      "retrieved_at": "2026-12-22"
+    },
+    {
+      "provider": "openstreetmap",
+      "provider_id": "way/53820452",
+      "name": "Tuileries Garden",
+      "city": "Paris",
+      "category": "natural",
+      "interest_tags": [
+        "nature"
+      ],
+      "indoor": false,
+      "lat": 48.8636681,
+      "lon": 2.3266855,
+      "source_url": "https://www.openstreetmap.org/way/53820452",
+      "opening_hours": "Mo-Su 07:30-21:00",
+      "hours_status": "known",
+      "est_visit_minutes": 60,
+      "retrieved_at": "2026-12-22"
+    },
+    {
+      "provider": "openstreetmap",
+      "provider_id": "way/54188996",
+      "name": "Orangerie Museum",
+      "city": "Paris",
+      "category": "museums",
+      "interest_tags": [
+        "museums"
+      ],
+      "indoor": true,
+      "lat": 48.8637655,
+      "lon": 2.3226594,
+      "source_url": "https://www.openstreetmap.org/way/54188996",
+      "opening_hours": "Mo-Su 09:00-18:00; Tu off",
+      "hours_status": "known",
+      "est_visit_minutes": 75,
+      "retrieved_at": "2026-12-22"
+    },
+    {
+      "provider": "openstreetmap",
+      "provider_id": "way/472159547",
+      "name": "Rodin Museum",
+      "city": "Paris",
+      "category": "museums",
+      "interest_tags": [
+        "museums"
+      ],
+      "indoor": true,
+      "lat": 48.8546543,
+      "lon": 2.3159185,
+      "source_url": "https://www.openstreetmap.org/way/472159547",
+      "opening_hours": "Tu-Su 10:00-18:30",
+      "hours_status": "known",
+      "est_visit_minutes": 90,
+      "retrieved_at": "2026-12-22"
+    },
+    {
+      "provider": "openstreetmap",
+      "provider_id": "node/910390736",
+      "name": "Conciergerie",
+      "city": "Paris",
+      "category": "museums",
+      "interest_tags": [
+        "museums"
+      ],
+      "indoor": true,
+      "lat": 48.8559492,
+      "lon": 2.3460263,
+      "source_url": "https://www.openstreetmap.org/node/910390736",
+      "opening_hours": "Mo-Su 09:30-18:00",
+      "hours_status": "known",
+      "est_visit_minutes": 60,
+      "retrieved_at": "2026-12-22"
+    },
+    {
+      "provider": "openstreetmap",
+      "provider_id": "way/57745741",
+      "name": "Musée national Picasso-Paris",
+      "city": "Paris",
+      "category": "museums",
+      "interest_tags": [
+        "museums"
+      ],
+      "indoor": true,
+      "lat": 48.8598781,
+      "lon": 2.3620895,
+      "source_url": "https://www.openstreetmap.org/way/57745741",
+      "opening_hours": "Tu-Fr 10:30-18:00; Sa,Su 09:30-18:00",
+      "hours_status": "known",
+      "est_visit_minutes": 90,
+      "retrieved_at": "2026-12-22"
+    },
+    {
+      "provider": "openstreetmap",
+      "provider_id": "way/183620685",
+      "name": "Pont Alexandre III",
+      "city": "Paris",
+      "category": "architecture",
+      "interest_tags": [
+        "architecture",
+        "history"
+      ],
+      "indoor": false,
+      "lat": 48.863653,
+      "lon": 2.3135462,
+      "source_url": "https://www.openstreetmap.org/way/183620685",
+      "opening_hours": "24/7",
+      "hours_status": "known",
+      "est_visit_minutes": 20,
+      "retrieved_at": "2026-12-22"
+    },
+    {
+      "provider": "openstreetmap",
+      "provider_id": "relation/2405955",
+      "name": "Carnavalet Museum",
+      "city": "Paris",
+      "category": "museums",
+      "interest_tags": [
+        "museums"
+      ],
+      "indoor": true,
+      "lat": 48.8576819,
+      "lon": 2.3627161,
+      "source_url": "https://www.openstreetmap.org/relation/2405955",
+      "opening_hours": "Tu-Su 10:00-18:00",
+      "hours_status": "known",
+      "est_visit_minutes": 90,
+      "retrieved_at": "2026-12-22"
+    },
+    {
+      "provider": "openstreetmap",
+      "provider_id": "relation/3300400",
+      "name": "Royal Palace",
+      "city": "Paris",
+      "category": "historic",
+      "interest_tags": [
+        "history"
+      ],
+      "indoor": false,
+      "lat": 48.8635185,
+      "lon": 2.3369196,
+      "source_url": "https://www.openstreetmap.org/relation/3300400",
+      "opening_hours": null,
+      "hours_status": "unknown",
+      "est_visit_minutes": 45,
+      "retrieved_at": "2026-12-22"
+    },
+    {
+      "provider": "openstreetmap",
+      "provider_id": "node/130102845",
+      "name": "The Army Museum",
+      "city": "Paris",
+      "category": "museums",
+      "interest_tags": [
+        "museums"
+      ],
+      "indoor": true,
+      "lat": 48.8570374,
+      "lon": 2.3118779,
+      "source_url": "https://www.openstreetmap.org/node/130102845",
+      "opening_hours": "Mo-Su 10:00-17:00",
+      "hours_status": "known",
+      "est_visit_minutes": 90,
+      "retrieved_at": "2026-12-22"
+    },
+    {
+      "provider": "openstreetmap",
+      "provider_id": "node/247584452",
+      "name": "Musée des Arts Décoratifs",
+      "city": "Paris",
+      "category": "museums",
+      "interest_tags": [
+        "museums"
+      ],
+      "indoor": true,
+      "lat": 48.8631692,
+      "lon": 2.3329513,
+      "source_url": "https://www.openstreetmap.org/node/247584452",
+      "opening_hours": null,
+      "hours_status": "unknown",
+      "est_visit_minutes": 90,
+      "retrieved_at": "2026-12-22"
+    },
+    {
+      "provider": "openstreetmap",
+      "provider_id": "node/247618453",
+      "name": "Museum of Arts et Métiers",
+      "city": "Paris",
+      "category": "museums",
+      "interest_tags": [
+        "museums"
+      ],
+      "indoor": true,
+      "lat": 48.8660977,
+      "lon": 2.3554138,
+      "source_url": "https://www.openstreetmap.org/node/247618453",
+      "opening_hours": "Tu-Th 10:00-18:00; Fr 10:00-21:00; Sa-Su 10:00-18:00",
+      "hours_status": "known",
+      "est_visit_minutes": 90,
+      "retrieved_at": "2026-12-22"
+    },
+    {
+      "provider": "openstreetmap",
+      "provider_id": "node/530585154",
+      "name": "Fontaine Cuvier",
+      "city": "Paris",
+      "category": "historic",
+      "interest_tags": [
+        "history"
+      ],
+      "indoor": false,
+      "lat": 48.8439963,
+      "lon": 2.3550311,
+      "source_url": "https://www.openstreetmap.org/node/530585154",
+      "opening_hours": "24/7",
+      "hours_status": "known",
+      "est_visit_minutes": 15,
+      "retrieved_at": "2026-12-22"
+    },
+    {
+      "provider": "openstreetmap",
+      "provider_id": "node/782601793",
+      "name": "Fontaine Médicis",
+      "city": "Paris",
+      "category": "historic",
+      "interest_tags": [
+        "history"
+      ],
+      "indoor": false,
+      "lat": 48.8480587,
+      "lon": 2.3392944,
+      "source_url": "https://www.openstreetmap.org/node/782601793",
+      "opening_hours": null,
+      "hours_status": "unknown",
+      "est_visit_minutes": 15,
+      "retrieved_at": "2026-12-22"
+    },
+    {
+      "provider": "openstreetmap",
+      "provider_id": "node/1697202142",
+      "name": "Esplanade of Trocadero",
+      "city": "Paris",
+      "category": "cultural",
+      "interest_tags": [
+        "culture"
+      ],
+      "indoor": false,
+      "lat": 48.8619948,
+      "lon": 2.2887325,
+      "source_url": "https://www.openstreetmap.org/node/1697202142",
+      "opening_hours": "24/7",
+      "hours_status": "known",
+      "est_visit_minutes": 30,
+      "retrieved_at": "2026-12-22"
+    },
+    {
+      "provider": "openstreetmap",
+      "provider_id": "node/2183872370",
+      "name": "Tour de l'Horloge",
+      "city": "Paris",
+      "category": "historic",
+      "interest_tags": [
+        "history"
+      ],
+      "indoor": false,
+      "lat": 48.856193,
+      "lon": 2.3462327,
+      "source_url": "https://www.openstreetmap.org/node/2183872370",
+      "opening_hours": "24/7",
+      "hours_status": "known",
+      "est_visit_minutes": 15,
+      "retrieved_at": "2026-12-22"
+    },
+    {
+      "provider": "openstreetmap",
+      "provider_id": "node/3945896557",
+      "name": "Hommage à Arago",
+      "city": "Paris",
+      "category": "historic",
+      "interest_tags": [
+        "history"
+      ],
+      "indoor": null,
+      "lat": 48.8444216,
+      "lon": 2.3365199,
+      "source_url": "https://www.openstreetmap.org/node/3945896557",
+      "opening_hours": null,
+      "hours_status": "unknown",
+      "est_visit_minutes": 45,
+      "retrieved_at": "2026-12-22"
+    },
+    {
+      "provider": "openstreetmap",
+      "provider_id": "node/4533627787",
+      "name": "Champs Élysées",
+      "city": "Paris",
+      "category": "cultural",
+      "interest_tags": [
+        "culture"
+      ],
+      "indoor": false,
+      "lat": 48.8707573,
+      "lon": 2.3053312,
+      "source_url": "https://www.openstreetmap.org/node/4533627787",
+      "opening_hours": "24/7",
+      "hours_status": "known",
+      "est_visit_minutes": 60,
+      "retrieved_at": "2026-12-22"
+    },
+    {
+      "provider": "openstreetmap",
+      "provider_id": "node/5504405621",
+      "name": "Rue des Rosiers",
+      "city": "Paris",
+      "category": "cultural",
+      "interest_tags": [
+        "culture"
+      ],
+      "indoor": false,
+      "lat": 48.8577892,
+      "lon": 2.3581374,
+      "source_url": "https://www.openstreetmap.org/node/5504405621",
+      "opening_hours": "24/7",
+      "hours_status": "known",
+      "est_visit_minutes": 45,
+      "retrieved_at": "2026-12-22"
+    },
+    {
+      "provider": "openstreetmap",
+      "provider_id": "node/1440131521",
+      "name": "Thermes de Cluny",
+      "city": "Paris",
+      "category": "historic",
+      "interest_tags": [
+        "history"
+      ],
+      "indoor": true,
+      "lat": 48.8506016,
+      "lon": 2.3432743,
+      "source_url": "https://www.openstreetmap.org/node/1440131521",
+      "opening_hours": null,
+      "hours_status": "unknown",
+      "est_visit_minutes": 45,
+      "retrieved_at": "2026-12-22"
+    },
+    {
+      "provider": "openstreetmap",
+      "provider_id": "node/5659090133",
+      "name": "Au Planteur",
+      "city": "Paris",
+      "category": "historic",
+      "interest_tags": [
+        "history"
+      ],
+      "indoor": null,
+      "lat": 48.8666652,
+      "lon": 2.3472934,
+      "source_url": "https://www.openstreetmap.org/node/5659090133",
+      "opening_hours": null,
+      "hours_status": "unknown",
+      "est_visit_minutes": 45,
+      "retrieved_at": "2026-12-22"
+    },
+    {
+      "provider": "openstreetmap",
+      "provider_id": "node/1814461914",
+      "name": "La Grisette de 1830",
+      "city": "Paris",
+      "category": "historic",
+      "interest_tags": [
+        "history"
+      ],
+      "indoor": null,
+      "lat": 48.8685964,
+      "lon": 2.3674458,
+      "source_url": "https://www.openstreetmap.org/node/1814461914",
+      "opening_hours": null,
+      "hours_status": "unknown",
+      "est_visit_minutes": 45,
+      "retrieved_at": "2026-12-22"
+    },
+    {
+      "provider": "openstreetmap",
+      "provider_id": "node/4376593595",
+      "name": "Fontaine du Fellah",
+      "city": "Paris",
+      "category": "cultural",
+      "interest_tags": [
+        "culture"
+      ],
+      "indoor": null,
+      "lat": 48.84879,
+      "lon": 2.3210687,
+      "source_url": "https://www.openstreetmap.org/node/4376593595",
+      "opening_hours": null,
+      "hours_status": "unknown",
+      "est_visit_minutes": 60,
+      "retrieved_at": "2026-12-22"
+    },
+    {
+      "provider": "openstreetmap",
+      "provider_id": "node/257082085",
+      "name": "Chapelle Saint-Vincent de Paul",
+      "city": "Paris",
+      "category": "religion",
+      "interest_tags": [
+        "religion"
+      ],
+      "indoor": true,
+      "lat": 48.8488472,
+      "lon": 2.3218448,
+      "source_url": "https://www.openstreetmap.org/node/257082085",
+      "opening_hours": null,
+      "hours_status": "unknown",
+      "est_visit_minutes": 30,
+      "retrieved_at": "2026-12-22"
+    },
+    {
+      "provider": "openstreetmap",
+      "provider_id": "node/3032793634",
+      "name": "Chapelle Saint-Louis",
+      "city": "Paris",
+      "category": "religion",
+      "interest_tags": [
+        "religion"
+      ],
+      "indoor": true,
+      "lat": 48.8527313,
+      "lon": 2.3035652,
+      "source_url": "https://www.openstreetmap.org/node/3032793634",
+      "opening_hours": null,
+      "hours_status": "unknown",
+      "est_visit_minutes": 30,
+      "retrieved_at": "2026-12-22"
+    }
+  ]
+}

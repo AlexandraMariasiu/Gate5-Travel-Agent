@@ -1,0 +1,571 @@
+{
+  "city": "London",
+  "version": "2026-12-22",
+  "places": [
+    {
+      "provider": "openstreetmap",
+      "provider_id": "relation/177044",
+      "name": "British Museum",
+      "city": "London",
+      "category": "museums",
+      "interest_tags": [
+        "museums"
+      ],
+      "indoor": true,
+      "lat": 51.5193118,
+      "lon": -0.1267051,
+      "source_url": "https://www.openstreetmap.org/relation/177044",
+      "opening_hours": "Sa-Th 10:00-17:00; Fr 10:00-20:30",
+      "hours_status": "known",
+      "est_visit_minutes": 150,
+      "retrieved_at": "2026-12-22"
+    },
+    {
+      "provider": "openstreetmap",
+      "provider_id": "way/370870741",
+      "name": "Tower of London",
+      "city": "London",
+      "category": "historic",
+      "interest_tags": [
+        "history"
+      ],
+      "indoor": false,
+      "lat": 51.508217,
+      "lon": -0.0761879,
+      "source_url": "https://www.openstreetmap.org/way/370870741",
+      "opening_hours": null,
+      "hours_status": "unknown",
+      "est_visit_minutes": 120,
+      "retrieved_at": "2026-12-22"
+    },
+    {
+      "provider": "openstreetmap",
+      "provider_id": "way/4372002",
+      "name": "National Gallery",
+      "city": "London",
+      "category": "museums",
+      "interest_tags": [
+        "museums"
+      ],
+      "indoor": true,
+      "lat": 51.508881,
+      "lon": -0.1283826,
+      "source_url": "https://www.openstreetmap.org/way/4372002",
+      "opening_hours": "Sa-Th 10:00-18:00; Fr 10:00-21:00",
+      "hours_status": "known",
+      "est_visit_minutes": 120,
+      "retrieved_at": "2026-12-22"
+    },
+    {
+      "provider": "openstreetmap",
+      "provider_id": "way/24642569",
+      "name": "Tate Modern",
+      "city": "London",
+      "category": "museums",
+      "interest_tags": [
+        "museums"
+      ],
+      "indoor": true,
+      "lat": 51.5074293,
+      "lon": -0.0993416,
+      "source_url": "https://www.openstreetmap.org/way/24642569",
+      "opening_hours": "Su-Th 10:00-18:00; Fr-Sa 10:00-21:00",
+      "hours_status": "known",
+      "est_visit_minutes": 120,
+      "retrieved_at": "2026-12-22"
+    },
+    {
+      "provider": "openstreetmap",
+      "provider_id": "way/364313092",
+      "name": "Westminster Abbey",
+      "city": "London",
+      "category": "religion",
+      "interest_tags": [
+        "religion"
+      ],
+      "indoor": true,
+      "lat": 51.499399,
+      "lon": -0.127391,
+      "source_url": "https://www.openstreetmap.org/way/364313092",
+      "opening_hours": "Mo-Sa 09:30-16:00",
+      "hours_status": "known",
+      "est_visit_minutes": 90,
+      "retrieved_at": "2026-12-22"
+    },
+    {
+      "provider": "openstreetmap",
+      "provider_id": "way/369161987",
+      "name": "St Paul's Cathedral",
+      "city": "London",
+      "category": "religion",
+      "interest_tags": [
+        "religion"
+      ],
+      "indoor": true,
+      "lat": 51.5137872,
+      "lon": -0.0984506,
+      "source_url": "https://www.openstreetmap.org/way/369161987",
+      "opening_hours": "Mo-Sa 08:30-16:00",
+      "hours_status": "known",
+      "est_visit_minutes": 75,
+      "retrieved_at": "2026-12-22"
+    },
+    {
+      "provider": "openstreetmap",
+      "provider_id": "relation/5208404",
+      "name": "Buckingham Palace",
+      "city": "London",
+      "category": "historic",
+      "interest_tags": [
+        "history"
+      ],
+      "indoor": false,
+      "lat": 51.5008349,
+      "lon": -0.1430045,
+      "source_url": "https://www.openstreetmap.org/relation/5208404",
+      "opening_hours": "Mo-Su 10:00-17:30",
+      "hours_status": "known",
+      "est_visit_minutes": 45,
+      "retrieved_at": "2026-12-22"
+    },
+    {
+      "provider": "openstreetmap",
+      "provider_id": "way/24436446",
+      "name": "Natural History Museum",
+      "city": "London",
+      "category": "museums",
+      "interest_tags": [
+        "museums"
+      ],
+      "indoor": true,
+      "lat": 51.4965109,
+      "lon": -0.1760019,
+      "source_url": "https://www.openstreetmap.org/way/24436446",
+      "opening_hours": "10:00-17:30",
+      "hours_status": "known",
+      "est_visit_minutes": 120,
+      "retrieved_at": "2026-12-22"
+    },
+    {
+      "provider": "openstreetmap",
+      "provider_id": "relation/29795",
+      "name": "Victoria and Albert Museum",
+      "city": "London",
+      "category": "museums",
+      "interest_tags": [
+        "museums"
+      ],
+      "indoor": true,
+      "lat": 51.4968838,
+      "lon": -0.1716372,
+      "source_url": "https://www.openstreetmap.org/relation/29795",
+      "opening_hours": "Sa-Th 10:00-17:45; Fr 10:00-22:00",
+      "hours_status": "known",
+      "est_visit_minutes": 120,
+      "retrieved_at": "2026-12-22"
+    },
+    {
+      "provider": "openstreetmap",
+      "provider_id": "way/372975520",
+      "name": "Hyde Park",
+      "city": "London",
+      "category": "natural",
+      "interest_tags": [
+        "nature"
+      ],
+      "indoor": false,
+      "lat": 51.5074889,
+      "lon": -0.1622074,
+      "source_url": "https://www.openstreetmap.org/way/372975520",
+      "opening_hours": null,
+      "hours_status": "unknown",
+      "est_visit_minutes": 60,
+      "retrieved_at": "2026-12-22"
+    },
+    {
+      "provider": "openstreetmap",
+      "provider_id": "way/378541210",
+      "name": "Tower Bridge",
+      "city": "London",
+      "category": "architecture",
+      "interest_tags": [
+        "architecture",
+        "history"
+      ],
+      "indoor": false,
+      "lat": 51.5055158,
+      "lon": -0.0753665,
+      "source_url": "https://www.openstreetmap.org/way/378541210",
+      "opening_hours": "24/7",
+      "hours_status": "known",
+      "est_visit_minutes": 30,
+      "retrieved_at": "2026-12-22"
+    },
+    {
+      "provider": "openstreetmap",
+      "provider_id": "node/1802652184",
+      "name": "Big Ben",
+      "city": "London",
+      "category": "historic",
+      "interest_tags": [
+        "history",
+        "architecture"
+      ],
+      "indoor": false,
+      "lat": 51.5007042,
+      "lon": -0.1245721,
+      "source_url": "https://www.openstreetmap.org/node/1802652184",
+      "opening_hours": "24/7",
+      "hours_status": "known",
+      "est_visit_minutes": 20,
+      "retrieved_at": "2026-12-22"
+    },
+    {
+      "provider": "openstreetmap",
+      "provider_id": "way/27765411",
+      "name": "Science Museum",
+      "city": "London",
+      "category": "museums",
+      "interest_tags": [
+        "museums"
+      ],
+      "indoor": true,
+      "lat": 51.4973983,
+      "lon": -0.1746726,
+      "source_url": "https://www.openstreetmap.org/way/27765411",
+      "opening_hours": "Mo-Su 10:00-18:00",
+      "hours_status": "known",
+      "est_visit_minutes": 120,
+      "retrieved_at": "2026-12-22"
+    },
+    {
+      "provider": "openstreetmap",
+      "provider_id": "relation/904705",
+      "name": "Kensington Palace",
+      "city": "London",
+      "category": "historic",
+      "interest_tags": [
+        "history"
+      ],
+      "indoor": true,
+      "lat": 51.5050865,
+      "lon": -0.1876275,
+      "source_url": "https://www.openstreetmap.org/relation/904705",
+      "opening_hours": "Mo-Su 09:00-16:00",
+      "hours_status": "known",
+      "est_visit_minutes": 90,
+      "retrieved_at": "2026-12-22"
+    },
+    {
+      "provider": "openstreetmap",
+      "provider_id": "relation/1239793",
+      "name": "Shakespeare's Globe",
+      "city": "London",
+      "category": "cultural",
+      "interest_tags": [
+        "culture"
+      ],
+      "indoor": false,
+      "lat": 51.5081214,
+      "lon": -0.0971864,
+      "source_url": "https://www.openstreetmap.org/relation/1239793",
+      "opening_hours": "09:00-17:00",
+      "hours_status": "known",
+      "est_visit_minutes": 60,
+      "retrieved_at": "2026-12-22"
+    },
+    {
+      "provider": "openstreetmap",
+      "provider_id": "way/633369346",
+      "name": "Covent Garden Market",
+      "city": "London",
+      "category": "cultural",
+      "interest_tags": [
+        "culture"
+      ],
+      "indoor": true,
+      "lat": 51.5119791,
+      "lon": -0.1227413,
+      "source_url": "https://www.openstreetmap.org/way/633369346",
+      "opening_hours": null,
+      "hours_status": "unknown",
+      "est_visit_minutes": 60,
+      "retrieved_at": "2026-12-22"
+    },
+    {
+      "provider": "openstreetmap",
+      "provider_id": "way/374960368",
+      "name": "St. James's Park",
+      "city": "London",
+      "category": "natural",
+      "interest_tags": [
+        "nature"
+      ],
+      "indoor": false,
+      "lat": 51.5031295,
+      "lon": -0.133165,
+      "source_url": "https://www.openstreetmap.org/way/374960368",
+      "opening_hours": "Mo-Su 05:00-23:59",
+      "hours_status": "known",
+      "est_visit_minutes": 60,
+      "retrieved_at": "2026-12-22"
+    },
+    {
+      "provider": "openstreetmap",
+      "provider_id": "relation/3962877",
+      "name": "Trafalgar Square",
+      "city": "London",
+      "category": "historic",
+      "interest_tags": [
+        "history",
+        "culture"
+      ],
+      "indoor": false,
+      "lat": 51.5084502,
+      "lon": -0.1284499,
+      "source_url": "https://www.openstreetmap.org/relation/3962877",
+      "opening_hours": "24/7",
+      "hours_status": "known",
+      "est_visit_minutes": 30,
+      "retrieved_at": "2026-12-22"
+    },
+    {
+      "provider": "openstreetmap",
+      "provider_id": "relation/1567699",
+      "name": "Palace of Westminster",
+      "city": "London",
+      "category": "historic",
+      "interest_tags": [
+        "history",
+        "architecture"
+      ],
+      "indoor": false,
+      "lat": 51.499387,
+      "lon": -0.1244812,
+      "source_url": "https://www.openstreetmap.org/relation/1567699",
+      "opening_hours": null,
+      "hours_status": "unknown",
+      "est_visit_minutes": 45,
+      "retrieved_at": "2026-12-22"
+    },
+    {
+      "provider": "openstreetmap",
+      "provider_id": "way/197206542",
+      "name": "Churchill War Rooms",
+      "city": "London",
+      "category": "historic",
+      "interest_tags": [
+        "history",
+        "museums"
+      ],
+      "indoor": true,
+      "lat": 51.5022101,
+      "lon": -0.129252,
+      "source_url": "https://www.openstreetmap.org/way/197206542",
+      "opening_hours": null,
+      "hours_status": "unknown",
+      "est_visit_minutes": 90,
+      "retrieved_at": "2026-12-22"
+    },
+    {
+      "provider": "openstreetmap",
+      "provider_id": "way/24282400",
+      "name": "Borough Market",
+      "city": "London",
+      "category": "cultural",
+      "interest_tags": [
+        "culture",
+        "food"
+      ],
+      "indoor": true,
+      "lat": 51.5055815,
+      "lon": -0.0901984,
+      "source_url": "https://www.openstreetmap.org/way/24282400",
+      "opening_hours": "Mo-Th 10:00-17:00; Fr 10:00-18:00; Sa 08:00-17:00; Su 10:00-14:00",
+      "hours_status": "known",
+      "est_visit_minutes": 60,
+      "retrieved_at": "2026-12-22"
+    },
+    {
+      "provider": "openstreetmap",
+      "provider_id": "relation/8250949",
+      "name": "Piccadilly Circus",
+      "city": "London",
+      "category": "cultural",
+      "interest_tags": [
+        "culture",
+        "architecture"
+      ],
+      "indoor": false,
+      "lat": 51.5101383,
+      "lon": -0.133936,
+      "source_url": "https://www.openstreetmap.org/relation/8250949",
+      "opening_hours": "24/7",
+      "hours_status": "known",
+      "est_visit_minutes": 25,
+      "retrieved_at": "2026-12-22"
+    },
+    {
+      "provider": "openstreetmap",
+      "provider_id": "node/334631276",
+      "name": "Charles Dickens Museum",
+      "city": "London",
+      "category": "museums",
+      "interest_tags": [
+        "museums"
+      ],
+      "indoor": true,
+      "lat": 51.5235936,
+      "lon": -0.1163232,
+      "source_url": "https://www.openstreetmap.org/node/334631276",
+      "opening_hours": "We-Su 10:00-17:00",
+      "hours_status": "known",
+      "est_visit_minutes": 75,
+      "retrieved_at": "2026-12-22"
+    },
+    {
+      "provider": "openstreetmap",
+      "provider_id": "node/2617821322",
+      "name": "Wellcome Collection",
+      "city": "London",
+      "category": "museums",
+      "interest_tags": [
+        "museums"
+      ],
+      "indoor": true,
+      "lat": 51.5259739,
+      "lon": -0.1340195,
+      "source_url": "https://www.openstreetmap.org/node/2617821322",
+      "opening_hours": "Tu-We,Fr-Su 10:00-18:00; Th 10:00-20:00",
+      "hours_status": "known",
+      "est_visit_minutes": 90,
+      "retrieved_at": "2026-12-22"
+    },
+    {
+      "provider": "openstreetmap",
+      "provider_id": "node/1289223308",
+      "name": "The King's Gallery",
+      "city": "London",
+      "category": "museums",
+      "interest_tags": [
+        "museums"
+      ],
+      "indoor": true,
+      "lat": 51.4998279,
+      "lon": -0.142551,
+      "source_url": "https://www.openstreetmap.org/node/1289223308",
+      "opening_hours": null,
+      "hours_status": "unknown",
+      "est_visit_minutes": 75,
+      "retrieved_at": "2026-12-22"
+    },
+    {
+      "provider": "openstreetmap",
+      "provider_id": "node/1686474834",
+      "name": "Museum of the Order of St John",
+      "city": "London",
+      "category": "museums",
+      "interest_tags": [
+        "museums"
+      ],
+      "indoor": true,
+      "lat": 51.522006,
+      "lon": -0.1025564,
+      "source_url": "https://www.openstreetmap.org/node/1686474834",
+      "opening_hours": "We-Sa 10:00-17:00",
+      "hours_status": "known",
+      "est_visit_minutes": 60,
+      "retrieved_at": "2026-12-22"
+    },
+    {
+      "provider": "openstreetmap",
+      "provider_id": "node/1216160782",
+      "name": "Grant Museum of Zoology",
+      "city": "London",
+      "category": "museums",
+      "interest_tags": [
+        "museums"
+      ],
+      "indoor": true,
+      "lat": 51.523732,
+      "lon": -0.1342662,
+      "source_url": "https://www.openstreetmap.org/node/1216160782",
+      "opening_hours": "Tu-Fr 13:00-17:00; Sa 11:00-17:00; Su,Mo off",
+      "hours_status": "known",
+      "est_visit_minutes": 60,
+      "retrieved_at": "2026-12-22"
+    },
+    {
+      "provider": "openstreetmap",
+      "provider_id": "node/3060887211",
+      "name": "View from the Shard",
+      "city": "London",
+      "category": "cultural",
+      "interest_tags": [
+        "culture"
+      ],
+      "indoor": true,
+      "lat": 51.5045103,
+      "lon": -0.0864374,
+      "source_url": "https://www.openstreetmap.org/node/3060887211",
+      "opening_hours": null,
+      "hours_status": "unknown",
+      "est_visit_minutes": 60,
+      "retrieved_at": "2026-12-22"
+    },
+    {
+      "provider": "openstreetmap",
+      "provider_id": "node/4800377221",
+      "name": "The Mall",
+      "city": "London",
+      "category": "cultural",
+      "interest_tags": [
+        "culture"
+      ],
+      "indoor": false,
+      "lat": 51.5042691,
+      "lon": -0.1347305,
+      "source_url": "https://www.openstreetmap.org/node/4800377221",
+      "opening_hours": "24/7",
+      "hours_status": "known",
+      "est_visit_minutes": 30,
+      "retrieved_at": "2026-12-22"
+    },
+    {
+      "provider": "openstreetmap",
+      "provider_id": "node/4189248446",
+      "name": "Chinatown Gate",
+      "city": "London",
+      "category": "cultural",
+      "interest_tags": [
+        "culture"
+      ],
+      "indoor": false,
+      "lat": 51.5109933,
+      "lon": -0.1318175,
+      "source_url": "https://www.openstreetmap.org/node/4189248446",
+      "opening_hours": "24/7",
+      "hours_status": "known",
+      "est_visit_minutes": 30,
+      "retrieved_at": "2026-12-22"
+    },
+    {
+      "provider": "openstreetmap",
+      "provider_id": "node/5568763423",
+      "name": "221B Baker Street",
+      "city": "London",
+      "category": "cultural",
+      "interest_tags": [
+        "culture"
+      ],
+      "indoor": true,
+      "lat": 51.5233879,
+      "lon": -0.1582367,
+      "source_url": "https://www.openstreetmap.org/node/5568763423",
+      "opening_hours": null,
+      "hours_status": "unknown",
+      "est_visit_minutes": 45,
+      "retrieved_at": "2026-12-22"
+    }
+  ]
+}

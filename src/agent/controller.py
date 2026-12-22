@@ -3,8 +3,10 @@ import re
 from collections.abc import Callable, Sequence
 from typing import Any
 
+from src.config import PROTOTYPE_CITY
 from src.models.request_extractor import extract_trip_request
 from src.models.slm_client import ask_model
+from src.places import place_service
 from src.places.place_service import get_place_details, search_places
 from src.planner.itinerary_generator import generate_itinerary
 from src.rag.retrieval import retrieve_travel_notes
@@ -44,6 +46,27 @@ OUT_OF_SCOPE_MESSAGE = (
     "I can't check live strikes, protests, real-time schedules, or live prices, and I can't make "
     "bookings or reservations. I can help plan a verified 1–3 day Rome itinerary or answer general travel questions."
 )
+
+
+def _format_supported_cities_or() -> str:
+    get_cities = getattr(place_service, "get_supported_cities", None)
+    cities = [c.strip() for c in get_cities() if c and c.strip()] if get_cities is not None else []
+    if not cities:
+        cities = [PROTOTYPE_CITY]
+    if len(cities) == 1:
+        return cities[0]
+    if len(cities) == 2:
+        return f"{cities[0]} or {cities[1]}"
+    return ", ".join(cities[:-1]) + f", or {cities[-1]}"
+
+
+def _build_out_of_scope_message() -> str:
+    cities_label = _format_supported_cities_or()
+    return (
+        "I can't check live strikes, protests, real-time schedules, or live prices, and I can't make "
+        f"bookings or reservations. I can help plan a verified 1–3 day itinerary for {cities_label}, "
+        "or answer general travel questions."
+    )
 
 
 _BARE_DAY_WORDS = {
@@ -229,10 +252,31 @@ class TravelAgentController:
                 message=f"I couldn't classify your request ({exc}). Please try again.",
             )
         if intent == Intent.OUT_OF_SCOPE:
-            return AgentResponse(intent=intent, status=ResponseStatus.REFUSED, message=OUT_OF_SCOPE_MESSAGE)
+            return AgentResponse(
+                intent=intent,
+                status=ResponseStatus.REFUSED,
+                message=_build_out_of_scope_message(),
+            )
         if intent == Intent.GUIDE_QUESTION:
             if self.guide_fn:
                 return self.guide_fn(user_message)
+            if existing_request is None:
+                try:
+                    hours_reply = check_single_place_hours_query(
+                        user_message,
+                        search_fn=_make_turn_search_fn(self.search_fn),
+                        get_place_details_fn=self.get_place_details_fn,
+                        validate_day_fn=self.validate_day_fn,
+                        intent=Intent.GUIDE_QUESTION,
+                    )
+                    if hours_reply is not None:
+                        return hours_reply
+                except (ValueError, MCPToolError) as exc:
+                    return AgentResponse(
+                        intent=Intent.GUIDE_QUESTION,
+                        status=ResponseStatus.ERROR,
+                        message=str(exc),
+                    )
             active_city = (
                 existing_trip.city
                 if existing_trip is not None
@@ -249,7 +293,10 @@ class TravelAgentController:
                 return self.edit_fn(user_message, existing_trip)
             return AgentResponse(
                 intent=intent, status=ResponseStatus.NOT_IMPLEMENTED, trip=existing_trip,
-                message="Itinerary editing will be connected in Week 11. For now, I can generate a new 1–3 day Rome itinerary.",
+                message=(
+                    "Itinerary editing is not connected in this controller. "
+                    f"I can generate a new verified 1–3 day itinerary for {_format_supported_cities_or()}."
+                ),
             )
         return self._handle_new_trip(user_message, existing_request=existing_request)
 

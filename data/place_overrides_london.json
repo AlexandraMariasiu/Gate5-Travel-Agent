@@ -1,0 +1,283 @@
+{
+  "overrides": {
+    "openstreetmap:relation/177044": {
+      "note": "British Museum",
+      "indoor": true,
+      "est_visit_minutes": 150
+    },
+    "openstreetmap:way/370870741": {
+      "note": "Tower of London",
+      "indoor": false,
+      "est_visit_minutes": 120
+    },
+    "openstreetmap:way/4372002": {
+      "note": "National Gallery",
+      "indoor": true,
+      "est_visit_minutes": 120
+    },
+    "openstreetmap:way/24642569": {
+      "note": "Tate Modern",
+      "indoor": true,
+      "est_visit_minutes": 120
+    },
+    "openstreetmap:way/364313092": {
+      "note": "Westminster Abbey",
+      "indoor": true,
+      "est_visit_minutes": 90
+    },
+    "openstreetmap:way/369161987": {
+      "note": "St Paul's Cathedral",
+      "indoor": true,
+      "est_visit_minutes": 75
+    },
+    "openstreetmap:relation/5208404": {
+      "note": "Buckingham Palace",
+      "indoor": false,
+      "est_visit_minutes": 45
+    },
+    "openstreetmap:way/24436446": {
+      "note": "Natural History Museum",
+      "indoor": true,
+      "est_visit_minutes": 120
+    },
+    "openstreetmap:relation/29795": {
+      "note": "Victoria and Albert Museum - strip Dec 24-26 holiday clause for date-less validator",
+      "indoor": true,
+      "opening_hours": "Sa-Th 10:00-17:45; Fr 10:00-22:00",
+      "hours_status": "known",
+      "est_visit_minutes": 120
+    },
+    "openstreetmap:way/372975520": {
+      "note": "Hyde Park",
+      "indoor": false,
+      "est_visit_minutes": 60
+    },
+    "openstreetmap:way/378541210": {
+      "note": "Tower Bridge",
+      "category": "architecture",
+      "interest_tags": [
+        "architecture",
+        "history"
+      ],
+      "indoor": false,
+      "opening_hours": "24/7",
+      "hours_status": "known",
+      "est_visit_minutes": 30
+    },
+    "openstreetmap:node/1802652184": {
+      "note": "Big Ben",
+      "interest_tags": [
+        "history",
+        "architecture"
+      ],
+      "indoor": false,
+      "opening_hours": "24/7",
+      "hours_status": "known",
+      "est_visit_minutes": 20
+    },
+    "openstreetmap:way/27765411": {
+      "note": "Science Museum",
+      "indoor": true,
+      "est_visit_minutes": 120
+    },
+    "openstreetmap:relation/904705": {
+      "note": "Kensington Palace",
+      "indoor": true,
+      "est_visit_minutes": 90
+    },
+    "openstreetmap:relation/1239793": {
+      "note": "Shakespeare's Globe",
+      "indoor": false,
+      "est_visit_minutes": 60
+    },
+    "openstreetmap:way/633369346": {
+      "note": "Covent Garden Market",
+      "indoor": true,
+      "est_visit_minutes": 60
+    },
+    "openstreetmap:way/374960368": {
+      "note": "St. James's Park - normalize 00:00 closing time to 23:59",
+      "indoor": false,
+      "opening_hours": "Mo-Su 05:00-23:59",
+      "hours_status": "known",
+      "est_visit_minutes": 60
+    },
+    "openstreetmap:node/1216160782": {
+      "note": "Grant Museum of Zoology - strip PH token for validator compatibility",
+      "indoor": true,
+      "opening_hours": "Tu-Fr 13:00-17:00; Sa 11:00-17:00; Su,Mo off",
+      "hours_status": "known",
+      "est_visit_minutes": 60
+    },
+    "openstreetmap:node/2617821322": {
+      "note": "Wellcome Collection",
+      "indoor": true,
+      "est_visit_minutes": 90
+    },
+    "openstreetmap:node/1289223308": {
+      "note": "The King's Gallery",
+      "indoor": true,
+      "est_visit_minutes": 75
+    },
+    "openstreetmap:node/1686474834": {
+      "note": "Museum of the Order of St John",
+      "indoor": true,
+      "est_visit_minutes": 60
+    },
+    "openstreetmap:node/334631276": {
+      "note": "Charles Dickens Museum",
+      "indoor": true,
+      "est_visit_minutes": 75
+    },
+    "openstreetmap:node/3060887211": {
+      "note": "View from the Shard",
+      "indoor": true,
+      "est_visit_minutes": 60
+    },
+    "openstreetmap:node/4800377221": {
+      "note": "The Mall",
+      "indoor": false,
+      "opening_hours": "24/7",
+      "hours_status": "known",
+      "est_visit_minutes": 30
+    },
+    "openstreetmap:node/4189248446": {
+      "note": "Chinatown Gate",
+      "indoor": false,
+      "opening_hours": "24/7",
+      "hours_status": "known",
+      "est_visit_minutes": 30
+    },
+    "openstreetmap:node/5568763423": {
+      "note": "221B Baker Street",
+      "indoor": true,
+      "est_visit_minutes": 45
+    },
+    "openstreetmap:relation/3962877": {
+      "note": "Trafalgar Square",
+      "category": "historic",
+      "interest_tags": [
+        "history",
+        "culture"
+      ],
+      "indoor": false,
+      "opening_hours": "24/7",
+      "hours_status": "known",
+      "est_visit_minutes": 30
+    },
+    "openstreetmap:relation/1567699": {
+      "note": "Palace of Westminster",
+      "category": "historic",
+      "interest_tags": [
+        "history",
+        "architecture"
+      ],
+      "indoor": false,
+      "est_visit_minutes": 45
+    },
+    "openstreetmap:way/197206542": {
+      "note": "Churchill War Rooms",
+      "category": "historic",
+      "interest_tags": [
+        "history",
+        "museums"
+      ],
+      "indoor": true,
+      "est_visit_minutes": 90
+    },
+    "openstreetmap:way/24282400": {
+      "note": "Borough Market",
+      "category": "cultural",
+      "interest_tags": [
+        "culture",
+        "food"
+      ],
+      "indoor": true,
+      "est_visit_minutes": 60
+    },
+    "openstreetmap:relation/8250949": {
+      "note": "Piccadilly Circus",
+      "category": "cultural",
+      "interest_tags": [
+        "culture",
+        "architecture"
+      ],
+      "indoor": false,
+      "opening_hours": "24/7",
+      "hours_status": "known",
+      "est_visit_minutes": 25
+    }
+  },
+  "exclude": [
+    "openstreetmap:node/5278307684",
+    "openstreetmap:node/252602371",
+    "openstreetmap:node/2250396691",
+    "openstreetmap:node/345839407",
+    "openstreetmap:node/381157973",
+    "openstreetmap:node/1253814492",
+    "openstreetmap:node/1571931922",
+    "openstreetmap:node/2617163551",
+    "openstreetmap:node/3010386634",
+    "openstreetmap:node/3010386635",
+    "openstreetmap:node/3109822562",
+    "openstreetmap:node/3211564198",
+    "openstreetmap:node/3212673929",
+    "openstreetmap:node/1948210427",
+    "openstreetmap:node/452238452",
+    "openstreetmap:node/472152158",
+    "openstreetmap:node/935908855",
+    "openstreetmap:node/5412585921",
+    "openstreetmap:node/4118984890",
+    "openstreetmap:node/3214649346",
+    "openstreetmap:node/4726398892",
+    "openstreetmap:node/5502341064",
+    "openstreetmap:node/25507019",
+    "openstreetmap:node/25507022",
+    "openstreetmap:node/25507033",
+    "openstreetmap:node/3397886782",
+    "openstreetmap:node/25507034",
+    "openstreetmap:node/25507035",
+    "openstreetmap:node/25507036",
+    "openstreetmap:node/25507037",
+    "openstreetmap:node/345830787",
+    "openstreetmap:node/345863424",
+    "openstreetmap:node/345863425",
+    "openstreetmap:node/347142989",
+    "openstreetmap:node/347143044",
+    "openstreetmap:node/347143584",
+    "openstreetmap:node/347144006"
+  ],
+  "include": [
+    "openstreetmap:relation/177044",
+    "openstreetmap:way/370870741",
+    "openstreetmap:way/4372002",
+    "openstreetmap:way/24642569",
+    "openstreetmap:way/364313092",
+    "openstreetmap:way/369161987",
+    "openstreetmap:relation/5208404",
+    "openstreetmap:way/24436446",
+    "openstreetmap:relation/29795",
+    "openstreetmap:way/372975520",
+    "openstreetmap:way/378541210",
+    "openstreetmap:node/1802652184",
+    "openstreetmap:way/27765411",
+    "openstreetmap:relation/904705",
+    "openstreetmap:relation/1239793",
+    "openstreetmap:way/633369346",
+    "openstreetmap:way/374960368",
+    "openstreetmap:relation/3962877",
+    "openstreetmap:relation/1567699",
+    "openstreetmap:way/197206542",
+    "openstreetmap:way/24282400",
+    "openstreetmap:relation/8250949",
+    "openstreetmap:node/334631276",
+    "openstreetmap:node/2617821322",
+    "openstreetmap:node/1289223308",
+    "openstreetmap:node/1686474834",
+    "openstreetmap:node/1216160782",
+    "openstreetmap:node/3060887211",
+    "openstreetmap:node/4800377221",
+    "openstreetmap:node/4189248446",
+    "openstreetmap:node/5568763423"
+  ]
+}

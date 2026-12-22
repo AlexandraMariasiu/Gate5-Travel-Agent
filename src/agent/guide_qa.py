@@ -121,7 +121,7 @@ _CONTEXTUAL_CITY_RE = re.compile(
     r"([A-Z][A-Za-z'-]+(?:\s+[A-Z][A-Za-z'-]+)?)\b"
 )
 
-# Local Rome districts, transit hubs, landmarks, and broad geographic/common terms
+# Local Rome/Paris/London districts, transit hubs, landmarks, and broad geographic/common terms
 # that must never be mistaken for an unsupported city by the contextual fallback.
 _NON_CITY_PROPER_NOUNS = frozenset({
     "trastevere", "testaccio", "monti", "prati", "termini", "fiumicino", "ciampino",
@@ -129,6 +129,12 @@ _NON_CITY_PROPER_NOUNS = frozenset({
     "san lorenzo", "garbatella", "pigneto", "aventino", "aventine", "colosseo",
     "colosseum", "pantheon", "trevi", "navona", "piazza navona", "campo de' fiori",
     "old rome", "modern centre", "north centre", "centro storico", "borgo", "flaminio",
+    "montmartre", "marais", "le marais", "latin quarter", "saint-germain", "bastille",
+    "belleville", "champs-elysees", "champs-élysées", "trocadero", "invalides", "pigalle",
+    "soho", "westminster", "bloomsbury", "covent garden", "mayfair", "marylebone",
+    "holborn", "clerkenwell", "southwark", "shoreditch", "camden", "notting hill",
+    "kensington", "chelsea", "paddington", "greenwich", "whitehall", "leicester square",
+    "piccadilly", "city of london", "trafalgar", "bankside", "heathrow", "gatwick",
     "italy", "europe", "european union", "france", "spain", "portugal", "germany",
     "greece", "japan", "england", "uk", "usa", "central", "downtown", "the",
 })
@@ -176,8 +182,9 @@ def _build_insufficient_context_message(city: str | None) -> str:
 
 def _verified_place_names_cf() -> set[str]:
     try:
-        dataset = place_service.load_place_dataset()
-        return {p.name.casefold() for p in dataset.places}
+        load_all = getattr(place_service, "load_all_places", None)
+        places = load_all() if load_all is not None else place_service.load_place_dataset().places
+        return {p.name.casefold() for p in places}
     except Exception:
         return set()
 
