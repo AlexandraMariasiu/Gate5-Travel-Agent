@@ -5,6 +5,8 @@ import pytest
 from src.places.place_service import load_place_dataset
 from src.schemas import Activity, Day, Place, Trip
 from src.validation.day_validator import (
+    PlaceOpeningStatus,
+    check_place_opening_hours,
     validate_day,
     validate_edited_trip,
     validate_trip,
@@ -286,7 +288,7 @@ def test_seasonal_winter_range_wraps_across_new_year():
     assert validate_day(day, places, "relaxed") == []
 
 
-def test_unknown_date_for_seasonal_hours_remains_unsupported():
+def test_unknown_date_for_seasonal_hours_emits_date_unknown_only():
     places = load_place_dataset().places
     colosseum = next(place for place in places if place.name == "Colosseum")
     day = make_day(
@@ -294,9 +296,98 @@ def test_unknown_date_for_seasonal_hours_remains_unsupported():
         day_date=None,
     )
 
-    assert "OPENING_HOURS_UNSUPPORTED" in issue_codes(
-        validate_day(day, places, "relaxed")
+    codes = issue_codes(validate_day(day, places, "relaxed"))
+    assert "HOURS_DATE_UNKNOWN" in codes
+    assert "OPENING_HOURS_UNSUPPORTED" not in codes
+
+
+@pytest.mark.parametrize(
+    "place_name",
+    ["Colosseum", "Palatine Hill", "Galleria Spada", "Museo di Roma"],
+)
+def test_date_less_valid_seasonal_places_do_not_emit_unsupported(place_name):
+    places = load_place_dataset().places
+    place = next(place for place in places if place.name == place_name)
+    day = make_day(
+        make_activity(place.provider_id, "10:00", "11:00"),
+        day_date=None,
     )
+
+    codes = issue_codes(validate_day(day, places, "relaxed"))
+
+    assert "HOURS_DATE_UNKNOWN" in codes
+    assert "OPENING_HOURS_UNSUPPORTED" not in codes
+
+
+def test_check_place_opening_hours_gd04_galleria_borghese():
+    place = next(
+        place
+        for place in load_place_dataset().places
+        if place.name == "Galleria Borghese"
+    )
+
+    assert check_place_opening_hours(
+        place, when=date(2026, 12, 7), start="10:00", end="11:00"
+    ) == PlaceOpeningStatus.CLOSED
+    assert check_place_opening_hours(
+        place, when=date(2026, 12, 8), start="10:00", end="11:00"
+    ) == PlaceOpeningStatus.OPEN
+
+
+def test_check_place_opening_hours_gd05_unknown_hours():
+    place = next(
+        place
+        for place in load_place_dataset().places
+        if place.name == "Cappella di Sant'Elena"
+    )
+
+    assert check_place_opening_hours(
+        place, when=date(2026, 12, 10), start="09:00", end="10:00"
+    ) == PlaceOpeningStatus.UNKNOWN
+
+
+def test_check_place_opening_hours_gd24_galleria_colonna():
+    place = next(
+        place
+        for place in load_place_dataset().places
+        if place.name == "Galleria Colonna"
+    )
+
+    assert check_place_opening_hours(
+        place, weekday=3, start="14:00", end="15:00"
+    ) == PlaceOpeningStatus.CLOSED
+
+
+def test_check_place_opening_hours_gd25_midday_closure():
+    place = next(
+        place
+        for place in load_place_dataset().places
+        if place.name == "Catacomb of Priscilla"
+    )
+
+    assert check_place_opening_hours(
+        place, weekday=4, start="13:00", end="14:00"
+    ) == PlaceOpeningStatus.CLOSED
+    assert check_place_opening_hours(
+        place, weekday=4, start="09:30", end="13:00"
+    ) == PlaceOpeningStatus.OPEN
+    assert check_place_opening_hours(
+        place, weekday=4, start="14:00", end="15:00"
+    ) == PlaceOpeningStatus.OPEN
+
+
+def test_exact_opening_and_closing_boundaries_are_inclusive():
+    place = make_place("A", opening_hours="Mo-Su 09:00-18:00")
+
+    assert check_place_opening_hours(
+        place, weekday=0, start="09:00", end="09:30"
+    ) == PlaceOpeningStatus.OPEN
+    assert check_place_opening_hours(
+        place, weekday=0, start="17:30", end="18:00"
+    ) == PlaceOpeningStatus.OPEN
+    assert check_place_opening_hours(
+        place, weekday=0, start="18:00", end="18:30"
+    ) == PlaceOpeningStatus.CLOSED
 
 
 @pytest.mark.parametrize(

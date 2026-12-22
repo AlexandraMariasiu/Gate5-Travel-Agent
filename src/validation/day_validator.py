@@ -1,5 +1,6 @@
 import re
-from datetime import date
+from datetime import date, timedelta
+from enum import Enum
 from typing import Iterable
 
 from src.places.geo import walking_time_minutes
@@ -49,6 +50,12 @@ _DATE_LIST = re.compile(
     r"(?P<days>\d{1,2}(?:\s*,\s*\d{1,2})*)$",
     re.IGNORECASE,
 )
+
+
+class PlaceOpeningStatus(str, Enum):
+    OPEN = "open"
+    CLOSED = "closed"
+    UNKNOWN = "unknown"
 
 
 def _minutes(value: str) -> int:
@@ -175,6 +182,10 @@ def _opening_intervals(
                 if is_valid_date_selector
                 else None
             )
+            if when is None and is_valid_date_selector:
+                # Date-dependent rules are valid syntax but cannot be resolved
+                # until a concrete date is supplied.
+                applies = True
             if applies is None:
                 return None
         else:
@@ -211,12 +222,59 @@ def _opening_intervals(
             matching_intervals = rule_intervals
 
     if not has_matching_rule:
-        return None if weekday is None and encountered_off_rule else []
+        if encountered_off_rule:
+            return [] if weekday is None else []
+        return []
     return matching_intervals
 
 
 def _activity_place_key(activity: Activity) -> tuple[str, str]:
     return activity.provider.value, activity.provider_id
+
+
+def check_place_opening_hours(
+    place: Place,
+    *,
+    when: date | None = None,
+    weekday: int | None = None,
+    start: str | None = None,
+    end: str | None = None,
+) -> PlaceOpeningStatus:
+    """Check whether one verified place is open for an optional date/time window."""
+    if place.hours_status == HoursStatus.UNKNOWN or not place.opening_hours:
+        return PlaceOpeningStatus.UNKNOWN
+
+    check_date = when
+    if check_date is None and weekday is not None:
+        if not 0 <= weekday <= 6:
+            return PlaceOpeningStatus.UNKNOWN
+        check_date = date(2024, 1, 1) + timedelta(days=weekday)
+
+    intervals = _opening_intervals(place.opening_hours, check_date)
+    if intervals is None:
+        return PlaceOpeningStatus.UNKNOWN
+    if check_date is None:
+        return PlaceOpeningStatus.UNKNOWN
+    if not intervals:
+        return PlaceOpeningStatus.CLOSED
+
+    if start is None and end is None:
+        return PlaceOpeningStatus.OPEN
+
+    try:
+        start_min = _minutes(start) if start is not None else intervals[0][0]
+        end_min = _minutes(end) if end is not None else start_min + 1
+    except (AttributeError, ValueError):
+        return PlaceOpeningStatus.UNKNOWN
+
+    if end_min <= start_min:
+        return PlaceOpeningStatus.UNKNOWN
+
+    return (
+        PlaceOpeningStatus.OPEN
+        if any(open_at <= start_min and end_min <= close_at for open_at, close_at in intervals)
+        else PlaceOpeningStatus.CLOSED
+    )
 
 
 def validate_day(
@@ -294,7 +352,7 @@ def validate_day(
                             ),
                         )
                     )
-                elif not any(
+                elif day.date is not None and not any(
                     opening <= _minutes(activity.start)
                     and _minutes(activity.end) <= closing
                     for opening, closing in intervals
@@ -311,7 +369,7 @@ def validate_day(
                         )
                     )
                 if day.date is None and re.search(
-                    r"\b(?:Mo|Tu|We|Th|Fr|Sa|Su)\b",
+                    r"\b(?:Mo|Tu|We|Th|Fr|Sa|Su|Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b",
                     place.opening_hours or "",
                 ):
                     issues.append(
