@@ -163,3 +163,98 @@ def test_resolve_semantic_category_fails_safe_when_embeddings_unavailable(monkey
 
     assert place_service.resolve_semantic_category("churches") is None
     place_service.resolve_semantic_category.cache_clear()
+
+
+def test_multi_city_loader_supports_places_glob_search_details_and_mcp_validate(tmp_path, monkeypatch):
+    import json
+    from src import mcp_server
+    from src.places import place_service
+
+    rome_dataset = {
+        "city": "Rome",
+        "version": "2026-11-15",
+        "places": [
+            {
+                "provider": "openstreetmap",
+                "provider_id": "node/rome1",
+                "name": "Test Rome Museum",
+                "city": "Rome",
+                "category": "museums",
+                "interest_tags": ["museums"],
+                "indoor": True,
+                "lat": 41.9,
+                "lon": 12.5,
+                "source_url": "https://www.openstreetmap.org/node/rome1",
+                "opening_hours": "Mo-Su 09:00-18:00",
+                "hours_status": "known",
+                "est_visit_minutes": 60,
+                "retrieved_at": "2026-11-15",
+            }
+        ],
+    }
+    bcn_dataset = {
+        "city": "Barcelona",
+        "version": "2026-12-22",
+        "places": [
+            {
+                "provider": "openstreetmap",
+                "provider_id": "node/bcn1",
+                "name": "Test Sagrada Familia",
+                "city": "Barcelona",
+                "category": "religion",
+                "interest_tags": ["religion"],
+                "indoor": True,
+                "lat": 41.4036,
+                "lon": 2.1744,
+                "source_url": "https://www.openstreetmap.org/node/bcn1",
+                "opening_hours": "Mo-Su 09:00-18:00",
+                "hours_status": "known",
+                "est_visit_minutes": 90,
+                "retrieved_at": "2026-12-22",
+            }
+        ],
+    }
+    (tmp_path / "places.json").write_text(json.dumps(rome_dataset), encoding="utf-8")
+    (tmp_path / "places_barcelona.json").write_text(json.dumps(bcn_dataset), encoding="utf-8")
+
+    monkeypatch.setattr(place_service, "DATA_DIR", tmp_path)
+
+    assert place_service.get_supported_cities() == ["Rome", "Barcelona"]
+    assert [p.name for p in place_service.search_places("Barcelona")] == ["Test Sagrada Familia"]
+    assert [p.name for p in place_service.search_places("Rome")] == ["Test Rome Museum"]
+    assert place_service.get_place_details("openstreetmap", "node/bcn1").name == "Test Sagrada Familia"
+    assert len(place_service.load_all_places()) == 2
+
+    issues = mcp_server.validate_day(
+        {
+            "day_number": 1,
+            "date": "2026-12-22",
+            "activities": [
+                {
+                    "provider": "openstreetmap",
+                    "provider_id": "node/bcn1",
+                    "name": "Test Sagrada Familia",
+                    "start": "10:00",
+                    "end": "11:30",
+                }
+            ],
+        },
+        "balanced",
+    )
+    assert issues == []
+
+
+def test_collect_places_cli_parse_args_defaults_and_city_slug():
+    from scripts.collect_places import parse_args
+
+    default_args = parse_args([])
+    assert default_args.city == "Rome"
+    assert default_args.country == "IT"
+    assert default_args.output.name == "places.json"
+    assert default_args.overrides.name == "place_overrides.json"
+
+    paris_args = parse_args(["--city", "Paris", "--country", "FR"])
+    assert paris_args.city == "Paris"
+    assert paris_args.country == "FR"
+    assert paris_args.output.name == "places_paris.json"
+    assert paris_args.overrides.name == "place_overrides_paris.json"
