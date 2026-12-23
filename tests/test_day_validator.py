@@ -177,6 +177,20 @@ def test_missing_day_date_warns_about_weekday_specific_hours():
     assert "OUTSIDE_OPENING_HOURS" not in issue_codes(issues)
 
 
+@pytest.mark.parametrize(
+    "opening_hours",
+    ["10:00-17:00", "Mo-Su 10:00-17:00"],
+)
+def test_missing_day_date_still_checks_date_independent_hours(opening_hours):
+    place = make_place("A", opening_hours=opening_hours)
+    day = make_day(make_activity("A", "09:00", "10:00"), day_date=None)
+
+    issues = validate_day(day, [place], "relaxed")
+
+    assert "OUTSIDE_OPENING_HOURS" in issue_codes(issues)
+    assert "OPENING_HOURS_UNSUPPORTED" not in issue_codes(issues)
+
+
 def test_24_hour_opening_does_not_need_a_date():
     place = make_place("A", opening_hours="24/7")
     day = make_day(make_activity("A"), day_date=None)

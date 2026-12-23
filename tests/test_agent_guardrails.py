@@ -72,6 +72,22 @@ def test_repair_day_shifts_opening_hours_overlap_and_walking_gap():
     assert any("shifted" in n for n in notes)
 
 
+def test_repair_day_shifts_date_less_stop_to_known_daily_hours():
+    place = make_place("A", "Late Museum", opening_hours="Mo-Su 10:00-18:00")
+    day = make_day(
+        make_activity("A", "Late Museum", "09:00", "10:00"),
+        day_date=None,
+    )
+
+    repaired, issues, notes = repair_day(day, [place], Pace.BALANCED)
+
+    assert [issue for issue in issues if issue.severity == "error"] == []
+    assert [(activity.start, activity.end) for activity in repaired.activities] == [
+        ("10:00", "11:00")
+    ]
+    assert any("shifted" in note for note in notes)
+
+
 def test_repair_day_preserves_valid_early_morning_stop():
     places = [
         make_place("EARLY", "Early Chapel", opening_hours="Mo-Su 08:00-09:30"),
