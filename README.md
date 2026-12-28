@@ -6,7 +6,7 @@ sources, and edits an existing trip without touching the days you did not ask to
 
 Everything runs locally: a small language model in LM Studio, a FastMCP tool server and a ChromaDB index.
 
-**Cities:** Rome (more cities are being added in Week 12). Lisbon is kept unsupported on purpose: the golden
+**Cities:** Rome, Paris, and London. Lisbon is kept unsupported on purpose: the golden
 case `GD18` checks that the agent refuses questions about cities it has no guides for.
 
 ## Quick start
@@ -249,7 +249,7 @@ The tests never need LM Studio: the model and the MCP server are replaced by fak
 - [Shared data structures](docs/data_structures.md). Do not change a shared format without telling the team.
 - [Local SLM setup](docs/model_setup.md)
 - [Week 12 Progress Review demo script](docs/progress_review_demo.md)
-- Agent workflow diagram (`docs/architecture_workflow.md`, Week 12)
+- [Agent workflow diagram and failure paths](docs/architecture_workflow.md)
 
 ### Experiments and evaluation
 
