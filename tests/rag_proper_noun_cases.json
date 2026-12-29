@@ -1,0 +1,88 @@
+{
+  "description": "Multi-city proper-noun and refusal RAG evaluation cases for RAG-E3 (separate from frozen golden_dataset.json).",
+  "cases": [
+    {
+      "test_id": "PN01",
+      "query": "How does the Navigo pass work on the RATP network in Paris?",
+      "expected_files": ["official_guide/paris_wikivoyage_get_around.md"]
+    },
+    {
+      "test_id": "PN02",
+      "query": "Should I use an Oyster card or contactless payment on TfL in London?",
+      "expected_files": [
+        "official_guide/london_wikivoyage_get_around.md",
+        "official_guide/london_wikivoyage_get_in.md"
+      ]
+    },
+    {
+      "test_id": "PN03",
+      "query": "How do I take the Heathrow Express into central London?",
+      "expected_files": [
+        "official_guide/london_wikivoyage_get_in.md",
+        "official_guide/london_wikivoyage_get_around.md",
+        "official_guide/london_wikivoyage_district_paddington_maida_vale.md"
+      ]
+    },
+    {
+      "test_id": "PN04",
+      "query": "Is the Roma Pass worth buying for Rome sightseeing and transit?",
+      "expected_files": [
+        "official_guide/rome_wikivoyage_get_around.md",
+        "official_guide/rome_wikivoyage_see.md",
+        "official_guide/rome_wikivoyage_district_vatican.md"
+      ]
+    },
+    {
+      "test_id": "PN05",
+      "query": "How does the Leonardo Express train from Fiumicino airport to Rome work?",
+      "expected_files": [
+        "official_guide/rome_wikivoyage_get_in.md",
+        "travel_blog/rome_blog_romewise_transport.md"
+      ]
+    },
+    {
+      "test_id": "PN06",
+      "query": "What is coperto at restaurants in Rome?",
+      "expected_files": ["community_forum/rome_reddit_italytravel_1g9s0g5.md"]
+    },
+    {
+      "test_id": "PN07",
+      "query": "Where can I try suppli in Rome?",
+      "expected_files": ["community_forum/rome_reddit_italytravel_1peqb3d.md"]
+    },
+    {
+      "test_id": "PN08",
+      "query": "Is tap water free at restaurants in Paris?",
+      "expected_files": ["official_guide/paris_wikivoyage_eat.md"]
+    },
+    {
+      "test_id": "PN09",
+      "query": "What is Notting Hill known for in London?",
+      "expected_files": [
+        "official_guide/london_wikivoyage_district_notting_hill_north_kensington.md",
+        "official_guide/london_wikivoyage_districts.md"
+      ]
+    },
+    {
+      "test_id": "PN10",
+      "query": "What is the Marais neighborhood like in Paris?",
+      "expected_files": [
+        "official_guide/paris_wikivoyage_district_3rd_arrondissement.md",
+        "official_guide/paris_wikivoyage_district_4th_arrondissement.md",
+        "official_guide/paris_wikivoyage_districts.md"
+      ]
+    },
+    {
+      "test_id": "PN11",
+      "query": "How do I use the Suica card on the Tokyo metro?",
+      "expected_files": [],
+      "expect_refusal": true
+    },
+    {
+      "test_id": "PN12",
+      "query": "What should I know about getting around Madrid by metro?",
+      "expected_files": [],
+      "expect_refusal": true
+    }
+  ]
+}

@@ -16,6 +16,10 @@ RAG_CHUNK_OVERLAP = 120
 RAG_TOP_K = 4
 # Tuned against ChromaDB cosine scores: Rome queries >= 0.45, off-topic <= 0.31
 RAG_MIN_SCORE = 0.40
+# Retrieval mode: "dense" (default), "hybrid" (Dense + BM25 RRF), or "hybrid_rerank"
+RAG_RETRIEVAL_MODE = "dense"
+RAG_RERANKER_MODEL = "cross-encoder/ms-marco-MiniLM-L-6-v2"
+RAG_CANDIDATE_K = 10
 
 # SLM configuration
 SLM_MODEL = os.getenv("GATE5_SLM_MODEL", "").strip() or "qwen2.5-3b-instruct"

@@ -1,8 +1,8 @@
-# RAG-E1 & RAG-E2 Retrieval Experiments
+# RAG-E1, RAG-E2 & RAG-E3 Retrieval Experiments
 
-**Goal:** Benchmark chunking strategies (**RAG-E1**) and local embedding models (**RAG-E2**) on the 9 annotated RAG cases (`GD10`–`GD18`) in [golden_dataset.json](../../tests/golden_dataset.json) using isolated temporary ChromaDB collections (`chroma_db/travel_notes` untouched).
+**Goal:** Benchmark chunking strategies (**RAG-E1**), local embedding models (**RAG-E2**), and retrieval/reranking modes (**RAG-E3**: Dense vs. Hybrid BM25+RRF vs. Hybrid + Cross-Encoder Reranking, per `LLM Plan.docx §3.6`) using isolated temporary ChromaDB collections (`chroma_db/travel_notes` untouched).
 
-Reproducible script: [eval_rag.py](../../scripts/eval_rag.py) · Raw outputs: [summary.json](../../results/rag/summary.json), [comparison.md](../../results/rag/comparison.md)
+Reproducible script: [eval_rag.py](../../scripts/eval_rag.py) · Retrieval flow diagram: [rag_retrieval_flow.md](../diagrams/rag_retrieval_flow.md) · Raw outputs: [summary.json](../../results/rag/summary.json), [comparison.md](../../results/rag/comparison.md)
 
 ---
 
@@ -52,3 +52,30 @@ Reproducible script: [eval_rag.py](../../scripts/eval_rag.py) · Raw outputs: [s
 3. **Out-of-City Refusal Watch-Out on `GD18` (*"What should I know about getting around Lisbon?"*):**
    - Without a `city` filter, `fixed_300w_minilm` scored `0.4500` (`rome_reddit_italytravel_1peqb3d.md`) and `fixed_words_bge_base` scored `0.6449` (`rome_blog_romewise_transport.md`), both above `RAG_MIN_SCORE = 0.40`.
    - Passing `city="Lisbon"` in `search_travel_notes()` returns `0` chunks immediately (`insufficient_local_context`), and `guide_qa.py` instructs the SLM to emit `INSUFFICIENT_LOCAL_CONTEXT` when passages cover a different city.
+
+---
+
+## 5. RAG-E3: Dense vs. Hybrid (BM25 + RRF) vs. Hybrid + Cross-Encoder Rerank
+
+After expanding `data/rag_sources/` to **75 Markdown files across 3 cities (Rome, Paris, London — 685 `fixed_words` chunks)**, we evaluated the three retrieval modes in [src/rag/retrieval.py](../../src/rag/retrieval.py) using `all-MiniLM-L6-v2` and `cross-encoder/ms-marco-MiniLM-L-6-v2` (`python scripts/eval_rag.py --only-e3 --dev-only`):
+
+- **Golden RAG `dev` split** (`GD10`, `GD11`, `GD12`, `GD14`, `GD15`, `GD16`, `GD17` — frozen `held_out` cases `GD13` & `GD18` untouched).
+- **Multi-city Proper-Noun & Refusal set** ([tests/rag_proper_noun_cases.json](../../tests/rag_proper_noun_cases.json), `PN01`–`PN12`: Rome/Paris/London exact terms like *Navigo/RATP*, *Oyster/TfL*, *Heathrow Express*, *Roma Pass*, *Leonardo Express*, plus unfiltered out-of-city refusals for Tokyo & Madrid).
+
+### Results (685 multi-city chunks, unfiltered)
+
+| Benchmark | Mode (`fixed_words`, MiniLM) | Hit@3 | Prec@3 | MRR | Unfiltered Refusals | Avg Query (ms) |
+|---|---|---:|---:|---:|---|---:|
+| Golden `dev` (7 cases) | `dense` | 1.00 | 0.71 | 0.8571 | - | **28.0** |
+| Golden `dev` (7 cases) | `hybrid` (Dense + BM25 RRF) | 1.00 | 0.67 | 0.8095 | - | 161.6 |
+| Golden `dev` (7 cases) | `hybrid_rerank` (+ CrossEncoder) | **1.00** | **0.81** | **0.9286** | - | 2302.1 *(cold load)* |
+| Proper Nouns (10 + 2 ref) | `dense` | 0.80 | 0.57 | 0.6833 | 0/2 (`0.4965`, `0.4834`) | **23.7** |
+| Proper Nouns (10 + 2 ref) | `hybrid` (Dense + BM25 RRF) | 0.80 | 0.60 | **0.7500** | N/A (RRF `0.0323`, `0.0320`) | 142.1 |
+| Proper Nouns (10 + 2 ref) | `hybrid_rerank` (+ CrossEncoder) | 0.80 | **0.60** | 0.6167 | **1/2** (`0.0214`, `0.4234`) | 765.9 *(warm)* |
+
+### Key Takeaways & Production Decision
+
+1. **Multi-city interference fixed by BM25 + Reranking:** On the expanded 685-chunk 3-city index, unfiltered `dense` ranked `london_wikivoyage_get_in.md` #1 on `GD17` (*Rome airport transfer*, `RR=0.50`). Both `hybrid` and `hybrid_rerank` restored `rome_wikivoyage_get_in.md` to #1 (`RR=1.00`, `Prec@3=1.00`).
+2. **Cross-Encoder boosts Precision@3 & refusal separation:** On Golden `dev`, `hybrid_rerank` lifted **Prec@3 from `0.71` → `0.81`** and **MRR from `0.8571` → `0.9286`** (`GD10` jumped from `0.50` → `1.00`). On Tokyo (`PN11`), sigmoid CrossEncoder scoring crushed the false-positive top score from `0.4965` (dense) to **`0.0214`**.
+3. **Pure RRF (`hybrid`) cannot replace score thresholding or `city` pre-filtering:** RRF scores are rank-based (`~0.016–0.033`), not calibrated probabilities, and even `hybrid_rerank` ranked Rome drinking water above Paris on `PN08` when queried *without* a `city` filter. `city` metadata pre-filtering in `guide_qa.py` remains essential.
+4. **Speed vs. accuracy trade-off:** `dense` runs in **~24–28 ms** vs. **~140–160 ms** for `hybrid` and **~766 ms** (warm CPU) for `hybrid_rerank` (plus ~1.5s first-call CrossEncoder weight load). We keep `RAG_RETRIEVAL_MODE = "dense"` as the fast, low-memory default for interactive chat, with `mode="hybrid"` and `mode="hybrid_rerank"` exposed cleanly in `search_travel_notes()` / `retrieve_travel_notes()` and CLI `--mode`.

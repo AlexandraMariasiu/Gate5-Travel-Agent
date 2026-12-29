@@ -1275,5 +1275,2070 @@
         }
       ]
     }
+  },
+  "rag_e3_golden": {
+    "dense": {
+      "name": "fixed_words_dense",
+      "chunking": "fixed_words",
+      "model_name": "all-MiniLM-L6-v2",
+      "mode": "dense",
+      "num_chunks": 685,
+      "index_seconds": 37.38,
+      "avg_query_ms": 28.0,
+      "hit_rate_at_3": 1.0,
+      "precision_at_3": 0.7143,
+      "mrr": 0.8571,
+      "refusal_accuracy": null,
+      "cases": [
+        {
+          "test_id": "GD10",
+          "query": "What should I know about getting around Rome?",
+          "top_score": 0.6989,
+          "above_min_score": 4,
+          "top_results": [
+            {
+              "file_path": "travel_blog/rome_blog_ricksteves_itinerary.md",
+              "section": "",
+              "score": 0.6989
+            },
+            {
+              "file_path": "travel_blog/rome_blog_romewise_transport.md",
+              "section": "",
+              "score": 0.6728
+            },
+            {
+              "file_path": "travel_blog/rome_blog_romewise_transport.md",
+              "section": "",
+              "score": 0.6708
+            },
+            {
+              "file_path": "travel_blog/rome_blog_ricksteves_itinerary.md",
+              "section": "",
+              "score": 0.6467
+            }
+          ],
+          "expected_files": [
+            "official_guide/rome_wikivoyage_get_around.md",
+            "travel_blog/rome_blog_romewise_transport.md"
+          ],
+          "hit_at_3": 1.0,
+          "precision_at_3": 0.6667,
+          "reciprocal_rank": 0.5
+        },
+        {
+          "test_id": "GD11",
+          "query": "How can I avoid pickpockets and street scams in Rome?",
+          "top_score": 0.7789,
+          "above_min_score": 4,
+          "top_results": [
+            {
+              "file_path": "travel_blog/rome_blog_fhtr_tourist_scams.md",
+              "section": "",
+              "score": 0.7789
+            },
+            {
+              "file_path": "community_forum/rome_reddit_italytravel_1thlxqn.md",
+              "section": "",
+              "score": 0.7541
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_stay_safe.md",
+              "section": "",
+              "score": 0.7451
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_stay_safe.md",
+              "section": "",
+              "score": 0.6683
+            }
+          ],
+          "expected_files": [
+            "official_guide/rome_wikivoyage_stay_safe.md",
+            "travel_blog/rome_blog_fhtr_tourist_scams.md",
+            "community_forum/rome_reddit_rome_1m4ebz5.md"
+          ],
+          "hit_at_3": 1.0,
+          "precision_at_3": 0.6667,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "test_id": "GD12",
+          "query": "Do you have rainy day tips for Rome?",
+          "top_score": 0.7458,
+          "above_min_score": 4,
+          "top_results": [
+            {
+              "file_path": "travel_blog/rome_blog_romewise_rainy_day.md",
+              "section": "",
+              "score": 0.7458
+            },
+            {
+              "file_path": "community_forum/rome_reddit_rome_177389e.md",
+              "section": "",
+              "score": 0.744
+            },
+            {
+              "file_path": "travel_blog/rome_blog_romewise_rainy_day.md",
+              "section": "",
+              "score": 0.7335
+            },
+            {
+              "file_path": "community_forum/rome_reddit_rome_177389e.md",
+              "section": "",
+              "score": 0.7325
+            }
+          ],
+          "expected_files": [
+            "travel_blog/rome_blog_romewise_rainy_day.md",
+            "travel_blog/rome_blog_fhtr_rainy_day.md",
+            "community_forum/rome_reddit_rome_177389e.md"
+          ],
+          "hit_at_3": 1.0,
+          "precision_at_3": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "test_id": "GD14",
+          "query": "What etiquette should I follow in Rome, for example on buses or when visiting churches?",
+          "top_score": 0.7384,
+          "above_min_score": 4,
+          "top_results": [
+            {
+              "file_path": "official_guide/rome_wikivoyage_respect.md",
+              "section": "",
+              "score": 0.7384
+            },
+            {
+              "file_path": "travel_blog/rome_blog_romewise_transport.md",
+              "section": "",
+              "score": 0.6707
+            },
+            {
+              "file_path": "community_forum/rome_reddit_rome_1sld0o3.md",
+              "section": "",
+              "score": 0.6561
+            },
+            {
+              "file_path": "travel_blog/rome_blog_ricksteves_itinerary.md",
+              "section": "",
+              "score": 0.6552
+            }
+          ],
+          "expected_files": [
+            "official_guide/rome_wikivoyage_respect.md",
+            "official_guide/rome_wikivoyage_see.md",
+            "official_guide/rome_wikivoyage_district_vatican.md"
+          ],
+          "hit_at_3": 1.0,
+          "precision_at_3": 0.3333,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "test_id": "GD15",
+          "query": "Which neighborhood is best to stay in for a first visit to Rome?",
+          "top_score": 0.7699,
+          "above_min_score": 4,
+          "top_results": [
+            {
+              "file_path": "travel_blog/rome_blog_fhtr_neighborhoods.md",
+              "section": "",
+              "score": 0.7699
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_see.md",
+              "section": "",
+              "score": 0.6439
+            },
+            {
+              "file_path": "travel_blog/rome_blog_fhtr_neighborhoods.md",
+              "section": "",
+              "score": 0.6285
+            },
+            {
+              "file_path": "community_forum/rome_reddit_italytravel_1peqb3d.md",
+              "section": "",
+              "score": 0.6175
+            }
+          ],
+          "expected_files": [
+            "travel_blog/rome_blog_fhtr_neighborhoods.md",
+            "official_guide/rome_wikivoyage_districts.md"
+          ],
+          "hit_at_3": 1.0,
+          "precision_at_3": 0.6667,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "test_id": "GD16",
+          "query": "Tell me about Trastevere. Is it worth going there in the evening?",
+          "top_score": 0.5259,
+          "above_min_score": 4,
+          "top_results": [
+            {
+              "file_path": "official_guide/rome_wikivoyage_district_trastevere.md",
+              "section": "",
+              "score": 0.5259
+            },
+            {
+              "file_path": "travel_blog/rome_blog_fhtr_trastevere.md",
+              "section": "",
+              "score": 0.5108
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_district_trastevere.md",
+              "section": "",
+              "score": 0.4889
+            },
+            {
+              "file_path": "travel_blog/rome_blog_fhtr_trastevere.md",
+              "section": "",
+              "score": 0.4822
+            }
+          ],
+          "expected_files": [
+            "travel_blog/rome_blog_fhtr_trastevere.md",
+            "official_guide/rome_wikivoyage_district_trastevere.md"
+          ],
+          "hit_at_3": 1.0,
+          "precision_at_3": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "test_id": "GD17",
+          "query": "How do I get from Fiumicino airport to the city centre?",
+          "top_score": 0.4908,
+          "above_min_score": 4,
+          "top_results": [
+            {
+              "file_path": "official_guide/london_wikivoyage_get_in.md",
+              "section": "",
+              "score": 0.4908
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_get_in.md",
+              "section": "",
+              "score": 0.4817
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_get_in.md",
+              "section": "",
+              "score": 0.4535
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_district_vatican.md",
+              "section": "",
+              "score": 0.4387
+            }
+          ],
+          "expected_files": [
+            "official_guide/rome_wikivoyage_get_in.md",
+            "community_forum/rome_reddit_rome_1o1s89g.md"
+          ],
+          "hit_at_3": 1.0,
+          "precision_at_3": 0.6667,
+          "reciprocal_rank": 0.5
+        }
+      ]
+    },
+    "hybrid": {
+      "name": "fixed_words_hybrid",
+      "chunking": "fixed_words",
+      "model_name": "all-MiniLM-L6-v2",
+      "mode": "hybrid",
+      "num_chunks": 685,
+      "index_seconds": 37.38,
+      "avg_query_ms": 161.6,
+      "hit_rate_at_3": 1.0,
+      "precision_at_3": 0.6667,
+      "mrr": 0.8095,
+      "refusal_accuracy": null,
+      "cases": [
+        {
+          "test_id": "GD10",
+          "query": "What should I know about getting around Rome?",
+          "top_score": 0.0164,
+          "above_min_score": 0,
+          "top_results": [
+            {
+              "file_path": "travel_blog/rome_blog_ricksteves_itinerary.md",
+              "section": "",
+              "score": 0.0164
+            },
+            {
+              "file_path": "community_forum/rome_reddit_rome_1sld0o3.md",
+              "section": "",
+              "score": 0.0164
+            },
+            {
+              "file_path": "travel_blog/rome_blog_romewise_transport.md",
+              "section": "",
+              "score": 0.0161
+            },
+            {
+              "file_path": "community_forum/rome_reddit_rome_1sld0o3.md",
+              "section": "",
+              "score": 0.0161
+            }
+          ],
+          "expected_files": [
+            "official_guide/rome_wikivoyage_get_around.md",
+            "travel_blog/rome_blog_romewise_transport.md"
+          ],
+          "hit_at_3": 1.0,
+          "precision_at_3": 0.3333,
+          "reciprocal_rank": 0.3333
+        },
+        {
+          "test_id": "GD11",
+          "query": "How can I avoid pickpockets and street scams in Rome?",
+          "top_score": 0.0328,
+          "above_min_score": 0,
+          "top_results": [
+            {
+              "file_path": "travel_blog/rome_blog_fhtr_tourist_scams.md",
+              "section": "",
+              "score": 0.0328
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_stay_safe.md",
+              "section": "",
+              "score": 0.0315
+            },
+            {
+              "file_path": "community_forum/rome_reddit_italytravel_1thlxqn.md",
+              "section": "",
+              "score": 0.0299
+            },
+            {
+              "file_path": "community_forum/rome_reddit_italytravel_1thlxqn.md",
+              "section": "",
+              "score": 0.0161
+            }
+          ],
+          "expected_files": [
+            "official_guide/rome_wikivoyage_stay_safe.md",
+            "travel_blog/rome_blog_fhtr_tourist_scams.md",
+            "community_forum/rome_reddit_rome_1m4ebz5.md"
+          ],
+          "hit_at_3": 1.0,
+          "precision_at_3": 0.6667,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "test_id": "GD12",
+          "query": "Do you have rainy day tips for Rome?",
+          "top_score": 0.0328,
+          "above_min_score": 0,
+          "top_results": [
+            {
+              "file_path": "travel_blog/rome_blog_romewise_rainy_day.md",
+              "section": "",
+              "score": 0.0328
+            },
+            {
+              "file_path": "travel_blog/rome_blog_romewise_rainy_day.md",
+              "section": "",
+              "score": 0.032
+            },
+            {
+              "file_path": "travel_blog/rome_blog_romewise_rainy_day.md",
+              "section": "",
+              "score": 0.0308
+            },
+            {
+              "file_path": "travel_blog/rome_blog_romewise_rainy_day.md",
+              "section": "",
+              "score": 0.0308
+            }
+          ],
+          "expected_files": [
+            "travel_blog/rome_blog_romewise_rainy_day.md",
+            "travel_blog/rome_blog_fhtr_rainy_day.md",
+            "community_forum/rome_reddit_rome_177389e.md"
+          ],
+          "hit_at_3": 1.0,
+          "precision_at_3": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "test_id": "GD14",
+          "query": "What etiquette should I follow in Rome, for example on buses or when visiting churches?",
+          "top_score": 0.0308,
+          "above_min_score": 0,
+          "top_results": [
+            {
+              "file_path": "community_forum/rome_reddit_rome_1sld0o3.md",
+              "section": "",
+              "score": 0.0308
+            },
+            {
+              "file_path": "travel_blog/rome_blog_romewise_transport.md",
+              "section": "",
+              "score": 0.0292
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_respect.md",
+              "section": "",
+              "score": 0.0164
+            },
+            {
+              "file_path": "travel_blog/rome_blog_fhtr_rainy_day.md",
+              "section": "",
+              "score": 0.0164
+            }
+          ],
+          "expected_files": [
+            "official_guide/rome_wikivoyage_respect.md",
+            "official_guide/rome_wikivoyage_see.md",
+            "official_guide/rome_wikivoyage_district_vatican.md"
+          ],
+          "hit_at_3": 1.0,
+          "precision_at_3": 0.3333,
+          "reciprocal_rank": 0.3333
+        },
+        {
+          "test_id": "GD15",
+          "query": "Which neighborhood is best to stay in for a first visit to Rome?",
+          "top_score": 0.0328,
+          "above_min_score": 0,
+          "top_results": [
+            {
+              "file_path": "travel_blog/rome_blog_fhtr_neighborhoods.md",
+              "section": "",
+              "score": 0.0328
+            },
+            {
+              "file_path": "travel_blog/rome_blog_romewise_rainy_day.md",
+              "section": "",
+              "score": 0.0292
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_see.md",
+              "section": "",
+              "score": 0.0161
+            },
+            {
+              "file_path": "travel_blog/rome_blog_fhtr_trastevere.md",
+              "section": "",
+              "score": 0.0161
+            }
+          ],
+          "expected_files": [
+            "travel_blog/rome_blog_fhtr_neighborhoods.md",
+            "official_guide/rome_wikivoyage_districts.md"
+          ],
+          "hit_at_3": 1.0,
+          "precision_at_3": 0.3333,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "test_id": "GD16",
+          "query": "Tell me about Trastevere. Is it worth going there in the evening?",
+          "top_score": 0.0328,
+          "above_min_score": 0,
+          "top_results": [
+            {
+              "file_path": "official_guide/rome_wikivoyage_district_trastevere.md",
+              "section": "",
+              "score": 0.0328
+            },
+            {
+              "file_path": "travel_blog/rome_blog_fhtr_trastevere.md",
+              "section": "",
+              "score": 0.032
+            },
+            {
+              "file_path": "travel_blog/rome_blog_fhtr_trastevere.md",
+              "section": "",
+              "score": 0.0306
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_district_trastevere.md",
+              "section": "",
+              "score": 0.0301
+            }
+          ],
+          "expected_files": [
+            "travel_blog/rome_blog_fhtr_trastevere.md",
+            "official_guide/rome_wikivoyage_district_trastevere.md"
+          ],
+          "hit_at_3": 1.0,
+          "precision_at_3": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "test_id": "GD17",
+          "query": "How do I get from Fiumicino airport to the city centre?",
+          "top_score": 0.0325,
+          "above_min_score": 0,
+          "top_results": [
+            {
+              "file_path": "official_guide/rome_wikivoyage_get_in.md",
+              "section": "",
+              "score": 0.0325
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_get_in.md",
+              "section": "",
+              "score": 0.0313
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_get_in.md",
+              "section": "",
+              "score": 0.0313
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_get_in.md",
+              "section": "",
+              "score": 0.0308
+            }
+          ],
+          "expected_files": [
+            "official_guide/rome_wikivoyage_get_in.md",
+            "community_forum/rome_reddit_rome_1o1s89g.md"
+          ],
+          "hit_at_3": 1.0,
+          "precision_at_3": 1.0,
+          "reciprocal_rank": 1.0
+        }
+      ]
+    },
+    "hybrid_rerank": {
+      "name": "fixed_words_hybrid_rerank",
+      "chunking": "fixed_words",
+      "model_name": "all-MiniLM-L6-v2",
+      "mode": "hybrid_rerank",
+      "num_chunks": 685,
+      "index_seconds": 37.38,
+      "avg_query_ms": 2302.1,
+      "hit_rate_at_3": 1.0,
+      "precision_at_3": 0.8095,
+      "mrr": 0.9286,
+      "refusal_accuracy": null,
+      "cases": [
+        {
+          "test_id": "GD10",
+          "query": "What should I know about getting around Rome?",
+          "top_score": 0.9982,
+          "above_min_score": 4,
+          "top_results": [
+            {
+              "file_path": "travel_blog/rome_blog_romewise_transport.md",
+              "section": "",
+              "score": 0.9982
+            },
+            {
+              "file_path": "travel_blog/rome_blog_romewise_transport.md",
+              "section": "",
+              "score": 0.9961
+            },
+            {
+              "file_path": "travel_blog/rome_blog_romewise_transport.md",
+              "section": "",
+              "score": 0.9908
+            },
+            {
+              "file_path": "travel_blog/rome_blog_ricksteves_itinerary.md",
+              "section": "",
+              "score": 0.8805
+            }
+          ],
+          "expected_files": [
+            "official_guide/rome_wikivoyage_get_around.md",
+            "travel_blog/rome_blog_romewise_transport.md"
+          ],
+          "hit_at_3": 1.0,
+          "precision_at_3": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "test_id": "GD11",
+          "query": "How can I avoid pickpockets and street scams in Rome?",
+          "top_score": 0.9982,
+          "above_min_score": 4,
+          "top_results": [
+            {
+              "file_path": "community_forum/rome_reddit_italytravel_1thlxqn.md",
+              "section": "",
+              "score": 0.9982
+            },
+            {
+              "file_path": "travel_blog/rome_blog_fhtr_tourist_scams.md",
+              "section": "",
+              "score": 0.998
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_stay_safe.md",
+              "section": "",
+              "score": 0.9972
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_stay_safe.md",
+              "section": "",
+              "score": 0.9766
+            }
+          ],
+          "expected_files": [
+            "official_guide/rome_wikivoyage_stay_safe.md",
+            "travel_blog/rome_blog_fhtr_tourist_scams.md",
+            "community_forum/rome_reddit_rome_1m4ebz5.md"
+          ],
+          "hit_at_3": 1.0,
+          "precision_at_3": 0.6667,
+          "reciprocal_rank": 0.5
+        },
+        {
+          "test_id": "GD12",
+          "query": "Do you have rainy day tips for Rome?",
+          "top_score": 0.9993,
+          "above_min_score": 4,
+          "top_results": [
+            {
+              "file_path": "travel_blog/rome_blog_romewise_rainy_day.md",
+              "section": "",
+              "score": 0.9993
+            },
+            {
+              "file_path": "travel_blog/rome_blog_romewise_rainy_day.md",
+              "section": "",
+              "score": 0.9988
+            },
+            {
+              "file_path": "travel_blog/rome_blog_romewise_rainy_day.md",
+              "section": "",
+              "score": 0.9985
+            },
+            {
+              "file_path": "travel_blog/rome_blog_fhtr_rainy_day.md",
+              "section": "",
+              "score": 0.9974
+            }
+          ],
+          "expected_files": [
+            "travel_blog/rome_blog_romewise_rainy_day.md",
+            "travel_blog/rome_blog_fhtr_rainy_day.md",
+            "community_forum/rome_reddit_rome_177389e.md"
+          ],
+          "hit_at_3": 1.0,
+          "precision_at_3": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "test_id": "GD14",
+          "query": "What etiquette should I follow in Rome, for example on buses or when visiting churches?",
+          "top_score": 0.5346,
+          "above_min_score": 1,
+          "top_results": [
+            {
+              "file_path": "official_guide/rome_wikivoyage_respect.md",
+              "section": "",
+              "score": 0.5346
+            },
+            {
+              "file_path": "community_forum/rome_reddit_rome_1sld0o3.md",
+              "section": "",
+              "score": 0.3432
+            },
+            {
+              "file_path": "travel_blog/rome_blog_romewise_transport.md",
+              "section": "",
+              "score": 0.0773
+            },
+            {
+              "file_path": "travel_blog/rome_blog_romewise_transport.md",
+              "section": "",
+              "score": 0.0554
+            }
+          ],
+          "expected_files": [
+            "official_guide/rome_wikivoyage_respect.md",
+            "official_guide/rome_wikivoyage_see.md",
+            "official_guide/rome_wikivoyage_district_vatican.md"
+          ],
+          "hit_at_3": 1.0,
+          "precision_at_3": 0.3333,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "test_id": "GD15",
+          "query": "Which neighborhood is best to stay in for a first visit to Rome?",
+          "top_score": 0.9993,
+          "above_min_score": 4,
+          "top_results": [
+            {
+              "file_path": "travel_blog/rome_blog_fhtr_neighborhoods.md",
+              "section": "",
+              "score": 0.9993
+            },
+            {
+              "file_path": "travel_blog/rome_blog_fhtr_neighborhoods.md",
+              "section": "",
+              "score": 0.9502
+            },
+            {
+              "file_path": "travel_blog/rome_blog_fhtr_trastevere.md",
+              "section": "",
+              "score": 0.9132
+            },
+            {
+              "file_path": "travel_blog/rome_blog_fhtr_neighborhoods.md",
+              "section": "",
+              "score": 0.9039
+            }
+          ],
+          "expected_files": [
+            "travel_blog/rome_blog_fhtr_neighborhoods.md",
+            "official_guide/rome_wikivoyage_districts.md"
+          ],
+          "hit_at_3": 1.0,
+          "precision_at_3": 0.6667,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "test_id": "GD16",
+          "query": "Tell me about Trastevere. Is it worth going there in the evening?",
+          "top_score": 0.9583,
+          "above_min_score": 3,
+          "top_results": [
+            {
+              "file_path": "travel_blog/rome_blog_fhtr_trastevere.md",
+              "section": "",
+              "score": 0.9583
+            },
+            {
+              "file_path": "travel_blog/rome_blog_fhtr_trastevere.md",
+              "section": "",
+              "score": 0.7607
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_district_trastevere.md",
+              "section": "",
+              "score": 0.5943
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_district_trastevere.md",
+              "section": "",
+              "score": 0.2779
+            }
+          ],
+          "expected_files": [
+            "travel_blog/rome_blog_fhtr_trastevere.md",
+            "official_guide/rome_wikivoyage_district_trastevere.md"
+          ],
+          "hit_at_3": 1.0,
+          "precision_at_3": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "test_id": "GD17",
+          "query": "How do I get from Fiumicino airport to the city centre?",
+          "top_score": 0.9942,
+          "above_min_score": 4,
+          "top_results": [
+            {
+              "file_path": "official_guide/rome_wikivoyage_get_in.md",
+              "section": "",
+              "score": 0.9942
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_get_in.md",
+              "section": "",
+              "score": 0.9855
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_get_in.md",
+              "section": "",
+              "score": 0.9736
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_get_in.md",
+              "section": "",
+              "score": 0.9724
+            }
+          ],
+          "expected_files": [
+            "official_guide/rome_wikivoyage_get_in.md",
+            "community_forum/rome_reddit_rome_1o1s89g.md"
+          ],
+          "hit_at_3": 1.0,
+          "precision_at_3": 1.0,
+          "reciprocal_rank": 1.0
+        }
+      ]
+    }
+  },
+  "rag_e3_proper_nouns": {
+    "dense": {
+      "name": "fixed_words_dense",
+      "chunking": "fixed_words",
+      "model_name": "all-MiniLM-L6-v2",
+      "mode": "dense",
+      "num_chunks": 685,
+      "index_seconds": 23.54,
+      "avg_query_ms": 23.7,
+      "hit_rate_at_3": 0.8,
+      "precision_at_3": 0.5667,
+      "mrr": 0.6833,
+      "refusal_accuracy": 0.0,
+      "cases": [
+        {
+          "test_id": "PN01",
+          "query": "How does the Navigo pass work on the RATP network in Paris?",
+          "top_score": 0.5722,
+          "above_min_score": 4,
+          "top_results": [
+            {
+              "file_path": "official_guide/paris_wikivoyage_get_around.md",
+              "section": "",
+              "score": 0.5722
+            },
+            {
+              "file_path": "official_guide/paris_wikivoyage_get_around.md",
+              "section": "",
+              "score": 0.5225
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_get_around.md",
+              "section": "",
+              "score": 0.425
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_district_vatican.md",
+              "section": "",
+              "score": 0.4066
+            }
+          ],
+          "expected_files": [
+            "official_guide/paris_wikivoyage_get_around.md"
+          ],
+          "hit_at_3": 1.0,
+          "precision_at_3": 0.6667,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "test_id": "PN02",
+          "query": "Should I use an Oyster card or contactless payment on TfL in London?",
+          "top_score": 0.8061,
+          "above_min_score": 4,
+          "top_results": [
+            {
+              "file_path": "official_guide/london_wikivoyage_get_around.md",
+              "section": "",
+              "score": 0.8061
+            },
+            {
+              "file_path": "official_guide/london_wikivoyage_get_around.md",
+              "section": "",
+              "score": 0.7513
+            },
+            {
+              "file_path": "official_guide/london_wikivoyage_get_around.md",
+              "section": "",
+              "score": 0.7419
+            },
+            {
+              "file_path": "official_guide/london_wikivoyage_get_around.md",
+              "section": "",
+              "score": 0.6825
+            }
+          ],
+          "expected_files": [
+            "official_guide/london_wikivoyage_get_around.md",
+            "official_guide/london_wikivoyage_get_in.md"
+          ],
+          "hit_at_3": 1.0,
+          "precision_at_3": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "test_id": "PN03",
+          "query": "How do I take the Heathrow Express into central London?",
+          "top_score": 0.6679,
+          "above_min_score": 4,
+          "top_results": [
+            {
+              "file_path": "official_guide/london_wikivoyage_district_city_of_london.md",
+              "section": "",
+              "score": 0.6679
+            },
+            {
+              "file_path": "official_guide/london_wikivoyage_district_mayfair_marylebone.md",
+              "section": "",
+              "score": 0.6548
+            },
+            {
+              "file_path": "official_guide/london_wikivoyage_get_around.md",
+              "section": "",
+              "score": 0.6436
+            },
+            {
+              "file_path": "official_guide/london_wikivoyage_get_in.md",
+              "section": "",
+              "score": 0.6185
+            }
+          ],
+          "expected_files": [
+            "official_guide/london_wikivoyage_get_in.md",
+            "official_guide/london_wikivoyage_get_around.md",
+            "official_guide/london_wikivoyage_district_paddington_maida_vale.md"
+          ],
+          "hit_at_3": 1.0,
+          "precision_at_3": 0.3333,
+          "reciprocal_rank": 0.3333
+        },
+        {
+          "test_id": "PN04",
+          "query": "Is the Roma Pass worth buying for Rome sightseeing and transit?",
+          "top_score": 0.7035,
+          "above_min_score": 4,
+          "top_results": [
+            {
+              "file_path": "official_guide/rome_wikivoyage_see.md",
+              "section": "",
+              "score": 0.7035
+            },
+            {
+              "file_path": "travel_blog/rome_blog_romewise_transport.md",
+              "section": "",
+              "score": 0.6555
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_see.md",
+              "section": "",
+              "score": 0.6388
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_get_around.md",
+              "section": "",
+              "score": 0.6309
+            }
+          ],
+          "expected_files": [
+            "official_guide/rome_wikivoyage_get_around.md",
+            "official_guide/rome_wikivoyage_see.md",
+            "official_guide/rome_wikivoyage_district_vatican.md"
+          ],
+          "hit_at_3": 1.0,
+          "precision_at_3": 0.6667,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "test_id": "PN05",
+          "query": "How does the Leonardo Express train from Fiumicino airport to Rome work?",
+          "top_score": 0.7953,
+          "above_min_score": 4,
+          "top_results": [
+            {
+              "file_path": "official_guide/rome_wikivoyage_get_in.md",
+              "section": "",
+              "score": 0.7953
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_district_vatican.md",
+              "section": "",
+              "score": 0.6328
+            },
+            {
+              "file_path": "travel_blog/rome_blog_romewise_transport.md",
+              "section": "",
+              "score": 0.6224
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_get_in.md",
+              "section": "",
+              "score": 0.5869
+            }
+          ],
+          "expected_files": [
+            "official_guide/rome_wikivoyage_get_in.md",
+            "travel_blog/rome_blog_romewise_transport.md"
+          ],
+          "hit_at_3": 1.0,
+          "precision_at_3": 0.6667,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "test_id": "PN06",
+          "query": "What is coperto at restaurants in Rome?",
+          "top_score": 0.6442,
+          "above_min_score": 4,
+          "top_results": [
+            {
+              "file_path": "official_guide/rome_wikivoyage_district_aventino_testaccio.md",
+              "section": "",
+              "score": 0.6442
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_district_colosseo.md",
+              "section": "",
+              "score": 0.6361
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_district_north_centre.md",
+              "section": "",
+              "score": 0.6307
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_district_old_rome.md",
+              "section": "",
+              "score": 0.6233
+            }
+          ],
+          "expected_files": [
+            "community_forum/rome_reddit_italytravel_1g9s0g5.md"
+          ],
+          "hit_at_3": 0.0,
+          "precision_at_3": 0.0,
+          "reciprocal_rank": 0.0
+        },
+        {
+          "test_id": "PN07",
+          "query": "Where can I try suppli in Rome?",
+          "top_score": 0.6024,
+          "above_min_score": 4,
+          "top_results": [
+            {
+              "file_path": "official_guide/rome_wikivoyage_drink.md",
+              "section": "",
+              "score": 0.6024
+            },
+            {
+              "file_path": "travel_blog/rome_blog_fhtr_rainy_day.md",
+              "section": "",
+              "score": 0.5935
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_eat.md",
+              "section": "",
+              "score": 0.5906
+            },
+            {
+              "file_path": "travel_blog/rome_blog_fhtr_rainy_day.md",
+              "section": "",
+              "score": 0.5869
+            }
+          ],
+          "expected_files": [
+            "community_forum/rome_reddit_italytravel_1peqb3d.md"
+          ],
+          "hit_at_3": 0.0,
+          "precision_at_3": 0.0,
+          "reciprocal_rank": 0.0
+        },
+        {
+          "test_id": "PN08",
+          "query": "Is tap water free at restaurants in Paris?",
+          "top_score": 0.5269,
+          "above_min_score": 4,
+          "top_results": [
+            {
+              "file_path": "official_guide/paris_wikivoyage_eat.md",
+              "section": "",
+              "score": 0.5269
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_drink.md",
+              "section": "",
+              "score": 0.5237
+            },
+            {
+              "file_path": "official_guide/paris_wikivoyage_eat.md",
+              "section": "",
+              "score": 0.4652
+            },
+            {
+              "file_path": "official_guide/paris_wikivoyage_eat.md",
+              "section": "",
+              "score": 0.4519
+            }
+          ],
+          "expected_files": [
+            "official_guide/paris_wikivoyage_eat.md"
+          ],
+          "hit_at_3": 1.0,
+          "precision_at_3": 0.6667,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "test_id": "PN09",
+          "query": "What is Notting Hill known for in London?",
+          "top_score": 0.6578,
+          "above_min_score": 4,
+          "top_results": [
+            {
+              "file_path": "official_guide/london_wikivoyage_district_notting_hill_north_kensington.md",
+              "section": "",
+              "score": 0.6578
+            },
+            {
+              "file_path": "official_guide/london_wikivoyage_district_notting_hill_north_kensington.md",
+              "section": "",
+              "score": 0.5535
+            },
+            {
+              "file_path": "official_guide/london_wikivoyage_district_notting_hill_north_kensington.md",
+              "section": "",
+              "score": 0.5106
+            },
+            {
+              "file_path": "official_guide/london_wikivoyage_see.md",
+              "section": "",
+              "score": 0.4584
+            }
+          ],
+          "expected_files": [
+            "official_guide/london_wikivoyage_district_notting_hill_north_kensington.md",
+            "official_guide/london_wikivoyage_districts.md"
+          ],
+          "hit_at_3": 1.0,
+          "precision_at_3": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "test_id": "PN10",
+          "query": "What is the Marais neighborhood like in Paris?",
+          "top_score": 0.6526,
+          "above_min_score": 4,
+          "top_results": [
+            {
+              "file_path": "official_guide/paris_wikivoyage_buy.md",
+              "section": "",
+              "score": 0.6526
+            },
+            {
+              "file_path": "official_guide/paris_wikivoyage_districts.md",
+              "section": "",
+              "score": 0.62
+            },
+            {
+              "file_path": "official_guide/paris_wikivoyage_district_4th_arrondissement.md",
+              "section": "",
+              "score": 0.6181
+            },
+            {
+              "file_path": "official_guide/paris_wikivoyage_drink.md",
+              "section": "",
+              "score": 0.61
+            }
+          ],
+          "expected_files": [
+            "official_guide/paris_wikivoyage_district_3rd_arrondissement.md",
+            "official_guide/paris_wikivoyage_district_4th_arrondissement.md",
+            "official_guide/paris_wikivoyage_districts.md"
+          ],
+          "hit_at_3": 1.0,
+          "precision_at_3": 0.6667,
+          "reciprocal_rank": 0.5
+        },
+        {
+          "test_id": "PN11",
+          "query": "How do I use the Suica card on the Tokyo metro?",
+          "top_score": 0.4965,
+          "above_min_score": 4,
+          "top_results": [
+            {
+              "file_path": "official_guide/paris_wikivoyage_get_around.md",
+              "section": "",
+              "score": 0.4965
+            },
+            {
+              "file_path": "travel_blog/rome_blog_romewise_transport.md",
+              "section": "",
+              "score": 0.439
+            },
+            {
+              "file_path": "travel_blog/rome_blog_romewise_transport.md",
+              "section": "",
+              "score": 0.4366
+            },
+            {
+              "file_path": "travel_blog/rome_blog_romewise_transport.md",
+              "section": "",
+              "score": 0.4157
+            }
+          ],
+          "expect_refusal": true,
+          "refused_unfiltered": false
+        },
+        {
+          "test_id": "PN12",
+          "query": "What should I know about getting around Madrid by metro?",
+          "top_score": 0.4834,
+          "above_min_score": 4,
+          "top_results": [
+            {
+              "file_path": "community_forum/rome_reddit_rome_1sld0o3.md",
+              "section": "",
+              "score": 0.4834
+            },
+            {
+              "file_path": "travel_blog/rome_blog_romewise_transport.md",
+              "section": "",
+              "score": 0.4815
+            },
+            {
+              "file_path": "official_guide/paris_wikivoyage_district_7th_arrondissement.md",
+              "section": "",
+              "score": 0.4693
+            },
+            {
+              "file_path": "community_forum/rome_reddit_rome_1sld0o3.md",
+              "section": "",
+              "score": 0.4693
+            }
+          ],
+          "expect_refusal": true,
+          "refused_unfiltered": false
+        }
+      ]
+    },
+    "hybrid": {
+      "name": "fixed_words_hybrid",
+      "chunking": "fixed_words",
+      "model_name": "all-MiniLM-L6-v2",
+      "mode": "hybrid",
+      "num_chunks": 685,
+      "index_seconds": 23.54,
+      "avg_query_ms": 142.1,
+      "hit_rate_at_3": 0.8,
+      "precision_at_3": 0.6,
+      "mrr": 0.75,
+      "refusal_accuracy": 1.0,
+      "cases": [
+        {
+          "test_id": "PN01",
+          "query": "How does the Navigo pass work on the RATP network in Paris?",
+          "top_score": 0.0328,
+          "above_min_score": 0,
+          "top_results": [
+            {
+              "file_path": "official_guide/paris_wikivoyage_get_around.md",
+              "section": "",
+              "score": 0.0328
+            },
+            {
+              "file_path": "official_guide/paris_wikivoyage_get_around.md",
+              "section": "",
+              "score": 0.0323
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_see.md",
+              "section": "",
+              "score": 0.0297
+            },
+            {
+              "file_path": "official_guide/paris_wikivoyage_get_around.md",
+              "section": "",
+              "score": 0.0296
+            }
+          ],
+          "expected_files": [
+            "official_guide/paris_wikivoyage_get_around.md"
+          ],
+          "hit_at_3": 1.0,
+          "precision_at_3": 0.6667,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "test_id": "PN02",
+          "query": "Should I use an Oyster card or contactless payment on TfL in London?",
+          "top_score": 0.0328,
+          "above_min_score": 0,
+          "top_results": [
+            {
+              "file_path": "official_guide/london_wikivoyage_get_around.md",
+              "section": "",
+              "score": 0.0328
+            },
+            {
+              "file_path": "official_guide/london_wikivoyage_get_around.md",
+              "section": "",
+              "score": 0.0315
+            },
+            {
+              "file_path": "official_guide/london_wikivoyage_get_around.md",
+              "section": "",
+              "score": 0.0312
+            },
+            {
+              "file_path": "official_guide/london_wikivoyage_get_around.md",
+              "section": "",
+              "score": 0.0311
+            }
+          ],
+          "expected_files": [
+            "official_guide/london_wikivoyage_get_around.md",
+            "official_guide/london_wikivoyage_get_in.md"
+          ],
+          "hit_at_3": 1.0,
+          "precision_at_3": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "test_id": "PN03",
+          "query": "How do I take the Heathrow Express into central London?",
+          "top_score": 0.0328,
+          "above_min_score": 0,
+          "top_results": [
+            {
+              "file_path": "official_guide/london_wikivoyage_district_city_of_london.md",
+              "section": "",
+              "score": 0.0328
+            },
+            {
+              "file_path": "official_guide/london_wikivoyage_get_around.md",
+              "section": "",
+              "score": 0.0315
+            },
+            {
+              "file_path": "official_guide/london_wikivoyage_get_in.md",
+              "section": "",
+              "score": 0.0303
+            },
+            {
+              "file_path": "official_guide/london_wikivoyage_get_in.md",
+              "section": "",
+              "score": 0.0296
+            }
+          ],
+          "expected_files": [
+            "official_guide/london_wikivoyage_get_in.md",
+            "official_guide/london_wikivoyage_get_around.md",
+            "official_guide/london_wikivoyage_district_paddington_maida_vale.md"
+          ],
+          "hit_at_3": 1.0,
+          "precision_at_3": 0.6667,
+          "reciprocal_rank": 0.5
+        },
+        {
+          "test_id": "PN04",
+          "query": "Is the Roma Pass worth buying for Rome sightseeing and transit?",
+          "top_score": 0.0325,
+          "above_min_score": 0,
+          "top_results": [
+            {
+              "file_path": "official_guide/rome_wikivoyage_see.md",
+              "section": "",
+              "score": 0.0325
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_get_around.md",
+              "section": "",
+              "score": 0.032
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_see.md",
+              "section": "",
+              "score": 0.0317
+            },
+            {
+              "file_path": "travel_blog/rome_blog_romewise_transport.md",
+              "section": "",
+              "score": 0.0161
+            }
+          ],
+          "expected_files": [
+            "official_guide/rome_wikivoyage_get_around.md",
+            "official_guide/rome_wikivoyage_see.md",
+            "official_guide/rome_wikivoyage_district_vatican.md"
+          ],
+          "hit_at_3": 1.0,
+          "precision_at_3": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "test_id": "PN05",
+          "query": "How does the Leonardo Express train from Fiumicino airport to Rome work?",
+          "top_score": 0.0328,
+          "above_min_score": 0,
+          "top_results": [
+            {
+              "file_path": "official_guide/rome_wikivoyage_get_in.md",
+              "section": "",
+              "score": 0.0328
+            },
+            {
+              "file_path": "travel_blog/rome_blog_romewise_transport.md",
+              "section": "",
+              "score": 0.0317
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_district_vatican.md",
+              "section": "",
+              "score": 0.0311
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_get_in.md",
+              "section": "",
+              "score": 0.031
+            }
+          ],
+          "expected_files": [
+            "official_guide/rome_wikivoyage_get_in.md",
+            "travel_blog/rome_blog_romewise_transport.md"
+          ],
+          "hit_at_3": 1.0,
+          "precision_at_3": 0.6667,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "test_id": "PN06",
+          "query": "What is coperto at restaurants in Rome?",
+          "top_score": 0.0164,
+          "above_min_score": 0,
+          "top_results": [
+            {
+              "file_path": "official_guide/rome_wikivoyage_district_aventino_testaccio.md",
+              "section": "",
+              "score": 0.0164
+            },
+            {
+              "file_path": "travel_blog/rome_blog_romewise_food_customs.md",
+              "section": "",
+              "score": 0.0164
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_district_colosseo.md",
+              "section": "",
+              "score": 0.0161
+            },
+            {
+              "file_path": "travel_blog/rome_blog_romewise_food_customs.md",
+              "section": "",
+              "score": 0.0161
+            }
+          ],
+          "expected_files": [
+            "community_forum/rome_reddit_italytravel_1g9s0g5.md"
+          ],
+          "hit_at_3": 0.0,
+          "precision_at_3": 0.0,
+          "reciprocal_rank": 0.0
+        },
+        {
+          "test_id": "PN07",
+          "query": "Where can I try suppli in Rome?",
+          "top_score": 0.0302,
+          "above_min_score": 0,
+          "top_results": [
+            {
+              "file_path": "official_guide/rome_wikivoyage_eat.md",
+              "section": "",
+              "score": 0.0302
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_drink.md",
+              "section": "",
+              "score": 0.0164
+            },
+            {
+              "file_path": "travel_blog/rome_blog_romewise_rainy_day.md",
+              "section": "",
+              "score": 0.0164
+            },
+            {
+              "file_path": "travel_blog/rome_blog_fhtr_rainy_day.md",
+              "section": "",
+              "score": 0.0161
+            }
+          ],
+          "expected_files": [
+            "community_forum/rome_reddit_italytravel_1peqb3d.md"
+          ],
+          "hit_at_3": 0.0,
+          "precision_at_3": 0.0,
+          "reciprocal_rank": 0.0
+        },
+        {
+          "test_id": "PN08",
+          "query": "Is tap water free at restaurants in Paris?",
+          "top_score": 0.0323,
+          "above_min_score": 0,
+          "top_results": [
+            {
+              "file_path": "official_guide/paris_wikivoyage_eat.md",
+              "section": "",
+              "score": 0.0323
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_drink.md",
+              "section": "",
+              "score": 0.0323
+            },
+            {
+              "file_path": "official_guide/paris_wikivoyage_eat.md",
+              "section": "",
+              "score": 0.0306
+            },
+            {
+              "file_path": "travel_blog/rome_blog_romewise_food_customs.md",
+              "section": "",
+              "score": 0.0164
+            }
+          ],
+          "expected_files": [
+            "official_guide/paris_wikivoyage_eat.md"
+          ],
+          "hit_at_3": 1.0,
+          "precision_at_3": 0.6667,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "test_id": "PN09",
+          "query": "What is Notting Hill known for in London?",
+          "top_score": 0.0325,
+          "above_min_score": 0,
+          "top_results": [
+            {
+              "file_path": "official_guide/london_wikivoyage_district_notting_hill_north_kensington.md",
+              "section": "",
+              "score": 0.0325
+            },
+            {
+              "file_path": "official_guide/london_wikivoyage_district_notting_hill_north_kensington.md",
+              "section": "",
+              "score": 0.0325
+            },
+            {
+              "file_path": "official_guide/london_wikivoyage_district_notting_hill_north_kensington.md",
+              "section": "",
+              "score": 0.0302
+            },
+            {
+              "file_path": "official_guide/london_wikivoyage_district_notting_hill_north_kensington.md",
+              "section": "",
+              "score": 0.0159
+            }
+          ],
+          "expected_files": [
+            "official_guide/london_wikivoyage_district_notting_hill_north_kensington.md",
+            "official_guide/london_wikivoyage_districts.md"
+          ],
+          "hit_at_3": 1.0,
+          "precision_at_3": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "test_id": "PN10",
+          "query": "What is the Marais neighborhood like in Paris?",
+          "top_score": 0.0313,
+          "above_min_score": 0,
+          "top_results": [
+            {
+              "file_path": "official_guide/paris_wikivoyage_district_4th_arrondissement.md",
+              "section": "",
+              "score": 0.0313
+            },
+            {
+              "file_path": "official_guide/paris_wikivoyage_buy.md",
+              "section": "",
+              "score": 0.0309
+            },
+            {
+              "file_path": "official_guide/paris_wikivoyage_drink.md",
+              "section": "",
+              "score": 0.0303
+            },
+            {
+              "file_path": "travel_blog/rome_blog_fhtr_trastevere.md",
+              "section": "",
+              "score": 0.0164
+            }
+          ],
+          "expected_files": [
+            "official_guide/paris_wikivoyage_district_3rd_arrondissement.md",
+            "official_guide/paris_wikivoyage_district_4th_arrondissement.md",
+            "official_guide/paris_wikivoyage_districts.md"
+          ],
+          "hit_at_3": 1.0,
+          "precision_at_3": 0.3333,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "test_id": "PN11",
+          "query": "How do I use the Suica card on the Tokyo metro?",
+          "top_score": 0.0323,
+          "above_min_score": 0,
+          "top_results": [
+            {
+              "file_path": "travel_blog/rome_blog_romewise_transport.md",
+              "section": "",
+              "score": 0.0323
+            },
+            {
+              "file_path": "travel_blog/rome_blog_romewise_transport.md",
+              "section": "",
+              "score": 0.0323
+            },
+            {
+              "file_path": "travel_blog/rome_blog_romewise_transport.md",
+              "section": "",
+              "score": 0.0312
+            },
+            {
+              "file_path": "travel_blog/rome_blog_romewise_transport.md",
+              "section": "",
+              "score": 0.0302
+            }
+          ],
+          "expect_refusal": true,
+          "refused_unfiltered": true
+        },
+        {
+          "test_id": "PN12",
+          "query": "What should I know about getting around Madrid by metro?",
+          "top_score": 0.032,
+          "above_min_score": 0,
+          "top_results": [
+            {
+              "file_path": "community_forum/rome_reddit_rome_1sld0o3.md",
+              "section": "",
+              "score": 0.032
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_stay_safe.md",
+              "section": "",
+              "score": 0.0164
+            },
+            {
+              "file_path": "travel_blog/rome_blog_romewise_transport.md",
+              "section": "",
+              "score": 0.0161
+            },
+            {
+              "file_path": "travel_blog/rome_blog_romewise_transport.md",
+              "section": "",
+              "score": 0.0161
+            }
+          ],
+          "expect_refusal": true,
+          "refused_unfiltered": true
+        }
+      ]
+    },
+    "hybrid_rerank": {
+      "name": "fixed_words_hybrid_rerank",
+      "chunking": "fixed_words",
+      "model_name": "all-MiniLM-L6-v2",
+      "mode": "hybrid_rerank",
+      "num_chunks": 685,
+      "index_seconds": 23.54,
+      "avg_query_ms": 765.9,
+      "hit_rate_at_3": 0.8,
+      "precision_at_3": 0.6,
+      "mrr": 0.6167,
+      "refusal_accuracy": 0.5,
+      "cases": [
+        {
+          "test_id": "PN01",
+          "query": "How does the Navigo pass work on the RATP network in Paris?",
+          "top_score": 0.907,
+          "above_min_score": 1,
+          "top_results": [
+            {
+              "file_path": "official_guide/paris_wikivoyage_get_around.md",
+              "section": "",
+              "score": 0.907
+            },
+            {
+              "file_path": "official_guide/paris_wikivoyage_get_around.md",
+              "section": "",
+              "score": 0.3341
+            },
+            {
+              "file_path": "official_guide/paris_wikivoyage_get_around.md",
+              "section": "",
+              "score": 0.2141
+            },
+            {
+              "file_path": "official_guide/paris_wikivoyage_get_around.md",
+              "section": "",
+              "score": 0.1205
+            }
+          ],
+          "expected_files": [
+            "official_guide/paris_wikivoyage_get_around.md"
+          ],
+          "hit_at_3": 1.0,
+          "precision_at_3": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "test_id": "PN02",
+          "query": "Should I use an Oyster card or contactless payment on TfL in London?",
+          "top_score": 0.9989,
+          "above_min_score": 4,
+          "top_results": [
+            {
+              "file_path": "official_guide/london_wikivoyage_get_around.md",
+              "section": "",
+              "score": 0.9989
+            },
+            {
+              "file_path": "official_guide/london_wikivoyage_get_around.md",
+              "section": "",
+              "score": 0.9958
+            },
+            {
+              "file_path": "official_guide/london_wikivoyage_get_around.md",
+              "section": "",
+              "score": 0.9957
+            },
+            {
+              "file_path": "official_guide/london_wikivoyage_get_around.md",
+              "section": "",
+              "score": 0.9941
+            }
+          ],
+          "expected_files": [
+            "official_guide/london_wikivoyage_get_around.md",
+            "official_guide/london_wikivoyage_get_in.md"
+          ],
+          "hit_at_3": 1.0,
+          "precision_at_3": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "test_id": "PN03",
+          "query": "How do I take the Heathrow Express into central London?",
+          "top_score": 0.992,
+          "above_min_score": 3,
+          "top_results": [
+            {
+              "file_path": "official_guide/london_wikivoyage_district_city_of_london.md",
+              "section": "",
+              "score": 0.992
+            },
+            {
+              "file_path": "official_guide/london_wikivoyage_get_around.md",
+              "section": "",
+              "score": 0.9474
+            },
+            {
+              "file_path": "official_guide/london_wikivoyage_get_in.md",
+              "section": "",
+              "score": 0.6377
+            },
+            {
+              "file_path": "official_guide/london_wikivoyage_get_around.md",
+              "section": "",
+              "score": 0.3715
+            }
+          ],
+          "expected_files": [
+            "official_guide/london_wikivoyage_get_in.md",
+            "official_guide/london_wikivoyage_get_around.md",
+            "official_guide/london_wikivoyage_district_paddington_maida_vale.md"
+          ],
+          "hit_at_3": 1.0,
+          "precision_at_3": 0.6667,
+          "reciprocal_rank": 0.5
+        },
+        {
+          "test_id": "PN04",
+          "query": "Is the Roma Pass worth buying for Rome sightseeing and transit?",
+          "top_score": 0.9857,
+          "above_min_score": 3,
+          "top_results": [
+            {
+              "file_path": "official_guide/rome_wikivoyage_see.md",
+              "section": "",
+              "score": 0.9857
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_get_around.md",
+              "section": "",
+              "score": 0.9501
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_see.md",
+              "section": "",
+              "score": 0.9227
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_get_in.md",
+              "section": "",
+              "score": 0.1491
+            }
+          ],
+          "expected_files": [
+            "official_guide/rome_wikivoyage_get_around.md",
+            "official_guide/rome_wikivoyage_see.md",
+            "official_guide/rome_wikivoyage_district_vatican.md"
+          ],
+          "hit_at_3": 1.0,
+          "precision_at_3": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "test_id": "PN05",
+          "query": "How does the Leonardo Express train from Fiumicino airport to Rome work?",
+          "top_score": 0.9957,
+          "above_min_score": 4,
+          "top_results": [
+            {
+              "file_path": "official_guide/rome_wikivoyage_get_in.md",
+              "section": "",
+              "score": 0.9957
+            },
+            {
+              "file_path": "travel_blog/rome_blog_romewise_transport.md",
+              "section": "",
+              "score": 0.9954
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_get_in.md",
+              "section": "",
+              "score": 0.9894
+            },
+            {
+              "file_path": "community_forum/rome_reddit_rome_1sld0o3.md",
+              "section": "",
+              "score": 0.9422
+            }
+          ],
+          "expected_files": [
+            "official_guide/rome_wikivoyage_get_in.md",
+            "travel_blog/rome_blog_romewise_transport.md"
+          ],
+          "hit_at_3": 1.0,
+          "precision_at_3": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "test_id": "PN06",
+          "query": "What is coperto at restaurants in Rome?",
+          "top_score": 0.5369,
+          "above_min_score": 1,
+          "top_results": [
+            {
+              "file_path": "official_guide/rome_wikivoyage_eat.md",
+              "section": "",
+              "score": 0.5369
+            },
+            {
+              "file_path": "travel_blog/rome_blog_romewise_food_customs.md",
+              "section": "",
+              "score": 0.3366
+            },
+            {
+              "file_path": "travel_blog/rome_blog_romewise_food_customs.md",
+              "section": "",
+              "score": 0.168
+            },
+            {
+              "file_path": "travel_blog/rome_blog_romewise_food_customs.md",
+              "section": "",
+              "score": 0.0865
+            }
+          ],
+          "expected_files": [
+            "community_forum/rome_reddit_italytravel_1g9s0g5.md"
+          ],
+          "hit_at_3": 0.0,
+          "precision_at_3": 0.0,
+          "reciprocal_rank": 0.0
+        },
+        {
+          "test_id": "PN07",
+          "query": "Where can I try suppli in Rome?",
+          "top_score": 0.0759,
+          "above_min_score": 0,
+          "top_results": [
+            {
+              "file_path": "official_guide/rome_wikivoyage_eat.md",
+              "section": "",
+              "score": 0.0759
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_eat.md",
+              "section": "",
+              "score": 0.02
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_see.md",
+              "section": "",
+              "score": 0.0051
+            },
+            {
+              "file_path": "travel_blog/rome_blog_romewise_rainy_day.md",
+              "section": "",
+              "score": 0.0029
+            }
+          ],
+          "expected_files": [
+            "community_forum/rome_reddit_italytravel_1peqb3d.md"
+          ],
+          "hit_at_3": 0.0,
+          "precision_at_3": 0.0,
+          "reciprocal_rank": 0.0
+        },
+        {
+          "test_id": "PN08",
+          "query": "Is tap water free at restaurants in Paris?",
+          "top_score": 0.6594,
+          "above_min_score": 1,
+          "top_results": [
+            {
+              "file_path": "official_guide/rome_wikivoyage_drink.md",
+              "section": "",
+              "score": 0.6594
+            },
+            {
+              "file_path": "travel_blog/rome_blog_romewise_food_customs.md",
+              "section": "",
+              "score": 0.0835
+            },
+            {
+              "file_path": "official_guide/paris_wikivoyage_eat.md",
+              "section": "",
+              "score": 0.05
+            },
+            {
+              "file_path": "official_guide/paris_wikivoyage_eat.md",
+              "section": "",
+              "score": 0.0099
+            }
+          ],
+          "expected_files": [
+            "official_guide/paris_wikivoyage_eat.md"
+          ],
+          "hit_at_3": 1.0,
+          "precision_at_3": 0.3333,
+          "reciprocal_rank": 0.3333
+        },
+        {
+          "test_id": "PN09",
+          "query": "What is Notting Hill known for in London?",
+          "top_score": 0.9985,
+          "above_min_score": 3,
+          "top_results": [
+            {
+              "file_path": "official_guide/london_wikivoyage_district_notting_hill_north_kensington.md",
+              "section": "",
+              "score": 0.9985
+            },
+            {
+              "file_path": "official_guide/london_wikivoyage_district_notting_hill_north_kensington.md",
+              "section": "",
+              "score": 0.9985
+            },
+            {
+              "file_path": "official_guide/london_wikivoyage_district_paddington_maida_vale.md",
+              "section": "",
+              "score": 0.703
+            },
+            {
+              "file_path": "official_guide/london_wikivoyage_district_notting_hill_north_kensington.md",
+              "section": "",
+              "score": 0.0204
+            }
+          ],
+          "expected_files": [
+            "official_guide/london_wikivoyage_district_notting_hill_north_kensington.md",
+            "official_guide/london_wikivoyage_districts.md"
+          ],
+          "hit_at_3": 1.0,
+          "precision_at_3": 0.6667,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "test_id": "PN10",
+          "query": "What is the Marais neighborhood like in Paris?",
+          "top_score": 0.9471,
+          "above_min_score": 3,
+          "top_results": [
+            {
+              "file_path": "official_guide/paris_wikivoyage_buy.md",
+              "section": "",
+              "score": 0.9471
+            },
+            {
+              "file_path": "official_guide/paris_wikivoyage_drink.md",
+              "section": "",
+              "score": 0.8938
+            },
+            {
+              "file_path": "official_guide/paris_wikivoyage_district_4th_arrondissement.md",
+              "section": "",
+              "score": 0.7862
+            },
+            {
+              "file_path": "official_guide/paris_wikivoyage_drink.md",
+              "section": "",
+              "score": 0.2984
+            }
+          ],
+          "expected_files": [
+            "official_guide/paris_wikivoyage_district_3rd_arrondissement.md",
+            "official_guide/paris_wikivoyage_district_4th_arrondissement.md",
+            "official_guide/paris_wikivoyage_districts.md"
+          ],
+          "hit_at_3": 1.0,
+          "precision_at_3": 0.3333,
+          "reciprocal_rank": 0.3333
+        },
+        {
+          "test_id": "PN11",
+          "query": "How do I use the Suica card on the Tokyo metro?",
+          "top_score": 0.0214,
+          "above_min_score": 0,
+          "top_results": [
+            {
+              "file_path": "travel_blog/rome_blog_romewise_transport.md",
+              "section": "",
+              "score": 0.0214
+            },
+            {
+              "file_path": "travel_blog/rome_blog_romewise_transport.md",
+              "section": "",
+              "score": 0.0153
+            },
+            {
+              "file_path": "travel_blog/rome_blog_romewise_transport.md",
+              "section": "",
+              "score": 0.0069
+            },
+            {
+              "file_path": "official_guide/paris_wikivoyage_get_around.md",
+              "section": "",
+              "score": 0.0022
+            }
+          ],
+          "expect_refusal": true,
+          "refused_unfiltered": true
+        },
+        {
+          "test_id": "PN12",
+          "query": "What should I know about getting around Madrid by metro?",
+          "top_score": 0.4234,
+          "above_min_score": 1,
+          "top_results": [
+            {
+              "file_path": "official_guide/rome_wikivoyage_stay_safe.md",
+              "section": "",
+              "score": 0.4234
+            },
+            {
+              "file_path": "community_forum/rome_reddit_italytravel_1thlxqn.md",
+              "section": "",
+              "score": 0.059
+            },
+            {
+              "file_path": "official_guide/rome_wikivoyage_get_around.md",
+              "section": "",
+              "score": 0.0419
+            },
+            {
+              "file_path": "travel_blog/rome_blog_romewise_transport.md",
+              "section": "",
+              "score": 0.0032
+            }
+          ],
+          "expect_refusal": true,
+          "refused_unfiltered": false
+        }
+      ]
+    }
   }
 }
