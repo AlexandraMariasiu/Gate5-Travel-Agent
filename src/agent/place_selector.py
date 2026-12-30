@@ -10,6 +10,8 @@ from collections.abc import Callable, Sequence
 from src.models.slm_client import ask_model
 from src.schemas import Place, TripRequest
 
+from .safety import UNTRUSTED_DATA_SYSTEM_NOTE, wrap_untrusted
+
 AskModelFn = Callable[..., str]
 
 MAX_RANKED_PLACES = 15
@@ -37,7 +39,8 @@ PLACE_SELECTOR_SYSTEM_PROMPT = (
     "1 | Palatine Hill | historic | outdoor\n"
     "2 | Pantheon | religion | indoor\n"
     "3 | Saint Peter's Basilica | religion | indoor\n"
-    'Output: {"ranked_ids": [2, 3, 1], "exclude_ids": [0]}\n'
+    'Output: {"ranked_ids": [2, 3, 1], "exclude_ids": [0]}\n\n'
+    f"{UNTRUSTED_DATA_SYSTEM_NOTE}\n"
 )
 
 _CODE_FENCE_RE = re.compile(r"^```(?:json)?\s*|\s*```$", re.IGNORECASE)
@@ -133,7 +136,7 @@ def build_place_selection_prompt(
     interests = ", ".join(request.interests) if request.interests else "general sightseeing"
     candidates = format_place_candidates(places)
     return (
-        f"User request: {user_message}\n"
+        f"User request:\n{wrap_untrusted(user_message, label='UNTRUSTED_USER_INPUT')}\n"
         f"Extracted interests: {interests}\n\n"
         f"Verified places:\n{candidates}"
     )
