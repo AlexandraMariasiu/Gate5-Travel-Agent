@@ -37,7 +37,7 @@ def _run_chat(ctrl: TravelAgentController) -> None:
                 print(f"    - {src.get('title', 'Source')} ({src.get('source_type', '')}) {url}".strip())
         if res.status == ResponseStatus.NEEDS_INFO and res.request is not None:
             pending_request = res.request
-        elif res.trip is not None:
+        elif res.status not in (ResponseStatus.REFUSED, ResponseStatus.ERROR) and res.trip is not None:
             trip = res.trip
             pending_request = None
             for day in res.trip.days:

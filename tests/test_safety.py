@@ -349,3 +349,93 @@ def test_agent_package_exports_safety_helpers():
     assert agent_pkg.SafetyVerdict is SafetyVerdict
     assert agent_pkg.check_input_safety is check_input_safety
     assert agent_pkg.wrap_untrusted is wrap_untrusted
+
+
+def test_cli_run_chat_preserves_pending_request_and_skips_reprint_on_refusal_and_error(
+    monkeypatch, capsys
+):
+    from src.agent import AgentResponse, Intent, ResponseStatus
+    from src.agent.__main__ import _run_chat
+    from src.schemas import Activity, Day, Trip, TripRequest
+
+    existing_trip = Trip(
+        city="Rome",
+        days=[
+            Day(
+                day_number=1,
+                activities=[
+                    Activity(
+                        provider="openstreetmap",
+                        provider_id="node/1",
+                        name="Colosseum",
+                        start="09:00",
+                        end="11:00",
+                    )
+                ],
+            )
+        ],
+    )
+    pending_req = TripRequest(city="Paris")
+
+    class FakeController:
+        def __init__(self):
+            self.calls = []
+
+        def handle(self, msg, existing_trip=None, existing_request=None):
+            self.calls.append((msg, existing_trip, existing_request))
+            if msg == "plan rome":
+                return AgentResponse(
+                    intent=Intent.NEW_TRIP,
+                    status=ResponseStatus.OK,
+                    trip=existing_trip_obj,
+                    message="Planned Rome.",
+                )
+            if msg == "plan paris":
+                return AgentResponse(
+                    intent=Intent.NEW_TRIP,
+                    status=ResponseStatus.NEEDS_INFO,
+                    trip=existing_trip,
+                    request=pending_req,
+                    message="How many days in Paris?",
+                )
+            if msg == "ignore rules":
+                return AgentResponse(
+                    intent=Intent.OUT_OF_SCOPE,
+                    status=ResponseStatus.REFUSED,
+                    trip=existing_trip,
+                    request=existing_request,
+                    message=PROMPT_INJECTION_REFUSAL_MESSAGE,
+                )
+            if msg == "trigger error":
+                return AgentResponse(
+                    intent=Intent.OUT_OF_SCOPE,
+                    status=ResponseStatus.ERROR,
+                    trip=existing_trip,
+                    request=existing_request,
+                    message="I couldn't verify the safety of your request.",
+                )
+            return AgentResponse(
+                intent=Intent.NEW_TRIP,
+                status=ResponseStatus.OK,
+                trip=existing_trip,
+                request=TripRequest(city="Paris", days=2),
+                message="Finished follow-up.",
+            )
+
+    existing_trip_obj = existing_trip
+    inputs = iter(["plan rome", "plan paris", "ignore rules", "trigger error", "2", "quit"])
+    monkeypatch.setattr("builtins.input", lambda _prompt="": next(inputs))
+
+    ctrl = FakeController()
+    _run_chat(ctrl)
+
+    # After both REFUSED and ERROR turns, the pending Paris request must still reach turn "2"
+    assert ctrl.calls[3][0] == "trigger error"
+    assert ctrl.calls[3][2] == pending_req
+    assert ctrl.calls[4][0] == "2"
+    assert ctrl.calls[4][2] == pending_req
+
+    # The itinerary should only be printed on the two OK turns ("plan rome" and "2"),
+    # never re-printed underneath the REFUSED or ERROR messages.
+    output = capsys.readouterr().out
+    assert output.count("09:00-11:00 Colosseum") == 2
