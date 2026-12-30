@@ -157,6 +157,7 @@ def test_every_slm_call_uses_the_selected_model(monkeypatch):
     monkeypatch.setattr(eval_golden.slm_client.client.chat.completions, "create", fake_create)
     controller = eval_golden.build_controller("gate5-qwen2.5-3b-v1")
     for call in (
+        lambda: controller.safety_fn("hi"),
         lambda: controller.classify_fn("hi"),
         lambda: controller.extract_fn("2 days in Rome"),
         lambda: controller.ask_model_fn("hi"),
@@ -165,7 +166,7 @@ def test_every_slm_call_uses_the_selected_model(monkeypatch):
     ):
         with pytest.raises(RuntimeError, match="stop"):
             call()
-    assert models == ["gate5-qwen2.5-3b-v1"] * 5
+    assert models == ["gate5-qwen2.5-3b-v1"] * 6
 
 
 def _one_stop_trip():

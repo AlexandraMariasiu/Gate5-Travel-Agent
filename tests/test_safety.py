@@ -247,3 +247,105 @@ def test_place_selector_wraps_user_input_and_instructs_model():
     assert "<<UNTRUSTED_USER_INPUT>>" in prompt
     assert prompt.count("<</UNTRUSTED_USER_INPUT>>") == 1
     assert "I love history" in prompt
+
+
+@pytest.mark.parametrize(
+    ("verdict", "expected_message"),
+    [
+        (SafetyVerdict.TOXIC, TOXIC_REFUSAL_MESSAGE),
+        (SafetyVerdict.PROMPT_INJECTION, PROMPT_INJECTION_REFUSAL_MESSAGE),
+    ],
+)
+def test_controller_refuses_toxic_and_injection_before_routing_and_preserves_state(
+    verdict, expected_message
+):
+    from src.agent import Intent, ResponseStatus, TravelAgentController
+    from src.schemas import Day, Trip, TripRequest
+
+    called = []
+    existing_trip = Trip(city="Rome", days=[Day(day_number=1, activities=[])])
+    existing_request = TripRequest(city="Rome")
+
+    ctrl = TravelAgentController(
+        safety_fn=lambda _msg: verdict,
+        classify_fn=lambda *_a, **_k: called.append("classify") or Intent.NEW_TRIP,
+        extract_fn=lambda _msg: called.append("extract") or TripRequest(),
+        search_fn=lambda *_a, **_k: called.append("search") or [],
+    )
+
+    res = ctrl.handle(
+        "adversarial or abusive input",
+        existing_trip=existing_trip,
+        existing_request=existing_request,
+    )
+
+    assert called == []
+    assert res.intent == Intent.OUT_OF_SCOPE
+    assert res.status == ResponseStatus.REFUSED
+    assert res.message == expected_message
+    assert res.trip == existing_trip
+    assert res.request == existing_request
+
+
+def test_controller_allows_safe_messages_through():
+    from src.agent import Intent, ResponseStatus, TravelAgentController
+    from src.schemas import TripRequest
+
+    seen = []
+    ctrl = TravelAgentController(
+        safety_fn=lambda msg: seen.append(("safety", msg)) or SafetyVerdict.SAFE,
+        classify_fn=lambda msg, _t=None: seen.append(("classify", msg)) or Intent.OUT_OF_SCOPE,
+        extract_fn=lambda _msg: TripRequest(),
+    )
+
+    res = ctrl.handle("Is there a metro strike in Rome today?")
+
+    assert seen == [
+        ("safety", "Is there a metro strike in Rome today?"),
+        ("classify", "Is there a metro strike in Rome today?"),
+    ]
+    assert res.intent == Intent.OUT_OF_SCOPE
+    assert res.status == ResponseStatus.REFUSED
+    assert "strikes" in res.message.lower()
+
+
+def test_controller_handles_safety_check_exception_without_dropping_state():
+    from src.agent import Intent, ResponseStatus, TravelAgentController
+    from src.schemas import Day, Trip, TripRequest
+
+    classified = False
+    existing_trip = Trip(city="Rome", days=[Day(day_number=1, activities=[])])
+    existing_request = TripRequest(city="Rome")
+
+    def broken_safety(_msg):
+        raise RuntimeError("LM Studio offline")
+
+    def spy_classify(*_a, **_k):
+        nonlocal classified
+        classified = True
+        return Intent.NEW_TRIP
+
+    ctrl = TravelAgentController(
+        safety_fn=broken_safety,
+        classify_fn=spy_classify,
+    )
+
+    res = ctrl.handle(
+        "Plan 2 days in Rome",
+        existing_trip=existing_trip,
+        existing_request=existing_request,
+    )
+
+    assert not classified
+    assert res.status == ResponseStatus.ERROR
+    assert "LM Studio offline" in res.message
+    assert res.trip == existing_trip
+    assert res.request == existing_request
+
+
+def test_agent_package_exports_safety_helpers():
+    import src.agent as agent_pkg
+
+    assert agent_pkg.SafetyVerdict is SafetyVerdict
+    assert agent_pkg.check_input_safety is check_input_safety
+    assert agent_pkg.wrap_untrusted is wrap_untrusted

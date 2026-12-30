@@ -15,6 +15,7 @@ from .mcp_client import (
     MCPToolTimeoutError,
 )
 from .models import AgentResponse, Intent, ResponseStatus
+from .safety import SafetyVerdict, check_input_safety, wrap_untrusted
 
 __all__ = [
     "AgentResponse",
@@ -24,8 +25,10 @@ __all__ = [
     "MCPToolLimitError",
     "MCPToolTimeoutError",
     "ResponseStatus",
+    "SafetyVerdict",
     "TravelAgentController",
     "answer_guide_question",
+    "check_input_safety",
     "check_missing_info",
     "check_unrealistic_request",
     "classify_intent",
@@ -34,4 +37,5 @@ __all__ = [
     "handle_request",
     "repair_day",
     "search_places_with_fallback",
+    "wrap_untrusted",
 ]
