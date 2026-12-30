@@ -142,10 +142,11 @@ def test_ask_model_with_response_format(mock_create):
         ("gate5-qwen2.5-3b-v1", "gate5-qwen2.5-3b-v1"),
     ]
 )
-def test_model_configuration(monkeypatch, env_value, expected):
+def test_model_configuration(monkeypatch, tmp_path, env_value, expected):
     import sys
     import subprocess
 
+    monkeypatch.setenv("GATE5_ENV_FILE", str(tmp_path / "missing.env"))
     if env_value is None:
         monkeypatch.delenv("GATE5_SLM_MODEL", raising=False)
     else:
@@ -161,3 +162,30 @@ def test_model_configuration(monkeypatch, env_value, expected):
     )
 
     assert result.strip() == expected
+
+
+def test_model_configuration_reads_dotenv_file_and_respects_env_override(monkeypatch, tmp_path):
+    import subprocess
+    import sys
+
+    env_file = tmp_path / ".env"
+    env_file.write_text(
+        '# Local Gate5 model config\n\nGATE5_SLM_MODEL="gate5-qwen2.5-3b-v2"\n',
+        encoding="utf-8",
+    )
+
+    monkeypatch.setenv("GATE5_ENV_FILE", str(env_file))
+    monkeypatch.delenv("GATE5_SLM_MODEL", raising=False)
+    from_dotenv = subprocess.check_output(
+        [sys.executable, "-c", "from src.config import SLM_MODEL; print(SLM_MODEL)"],
+        text=True,
+    )
+    assert from_dotenv.strip() == "gate5-qwen2.5-3b-v2"
+
+    # Explicit shell env var overrides .env
+    monkeypatch.setenv("GATE5_SLM_MODEL", "gate5-qwen2.5-3b-v1")
+    from_shell = subprocess.check_output(
+        [sys.executable, "-c", "from src.config import SLM_MODEL; print(SLM_MODEL)"],
+        text=True,
+    )
+    assert from_shell.strip() == "gate5-qwen2.5-3b-v1"
