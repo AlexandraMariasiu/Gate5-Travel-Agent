@@ -30,6 +30,7 @@ from src.agent.intents import classify_intent
 from src.agent.itinerary_explainer import explain_itinerary
 from src.agent.mcp_client import MCPToolClient
 from src.agent.models import AgentResponse, Intent, ResponseStatus
+from src.agent.safety import check_input_safety
 from src.evaluation.golden_checks import CheckStatus, GoldenReport, evaluate_dataset, save_report
 from src.models import slm_client
 from src.models.edit_extractor import extract_edit_request
@@ -89,6 +90,7 @@ def build_controller(
     retrieve_fn = mcp_client.search_travel_notes if mcp_client else retrieve_travel_notes
 
     kwargs: dict[str, Any] = {
+        "safety_fn": partial(check_input_safety, ask_fn=ask),
         "classify_fn": partial(classify_intent, ask_fn=ask),
         "extract_fn": partial(extract_trip_request, model=model),
         "ask_model_fn": ask,

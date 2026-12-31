@@ -2,7 +2,12 @@ import json
 from pathlib import Path
 
 from src.agent import AgentResponse, Intent, ResponseStatus, TravelAgentController
-from src.agent.guide_qa import GUIDE_SYSTEM_PROMPT, answer_guide_question, format_rag_context
+from src.agent.guide_qa import (
+    GUIDE_RUNTIME_SYSTEM_PROMPT,
+    GUIDE_SYSTEM_PROMPT,
+    answer_guide_question,
+    format_rag_context,
+)
 from src.schemas import TripState
 
 
@@ -183,9 +188,13 @@ def test_answer_guide_question_passes_sft_aligned_system_prompt_when_supported()
         ask_fn=system_aware_ask,
     )
     assert res.status == ResponseStatus.OK
-    assert captured["system_prompt"] == GUIDE_SYSTEM_PROMPT
+    assert captured["system_prompt"] == GUIDE_RUNTIME_SYSTEM_PROMPT
+    assert captured["system_prompt"].startswith(GUIDE_SYSTEM_PROMPT)
     assert captured["prompt"].startswith("Retrieved passages:\nPassage 1:")
-    assert "\n\nUser question:\nDo I need to validate bus tickets?" in captured["prompt"]
+    assert (
+        "\n\nUser question:\n<<UNTRUSTED_USER_INPUT>>\n"
+        "Do I need to validate bus tickets?\n<</UNTRUSTED_USER_INPUT>>"
+    ) in captured["prompt"]
 
 
 def test_detect_query_city_identifies_supported_and_unsupported_cities():

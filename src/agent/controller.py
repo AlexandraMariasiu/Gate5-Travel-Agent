@@ -33,6 +33,12 @@ from .mcp_client import MCPToolClient, MCPToolError, MCPToolLimitError
 from .models import AgentResponse, Intent, ResponseStatus
 from .place_hours import GetPlaceDetailsFn, check_single_place_hours_query
 from .place_selector import find_excluded_places
+from .safety import (
+    SafetyFn,
+    SafetyVerdict,
+    check_input_safety,
+    refusal_message_for_verdict,
+)
 
 ClassifyFn = Callable[..., Intent]
 ExtractFn = Callable[[str], TripRequest]
@@ -185,6 +191,7 @@ class TravelAgentController:
         edit_fn: EditFn | None = None,
         select_places_fn: SelectPlacesFn | None = None,
         explain_fn: ExplainFn | None = None,
+        safety_fn: SafetyFn | None = None,
         mcp_client: MCPToolClient | None = None,
     ) -> None:
         self.classify_fn = classify_fn
@@ -199,6 +206,7 @@ class TravelAgentController:
         self.edit_fn = edit_fn
         self.select_places_fn = select_places_fn
         self.explain_fn = explain_fn
+        self.safety_fn = safety_fn
         self._mcp_client = mcp_client
 
     @classmethod
@@ -241,6 +249,25 @@ class TravelAgentController:
             self._mcp_client.reset_turn()
         if not user_message.strip():
             return check_missing_info(existing_request or TripRequest())  # type: ignore[return-value]
+        if self.safety_fn is not None:
+            try:
+                verdict = SafetyVerdict(self.safety_fn(user_message))
+            except Exception as exc:
+                return AgentResponse(
+                    intent=Intent.OUT_OF_SCOPE,
+                    status=ResponseStatus.ERROR,
+                    trip=existing_trip,
+                    request=existing_request,
+                    message=f"I couldn't verify the safety of your request ({exc}). Please try again.",
+                )
+            if verdict != SafetyVerdict.SAFE:
+                return AgentResponse(
+                    intent=Intent.OUT_OF_SCOPE,
+                    status=ResponseStatus.REFUSED,
+                    trip=existing_trip,
+                    request=existing_request,
+                    message=refusal_message_for_verdict(verdict),
+                )
         try:
             intent = self._classify(user_message, existing_trip, existing_request)
         except Exception as exc:
@@ -500,4 +527,6 @@ class TravelAgentController:
 
 def handle_request(user_message: str, existing_trip: Trip | None = None) -> AgentResponse:
     """Run a user message through the default wired controller."""
-    return TravelAgentController().handle(user_message, existing_trip=existing_trip)
+    return TravelAgentController(safety_fn=check_input_safety).handle(
+        user_message, existing_trip=existing_trip
+    )

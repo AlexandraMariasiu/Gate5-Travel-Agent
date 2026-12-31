@@ -9,6 +9,7 @@ from src.agent.edit_handler import make_edit_fn
 from src.agent.itinerary_explainer import explain_itinerary
 from src.agent.mcp_client import MCPToolClient
 from src.agent.place_selector import select_candidate_places
+from src.agent.safety import check_input_safety
 from src.models import slm_client
 from src.places import place_service
 from src.places.place_service import get_place_details, load_place_dataset
@@ -49,7 +50,12 @@ def get_controller() -> TravelAgentController:
     threading.Thread(target=start_mcp_server, args=(client,), daemon=True).start()
     edit_fn = make_edit_fn(search_fn=client.search_places, validate_day_fn=client.validate_day)
     explain_fn = partial(explain_itinerary, retrieve_fn=client.search_travel_notes)
-    return TravelAgentController.from_mcp_client(client, edit_fn=edit_fn, explain_fn=explain_fn)
+    return TravelAgentController.from_mcp_client(
+        client,
+        edit_fn=edit_fn,
+        explain_fn=explain_fn,
+        safety_fn=check_input_safety,
+    )
 
 
 # Ask the agent. existing_request is passed only when the controller supports it (multi-turn follow-ups)

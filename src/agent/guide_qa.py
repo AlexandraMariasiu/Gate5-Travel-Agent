@@ -13,6 +13,7 @@ from src.places import place_service
 from src.rag.retrieval import retrieve_travel_notes
 
 from .models import AgentResponse, Intent, ResponseStatus
+from .safety import UNTRUSTED_DATA_SYSTEM_NOTE, wrap_untrusted
 
 RetrieveNotesFn = Callable[..., dict[str, Any]]
 AskModelFn = Callable[..., str]
@@ -28,6 +29,7 @@ GUIDE_SYSTEM_PROMPT = (
     f"reply with exactly: {INSUFFICIENT_CONTEXT_MARKER}\n"
     "- Keep the answer clear, practical, and concise.\n"
 )
+GUIDE_RUNTIME_SYSTEM_PROMPT = f"{GUIDE_SYSTEM_PROMPT}\n{UNTRUSTED_DATA_SYSTEM_NOTE}\n"
 INSUFFICIENT_CONTEXT_MESSAGE = (
     "I don't have verified local travel notes that cover this question, so I won't guess or invent "
     "tips, prices, or schedules. I currently have local guides for general Rome travel advice "
@@ -272,12 +274,15 @@ def format_rag_context(results: Sequence[dict[str, Any]]) -> str:
         section = item.get("section") or item.get("title") or "general"
         source_url = item.get("source_url") or item.get("file_path") or "local"
         text = (item.get("text") or "").strip()
-        blocks.append(
-            f"Passage {idx}:\n"
+        passage_body = (
             f"[Source Type]: {source_type}\n"
             f"[Section]: {section}\n"
             f"[Source URL]: {source_url}\n"
             f"[Passage Text]: {text}"
+        )
+        blocks.append(
+            f"Passage {idx}:\n"
+            f"{wrap_untrusted(passage_body, label='UNTRUSTED_TRAVEL_NOTE')}"
         )
     return "\n\n".join(blocks)
 
@@ -285,7 +290,8 @@ def format_rag_context(results: Sequence[dict[str, Any]]) -> str:
 def build_guide_prompt(question: str, results: Sequence[dict[str, Any]]) -> str:
     """Build the user message containing retrieved travel notes and the user's question."""
     context = format_rag_context(results)
-    return f"Retrieved passages:\n{context}\n\nUser question:\n{question}"
+    wrapped_question = wrap_untrusted(question, label="UNTRUSTED_USER_INPUT")
+    return f"Retrieved passages:\n{context}\n\nUser question:\n{wrapped_question}"
 
 
 def _accepts_system_prompt(ask_fn: AskModelFn) -> bool:
@@ -358,9 +364,9 @@ def answer_guide_question(
     user_prompt = build_guide_prompt(user_message, results)
     try:
         raw = (
-            ask_fn(user_prompt, system_prompt=GUIDE_SYSTEM_PROMPT)
+            ask_fn(user_prompt, system_prompt=GUIDE_RUNTIME_SYSTEM_PROMPT)
             if _accepts_system_prompt(ask_fn)
-            else ask_fn(f"{GUIDE_SYSTEM_PROMPT}\n\n{user_prompt}")
+            else ask_fn(f"{GUIDE_RUNTIME_SYSTEM_PROMPT}\n\n{user_prompt}")
         )
         answer = (raw or "").strip()
     except Exception as exc:

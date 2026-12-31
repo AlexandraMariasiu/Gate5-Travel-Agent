@@ -9,6 +9,7 @@ from .edit_handler import make_edit_fn
 from .itinerary_explainer import explain_itinerary
 from .mcp_client import MCPToolClient
 from .models import ResponseStatus
+from .safety import check_input_safety
 
 
 def _run_chat(ctrl: TravelAgentController) -> None:
@@ -36,7 +37,7 @@ def _run_chat(ctrl: TravelAgentController) -> None:
                 print(f"    - {src.get('title', 'Source')} ({src.get('source_type', '')}) {url}".strip())
         if res.status == ResponseStatus.NEEDS_INFO and res.request is not None:
             pending_request = res.request
-        elif res.trip is not None:
+        elif res.status not in (ResponseStatus.REFUSED, ResponseStatus.ERROR) and res.trip is not None:
             trip = res.trip
             pending_request = None
             for day in res.trip.days:
@@ -68,6 +69,7 @@ def main(argv: Sequence[str] | None = None) -> None:
                     validate_day_fn=client.validate_day,
                 ),
                 explain_fn=partial(explain_itinerary, retrieve_fn=client.search_travel_notes),
+                safety_fn=check_input_safety,
             )
             _run_chat(ctrl)
         return
@@ -76,6 +78,7 @@ def main(argv: Sequence[str] | None = None) -> None:
         TravelAgentController(
             edit_fn=make_edit_fn(),
             explain_fn=partial(explain_itinerary, retrieve_fn=retrieve_travel_notes),
+            safety_fn=check_input_safety,
         )
     )
 

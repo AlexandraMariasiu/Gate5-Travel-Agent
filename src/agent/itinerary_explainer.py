@@ -10,6 +10,8 @@ from typing import Any
 from src.models.slm_client import ask_model
 from src.schemas import HoursStatus, Place, Trip, TripRequest, ValidationIssue
 
+from .safety import UNTRUSTED_DATA_SYSTEM_NOTE, wrap_untrusted
+
 AskModelFn = Callable[..., str]
 RetrieveNotesFn = Callable[..., dict[str, Any]]
 
@@ -34,7 +36,8 @@ ITINERARY_EXPLAINER_SYSTEM_PROMPT = (
     "- NEVER copy or recommend specific attractions from the local travel notes that are not in the validated itinerary, "
     "and strictly respect any places the traveler asked to skip.\n"
     "- Do NOT invent extra historical trivia, neighborhoods, hills, free-entry days, ticket prices, unverified opening hours, or bookings from memory.\n"
-    "- Never change the number of days shown in the header.\n"
+    "- Never change the number of days shown in the header.\n\n"
+    f"{UNTRUSTED_DATA_SYSTEM_NOTE}\n"
 )
 
 _DAY_COUNT_WORDS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7}
@@ -233,7 +236,7 @@ def build_itinerary_explanation_prompt(
 
     total_stops = sum(len(day.activities) for day in trip.days)
     lines = [
-        f"Traveler request: {user_message}",
+        f"Traveler request:\n{wrap_untrusted(user_message, label='UNTRUSTED_USER_INPUT')}",
         f"City: {trip.city}",
         f"Number of days: {len(trip.days)}",
         f"Total stops: {total_stops}",
@@ -273,7 +276,9 @@ def build_itinerary_explanation_prompt(
             title = item.get("title") or item.get("section") or "Local note"
             snippet = _clean_rag_snippet(item.get("text") or "")
             if snippet:
-                lines.append(f"{idx}. [{title}]: {snippet}")
+                lines.append(
+                    f"{idx}. {wrap_untrusted(f'[{title}]: {snippet}', label='UNTRUSTED_TRAVEL_NOTE')}"
+                )
 
     return "\n".join(lines)
 
