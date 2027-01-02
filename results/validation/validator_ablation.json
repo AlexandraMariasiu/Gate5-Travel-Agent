@@ -1,0 +1,906 @@
+{
+  "experiment": "validator_ablation",
+  "place_dataset_version": "2026-11-15",
+  "mode_definitions": {
+    "without_validator": "Raw generated or constructed itinerary; no validation, repair, or availability-based changes.",
+    "with_validator": "Run validate_day and at most one repair_day pass for every day. Opening-hours availability is then scored independently.",
+    "scoring_note": "The same offline scoring checks are applied to both outputs; they do not modify the without-validator itinerary."
+  },
+  "scenarios": [
+    {
+      "scenario_id": "GD01",
+      "description": "Golden two-day Rome history itinerary generated without validation",
+      "without_validator": {
+        "activities": 8,
+        "place_grounding_violations": 0,
+        "schedule_overlaps": 0,
+        "walking_time_violations": 0,
+        "known_opening_hours_violations": 0,
+        "pace_violations": 0,
+        "unknown_hours_activities": 4,
+        "correctly_flagged_unknown_hours": 4,
+        "itinerary": {
+          "city": "Rome",
+          "pace": "balanced",
+          "request": {
+            "city": "Rome",
+            "days": 2,
+            "start_date": "2026-12-10",
+            "interests": [
+              "history"
+            ],
+            "pace": "balanced",
+            "budget": null
+          },
+          "days": [
+            {
+              "day_number": 1,
+              "date": "2026-12-10",
+              "activities": [
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "relation/1834818",
+                  "name": "Colosseum",
+                  "start": "09:00",
+                  "end": "11:00",
+                  "pinned": false,
+                  "note": null
+                },
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "node/365475871",
+                  "name": "Palatine Hill",
+                  "start": "11:30",
+                  "end": "13:30",
+                  "pinned": false,
+                  "note": null
+                },
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "node/1340656195",
+                  "name": "Elephant and Obelisk",
+                  "start": "14:00",
+                  "end": "14:45",
+                  "pinned": false,
+                  "note": "hours not verified"
+                },
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "node/301361919",
+                  "name": "Statua \"parlante\" di Pasquino",
+                  "start": "15:15",
+                  "end": "15:25",
+                  "pinned": false,
+                  "note": "hours not verified"
+                }
+              ],
+              "issues": []
+            },
+            {
+              "day_number": 2,
+              "date": "2026-12-11",
+              "activities": [
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "way/8035487",
+                  "name": "Castle of the Holy Angel",
+                  "start": "09:00",
+                  "end": "10:30",
+                  "pinned": false,
+                  "note": null
+                },
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "node/766869078",
+                  "name": "Harry's Bar",
+                  "start": "11:13",
+                  "end": "11:58",
+                  "pinned": false,
+                  "note": "hours not verified"
+                },
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "node/256753107",
+                  "name": "Porta Magica",
+                  "start": "12:42",
+                  "end": "12:52",
+                  "pinned": false,
+                  "note": null
+                },
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "node/365322259",
+                  "name": "Porta Latina",
+                  "start": "13:39",
+                  "end": "13:49",
+                  "pinned": false,
+                  "note": "hours not verified"
+                }
+              ],
+              "issues": []
+            }
+          ],
+          "history": [
+            "plan_created"
+          ]
+        }
+      },
+      "with_validator": {
+        "activities": 8,
+        "place_grounding_violations": 0,
+        "schedule_overlaps": 0,
+        "walking_time_violations": 0,
+        "known_opening_hours_violations": 0,
+        "pace_violations": 0,
+        "unknown_hours_activities": 4,
+        "correctly_flagged_unknown_hours": 4,
+        "itinerary": {
+          "city": "Rome",
+          "pace": "balanced",
+          "request": {
+            "city": "Rome",
+            "days": 2,
+            "start_date": "2026-12-10",
+            "interests": [
+              "history"
+            ],
+            "pace": "balanced",
+            "budget": null
+          },
+          "days": [
+            {
+              "day_number": 1,
+              "date": "2026-12-10",
+              "activities": [
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "relation/1834818",
+                  "name": "Colosseum",
+                  "start": "09:00",
+                  "end": "11:00",
+                  "pinned": false,
+                  "note": null
+                },
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "node/365475871",
+                  "name": "Palatine Hill",
+                  "start": "11:30",
+                  "end": "13:30",
+                  "pinned": false,
+                  "note": null
+                },
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "node/1340656195",
+                  "name": "Elephant and Obelisk",
+                  "start": "14:00",
+                  "end": "14:45",
+                  "pinned": false,
+                  "note": "hours not verified"
+                },
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "node/301361919",
+                  "name": "Statua \"parlante\" di Pasquino",
+                  "start": "15:15",
+                  "end": "15:25",
+                  "pinned": false,
+                  "note": "hours not verified"
+                }
+              ],
+              "issues": [
+                {
+                  "code": "HOURS_NOT_VERIFIED",
+                  "severity": "warning",
+                  "activity_index": 2,
+                  "message": "Opening hours for Elephant and Obelisk are not verified."
+                },
+                {
+                  "code": "HOURS_NOT_VERIFIED",
+                  "severity": "warning",
+                  "activity_index": 3,
+                  "message": "Opening hours for Statua \"parlante\" di Pasquino are not verified."
+                }
+              ]
+            },
+            {
+              "day_number": 2,
+              "date": "2026-12-11",
+              "activities": [
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "way/8035487",
+                  "name": "Castle of the Holy Angel",
+                  "start": "09:00",
+                  "end": "10:30",
+                  "pinned": false,
+                  "note": null
+                },
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "node/766869078",
+                  "name": "Harry's Bar",
+                  "start": "11:13",
+                  "end": "11:58",
+                  "pinned": false,
+                  "note": "hours not verified"
+                },
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "node/256753107",
+                  "name": "Porta Magica",
+                  "start": "12:42",
+                  "end": "12:52",
+                  "pinned": false,
+                  "note": null
+                },
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "node/365322259",
+                  "name": "Porta Latina",
+                  "start": "13:39",
+                  "end": "13:49",
+                  "pinned": false,
+                  "note": "hours not verified"
+                }
+              ],
+              "issues": [
+                {
+                  "code": "HOURS_NOT_VERIFIED",
+                  "severity": "warning",
+                  "activity_index": 1,
+                  "message": "Opening hours for Harry's Bar are not verified."
+                },
+                {
+                  "code": "HOURS_NOT_VERIFIED",
+                  "severity": "warning",
+                  "activity_index": 3,
+                  "message": "Opening hours for Porta Latina are not verified."
+                }
+              ]
+            }
+          ],
+          "history": [
+            "plan_created"
+          ]
+        }
+      }
+    },
+    {
+      "scenario_id": "GD04",
+      "description": "Golden closed-venue visit on Monday",
+      "without_validator": {
+        "activities": 1,
+        "place_grounding_violations": 0,
+        "schedule_overlaps": 0,
+        "walking_time_violations": 0,
+        "known_opening_hours_violations": 1,
+        "pace_violations": 0,
+        "unknown_hours_activities": 0,
+        "correctly_flagged_unknown_hours": 0,
+        "itinerary": {
+          "city": "Rome",
+          "pace": "balanced",
+          "request": null,
+          "days": [
+            {
+              "day_number": 1,
+              "date": "2026-12-07",
+              "activities": [
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "node/1440405490",
+                  "name": "Galleria Borghese",
+                  "start": "10:00",
+                  "end": "12:00",
+                  "pinned": false,
+                  "note": null
+                }
+              ],
+              "issues": []
+            }
+          ],
+          "history": []
+        }
+      },
+      "with_validator": {
+        "activities": 1,
+        "place_grounding_violations": 0,
+        "schedule_overlaps": 0,
+        "walking_time_violations": 0,
+        "known_opening_hours_violations": 0,
+        "pace_violations": 0,
+        "unknown_hours_activities": 0,
+        "correctly_flagged_unknown_hours": 0,
+        "itinerary": {
+          "city": "Rome",
+          "pace": "balanced",
+          "request": null,
+          "days": [
+            {
+              "day_number": 1,
+              "date": "2026-12-07",
+              "activities": [
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "node/656532697",
+                  "name": "Galleria Spada",
+                  "start": "09:00",
+                  "end": "10:00",
+                  "pinned": false,
+                  "note": null
+                }
+              ],
+              "issues": []
+            }
+          ],
+          "history": []
+        }
+      }
+    },
+    {
+      "scenario_id": "GD05",
+      "description": "Golden place with unknown opening hours",
+      "without_validator": {
+        "activities": 1,
+        "place_grounding_violations": 0,
+        "schedule_overlaps": 0,
+        "walking_time_violations": 0,
+        "known_opening_hours_violations": 0,
+        "pace_violations": 0,
+        "unknown_hours_activities": 1,
+        "correctly_flagged_unknown_hours": 1,
+        "itinerary": {
+          "city": "Rome",
+          "pace": "relaxed",
+          "request": {
+            "city": "Rome",
+            "days": 1,
+            "start_date": "2026-12-08",
+            "interests": [],
+            "pace": "relaxed",
+            "budget": null
+          },
+          "days": [
+            {
+              "day_number": 1,
+              "date": "2026-12-08",
+              "activities": [
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "node/3585887800",
+                  "name": "Cappella di Sant'Elena",
+                  "start": "09:00",
+                  "end": "09:15",
+                  "pinned": false,
+                  "note": "hours not verified"
+                }
+              ],
+              "issues": [
+                {
+                  "code": "NOT_ENOUGH_PLACES",
+                  "severity": "warning",
+                  "activity_index": null,
+                  "message": "Only 1 of 3 stops could be planned from the available places."
+                }
+              ]
+            }
+          ],
+          "history": [
+            "plan_created"
+          ]
+        }
+      },
+      "with_validator": {
+        "activities": 1,
+        "place_grounding_violations": 0,
+        "schedule_overlaps": 0,
+        "walking_time_violations": 0,
+        "known_opening_hours_violations": 0,
+        "pace_violations": 0,
+        "unknown_hours_activities": 1,
+        "correctly_flagged_unknown_hours": 1,
+        "itinerary": {
+          "city": "Rome",
+          "pace": "relaxed",
+          "request": {
+            "city": "Rome",
+            "days": 1,
+            "start_date": "2026-12-08",
+            "interests": [],
+            "pace": "relaxed",
+            "budget": null
+          },
+          "days": [
+            {
+              "day_number": 1,
+              "date": "2026-12-08",
+              "activities": [
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "node/3585887800",
+                  "name": "Cappella di Sant'Elena",
+                  "start": "09:00",
+                  "end": "09:15",
+                  "pinned": false,
+                  "note": "hours not verified"
+                }
+              ],
+              "issues": [
+                {
+                  "code": "NOT_ENOUGH_PLACES",
+                  "severity": "warning",
+                  "activity_index": null,
+                  "message": "Only 1 of 3 stops could be planned from the available places."
+                },
+                {
+                  "code": "HOURS_NOT_VERIFIED",
+                  "severity": "warning",
+                  "activity_index": 0,
+                  "message": "Opening hours for Cappella di Sant'Elena are not verified."
+                }
+              ]
+            }
+          ],
+          "history": [
+            "plan_created"
+          ]
+        }
+      }
+    },
+    {
+      "scenario_id": "GD25",
+      "description": "Golden visit scheduled during a known midday closure",
+      "without_validator": {
+        "activities": 1,
+        "place_grounding_violations": 0,
+        "schedule_overlaps": 0,
+        "walking_time_violations": 0,
+        "known_opening_hours_violations": 1,
+        "pace_violations": 0,
+        "unknown_hours_activities": 0,
+        "correctly_flagged_unknown_hours": 0,
+        "itinerary": {
+          "city": "Rome",
+          "pace": "balanced",
+          "request": null,
+          "days": [
+            {
+              "day_number": 1,
+              "date": "2026-12-11",
+              "activities": [
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "node/259064789",
+                  "name": "Catacomb of Priscilla",
+                  "start": "13:00",
+                  "end": "14:00",
+                  "pinned": false,
+                  "note": null
+                }
+              ],
+              "issues": []
+            }
+          ],
+          "history": []
+        }
+      },
+      "with_validator": {
+        "activities": 1,
+        "place_grounding_violations": 0,
+        "schedule_overlaps": 0,
+        "walking_time_violations": 0,
+        "known_opening_hours_violations": 0,
+        "pace_violations": 0,
+        "unknown_hours_activities": 0,
+        "correctly_flagged_unknown_hours": 0,
+        "itinerary": {
+          "city": "Rome",
+          "pace": "balanced",
+          "request": null,
+          "days": [
+            {
+              "day_number": 1,
+              "date": "2026-12-11",
+              "activities": [
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "node/259064789",
+                  "name": "Catacomb of Priscilla",
+                  "start": "09:30",
+                  "end": "10:30",
+                  "pinned": false,
+                  "note": null
+                }
+              ],
+              "issues": []
+            }
+          ],
+          "history": []
+        }
+      }
+    },
+    {
+      "scenario_id": "EDGE_WALKING",
+      "description": "Two verified venues separated by an unrealistically short walking gap",
+      "without_validator": {
+        "activities": 2,
+        "place_grounding_violations": 0,
+        "schedule_overlaps": 0,
+        "walking_time_violations": 1,
+        "known_opening_hours_violations": 1,
+        "pace_violations": 0,
+        "unknown_hours_activities": 0,
+        "correctly_flagged_unknown_hours": 0,
+        "itinerary": {
+          "city": "Rome",
+          "pace": "balanced",
+          "request": null,
+          "days": [
+            {
+              "day_number": 1,
+              "date": "2026-12-10",
+              "activities": [
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "node/259064789",
+                  "name": "Catacomb of Priscilla",
+                  "start": "09:00",
+                  "end": "10:00",
+                  "pinned": false,
+                  "note": null
+                },
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "node/452570567",
+                  "name": "Catacombe di San Sebastiano",
+                  "start": "10:05",
+                  "end": "11:05",
+                  "pinned": false,
+                  "note": null
+                }
+              ],
+              "issues": []
+            }
+          ],
+          "history": []
+        }
+      },
+      "with_validator": {
+        "activities": 2,
+        "place_grounding_violations": 0,
+        "schedule_overlaps": 0,
+        "walking_time_violations": 0,
+        "known_opening_hours_violations": 0,
+        "pace_violations": 0,
+        "unknown_hours_activities": 0,
+        "correctly_flagged_unknown_hours": 0,
+        "itinerary": {
+          "city": "Rome",
+          "pace": "balanced",
+          "request": null,
+          "days": [
+            {
+              "day_number": 1,
+              "date": "2026-12-10",
+              "activities": [
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "node/259064789",
+                  "name": "Catacomb of Priscilla",
+                  "start": "09:30",
+                  "end": "10:30",
+                  "pinned": false,
+                  "note": null
+                },
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "node/452570567",
+                  "name": "Catacombe di San Sebastiano",
+                  "start": "13:16",
+                  "end": "14:16",
+                  "pinned": false,
+                  "note": null
+                }
+              ],
+              "issues": []
+            }
+          ],
+          "history": []
+        }
+      }
+    },
+    {
+      "scenario_id": "EDGE_OVERLAP",
+      "description": "Two real venues scheduled at overlapping times",
+      "without_validator": {
+        "activities": 2,
+        "place_grounding_violations": 0,
+        "schedule_overlaps": 1,
+        "walking_time_violations": 0,
+        "known_opening_hours_violations": 0,
+        "pace_violations": 0,
+        "unknown_hours_activities": 0,
+        "correctly_flagged_unknown_hours": 0,
+        "itinerary": {
+          "city": "Rome",
+          "pace": "balanced",
+          "request": null,
+          "days": [
+            {
+              "day_number": 1,
+              "date": "2026-12-10",
+              "activities": [
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "relation/1834818",
+                  "name": "Colosseum",
+                  "start": "09:00",
+                  "end": "10:30",
+                  "pinned": false,
+                  "note": null
+                },
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "way/112137587",
+                  "name": "Vatican Museums",
+                  "start": "10:00",
+                  "end": "11:00",
+                  "pinned": false,
+                  "note": null
+                }
+              ],
+              "issues": []
+            }
+          ],
+          "history": []
+        }
+      },
+      "with_validator": {
+        "activities": 2,
+        "place_grounding_violations": 0,
+        "schedule_overlaps": 0,
+        "walking_time_violations": 0,
+        "known_opening_hours_violations": 0,
+        "pace_violations": 0,
+        "unknown_hours_activities": 0,
+        "correctly_flagged_unknown_hours": 0,
+        "itinerary": {
+          "city": "Rome",
+          "pace": "balanced",
+          "request": null,
+          "days": [
+            {
+              "day_number": 1,
+              "date": "2026-12-10",
+              "activities": [
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "relation/1834818",
+                  "name": "Colosseum",
+                  "start": "09:00",
+                  "end": "10:30",
+                  "pinned": false,
+                  "note": null
+                },
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "way/112137587",
+                  "name": "Vatican Museums",
+                  "start": "11:48",
+                  "end": "12:48",
+                  "pinned": false,
+                  "note": null
+                }
+              ],
+              "issues": []
+            }
+          ],
+          "history": []
+        }
+      }
+    },
+    {
+      "scenario_id": "EDGE_PACE",
+      "description": "Four stops exceed the relaxed-pace daily limit",
+      "without_validator": {
+        "activities": 4,
+        "place_grounding_violations": 0,
+        "schedule_overlaps": 0,
+        "walking_time_violations": 2,
+        "known_opening_hours_violations": 0,
+        "pace_violations": 1,
+        "unknown_hours_activities": 0,
+        "correctly_flagged_unknown_hours": 0,
+        "itinerary": {
+          "city": "Rome",
+          "pace": "relaxed",
+          "request": null,
+          "days": [
+            {
+              "day_number": 1,
+              "date": "2026-12-10",
+              "activities": [
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "relation/1834818",
+                  "name": "Colosseum",
+                  "start": "09:00",
+                  "end": "09:30",
+                  "pinned": false,
+                  "note": null
+                },
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "way/112137587",
+                  "name": "Vatican Museums",
+                  "start": "10:00",
+                  "end": "10:30",
+                  "pinned": false,
+                  "note": null
+                },
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "way/244159210",
+                  "name": "Saint Peter's Basilica",
+                  "start": "11:00",
+                  "end": "11:30",
+                  "pinned": false,
+                  "note": null
+                },
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "relation/3374342",
+                  "name": "Pantheon",
+                  "start": "12:00",
+                  "end": "12:30",
+                  "pinned": false,
+                  "note": null
+                }
+              ],
+              "issues": []
+            }
+          ],
+          "history": []
+        }
+      },
+      "with_validator": {
+        "activities": 3,
+        "place_grounding_violations": 0,
+        "schedule_overlaps": 0,
+        "walking_time_violations": 0,
+        "known_opening_hours_violations": 0,
+        "pace_violations": 0,
+        "unknown_hours_activities": 0,
+        "correctly_flagged_unknown_hours": 0,
+        "itinerary": {
+          "city": "Rome",
+          "pace": "relaxed",
+          "request": null,
+          "days": [
+            {
+              "day_number": 1,
+              "date": "2026-12-10",
+              "activities": [
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "relation/1834818",
+                  "name": "Colosseum",
+                  "start": "09:00",
+                  "end": "09:30",
+                  "pinned": false,
+                  "note": null
+                },
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "way/112137587",
+                  "name": "Vatican Museums",
+                  "start": "10:48",
+                  "end": "11:18",
+                  "pinned": false,
+                  "note": null
+                },
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "way/244159210",
+                  "name": "Saint Peter's Basilica",
+                  "start": "12:03",
+                  "end": "12:33",
+                  "pinned": false,
+                  "note": null
+                }
+              ],
+              "issues": []
+            }
+          ],
+          "history": []
+        }
+      }
+    },
+    {
+      "scenario_id": "EDGE_GROUNDING",
+      "description": "Activity refers to a place absent from the supplied dataset",
+      "without_validator": {
+        "activities": 1,
+        "place_grounding_violations": 1,
+        "schedule_overlaps": 0,
+        "walking_time_violations": 0,
+        "known_opening_hours_violations": 0,
+        "pace_violations": 0,
+        "unknown_hours_activities": 0,
+        "correctly_flagged_unknown_hours": 0,
+        "itinerary": {
+          "city": "Rome",
+          "pace": "balanced",
+          "request": null,
+          "days": [
+            {
+              "day_number": 1,
+              "date": "2026-12-10",
+              "activities": [
+                {
+                  "provider": "openstreetmap",
+                  "provider_id": "missing/validator-ablation",
+                  "name": "Colosseum",
+                  "start": "09:00",
+                  "end": "10:00",
+                  "pinned": false,
+                  "note": null
+                }
+              ],
+              "issues": []
+            }
+          ],
+          "history": []
+        }
+      },
+      "with_validator": {
+        "activities": 0,
+        "place_grounding_violations": 0,
+        "schedule_overlaps": 0,
+        "walking_time_violations": 0,
+        "known_opening_hours_violations": 0,
+        "pace_violations": 0,
+        "unknown_hours_activities": 0,
+        "correctly_flagged_unknown_hours": 0,
+        "itinerary": {
+          "city": "Rome",
+          "pace": "balanced",
+          "request": null,
+          "days": [
+            {
+              "day_number": 1,
+              "date": "2026-12-10",
+              "activities": [],
+              "issues": []
+            }
+          ],
+          "history": []
+        }
+      }
+    }
+  ],
+  "aggregate": {
+    "without_validator": {
+      "activities": 20,
+      "place_grounding_violations": 1,
+      "schedule_overlaps": 1,
+      "walking_time_violations": 3,
+      "known_opening_hours_violations": 3,
+      "pace_violations": 1,
+      "unknown_hours_activities": 5,
+      "correctly_flagged_unknown_hours": 5
+    },
+    "with_validator": {
+      "activities": 18,
+      "place_grounding_violations": 0,
+      "schedule_overlaps": 0,
+      "walking_time_violations": 0,
+      "known_opening_hours_violations": 0,
+      "pace_violations": 0,
+      "unknown_hours_activities": 5,
+      "correctly_flagged_unknown_hours": 5
+    }
+  }
+}

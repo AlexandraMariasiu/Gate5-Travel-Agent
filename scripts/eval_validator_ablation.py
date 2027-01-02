@@ -19,6 +19,9 @@ from src.schemas import Activity, Day, GoldenDataset, Pace, Place, Trip, TripReq
 from src.validation.day_validator import PlaceOpeningStatus, check_place_opening_hours
 
 GOLDEN_PATH = ROOT / "tests" / "golden_dataset.json"
+RESULTS_DIR = ROOT / "results" / "validation"
+JSON_OUTPUT = RESULTS_DIR / "validator_ablation.json"
+MARKDOWN_OUTPUT = RESULTS_DIR / "validator_ablation.md"
 
 
 @dataclass(frozen=True)
@@ -317,17 +320,39 @@ def evaluate_ablation(
     for scenario in scenarios or build_scenarios():
         raw_trip = scenario.trip.model_copy(deep=True)
         repaired_trip = _prepare_with_validator(scenario)
+        raw_metrics = _measure(raw_trip, scenario.places)
+        repaired_metrics = _measure(repaired_trip, scenario.places)
         scenario_results.append(
             {
                 "scenario_id": scenario.scenario_id,
                 "description": scenario.description,
-                "without_validator": _measure(raw_trip, scenario.places),
-                "with_validator": _measure(repaired_trip, scenario.places),
+                "without_validator": {
+                    **raw_metrics,
+                    "itinerary": raw_trip.model_dump(mode="json"),
+                },
+                "with_validator": {
+                    **repaired_metrics,
+                    "itinerary": repaired_trip.model_dump(mode="json"),
+                },
             }
         )
     return {
         "experiment": "validator_ablation",
         "place_dataset_version": load_place_dataset().version,
+        "mode_definitions": {
+            "without_validator": (
+                "Raw generated or constructed itinerary; no validation, repair, "
+                "or availability-based changes."
+            ),
+            "with_validator": (
+                "Run validate_day and at most one repair_day pass for every day. "
+                "Opening-hours availability is then scored independently."
+            ),
+            "scoring_note": (
+                "The same offline scoring checks are applied to both outputs; "
+                "they do not modify the without-validator itinerary."
+            ),
+        },
         "scenarios": scenario_results,
         "aggregate": {
             "without_validator": _aggregate(scenario_results, "without_validator"),
@@ -336,8 +361,89 @@ def evaluate_ablation(
     }
 
 
+def _metric_cell(metrics: dict[str, int]) -> str:
+    unknown_count = metrics["unknown_hours_activities"]
+    flagged_count = metrics["correctly_flagged_unknown_hours"]
+    flag_rate = (
+        f"{flagged_count}/{unknown_count} ({flagged_count / unknown_count:.0%})"
+        if unknown_count
+        else "n/a"
+    )
+    return (
+        f"Grounding {metrics['place_grounding_violations']}; "
+        f"overlaps {metrics['schedule_overlaps']}; "
+        f"walking {metrics['walking_time_violations']}; "
+        f"hours {metrics['known_opening_hours_violations']}; "
+        f"pace {metrics['pace_violations']}; "
+        f"unknown-hours flags {flag_rate}"
+    )
+
+
+def format_markdown(report: dict[str, Any]) -> str:
+    """Format aggregate and per-scenario A/B results as a Markdown comparison."""
+    raw = report["aggregate"]["without_validator"]
+    validated = report["aggregate"]["with_validator"]
+    metric_labels = (
+        ("place_grounding_violations", "Place-grounding violations"),
+        ("schedule_overlaps", "Schedule overlaps"),
+        ("walking_time_violations", "Walking-time violations"),
+        ("known_opening_hours_violations", "Known opening-hours violations"),
+        ("pace_violations", "Excess stops over pace limit"),
+    )
+    lines = [
+        "# Validator Ablation Comparison",
+        "",
+        f"- Place dataset version: `{report['place_dataset_version']}`",
+        f"- Scenarios: {len(report['scenarios'])}",
+        "",
+        "Lower violation counts are better. Unknown-hours flagging is shown as "
+        "correctly flagged activities / unknown-hours activities.",
+        "",
+        "| Metric | Without validator | With validator | Change |",
+        "|---|---:|---:|---:|",
+    ]
+    for key, label in metric_labels:
+        before, after = raw[key], validated[key]
+        lines.append(f"| {label} | {before} | {after} | {after - before:+d} |")
+
+    raw_unknown = raw["unknown_hours_activities"]
+    raw_flagged = raw["correctly_flagged_unknown_hours"]
+    checked_unknown = validated["unknown_hours_activities"]
+    checked_flagged = validated["correctly_flagged_unknown_hours"]
+    raw_rate = f"{raw_flagged}/{raw_unknown}" if raw_unknown else "n/a"
+    checked_rate = f"{checked_flagged}/{checked_unknown}" if checked_unknown else "n/a"
+    lines.append(
+        f"| Honest `hours not verified` flagging | {raw_rate} | {checked_rate} | - |"
+    )
+    lines += [
+        "",
+        "## Per-scenario comparison",
+        "",
+        "| Scenario | Without validator | With validator |",
+        "|---|---|---|",
+    ]
+    for scenario in report["scenarios"]:
+        lines.append(
+            f"| {scenario['scenario_id']} | "
+            f"{_metric_cell(scenario['without_validator'])} | "
+            f"{_metric_cell(scenario['with_validator'])} |"
+        )
+    lines.append("")
+    return "\n".join(lines)
+
+
 def main() -> None:
-    print(json.dumps(evaluate_ablation(), indent=2, ensure_ascii=False))
+    report = evaluate_ablation()
+    markdown = format_markdown(report)
+    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+    JSON_OUTPUT.write_text(
+        json.dumps(report, indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
+    MARKDOWN_OUTPUT.write_text(markdown, encoding="utf-8")
+    print(markdown)
+    print(f"\nSaved raw results to {JSON_OUTPUT.relative_to(ROOT)}")
+    print(f"Saved comparison table to {MARKDOWN_OUTPUT.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":
